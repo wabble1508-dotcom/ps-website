@@ -57,7 +57,17 @@ const headFor = (path: string, m: Meta) => {
   ].join("\n    ");
 };
 
+// Alte Adressen der früheren Website (noch bei Google bekannt) dauerhaft umleiten
+const OLD_PATHS: Record<string, string> = {
+  "/home": "/",
+  "/funnel": "/",
+  "/agentur": "/ueber-uns",
+  "/potenzial-check": "/termin",
+};
+
 export const onRequest = async ({ request, env, next }: Ctx & { next: () => Promise<Response> }) => {
+  const target = OLD_PATHS[new URL(request.url).pathname.replace(/\/+$/, "")];
+  if (target) return Response.redirect(new URL(target, request.url).toString(), 301);
   const response = await next();
   const url = new URL(request.url);
   if (request.method !== "GET" || url.pathname.startsWith("/api/")) return response;

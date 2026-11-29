@@ -569,23 +569,23 @@ export const LANDING_PAGES: Record<string, LandingData> = {
     path: "/webdesign-dortmund",
     seo: {
       title: {
-        de: "Webdesign Dortmund | Website erstellen lassen ab 49 €/Monat",
+        de: "Website erstellen lassen Dortmund | Webdesign ab 49 €/Monat",
         en: "Web design Dortmund | Websites from €49/month",
         tr: "Web tasarım Dortmund | Aylık 49 €'dan web sitesi",
       },
       description: {
-        de: "Webdesigner aus Dortmund: programmierte Websites, Apps und Software für Betriebe in Dortmund und im Ruhrgebiet. Persönlich, ab 49 €/Monat, 0 € Einrichtung.",
+        de: "Website oder Homepage in Dortmund erstellen lassen: Webdesigner vor Ort, programmiert statt Baukasten, für Google optimiert. Ab 49 €/Monat, 0 € Einrichtung.",
         en: "Web designer from Dortmund: coded websites, apps and software for businesses in Dortmund and the Ruhr area. Personal service, from €49/month, €0 setup.",
         tr: "Dortmund'dan web tasarımcı: Dortmund ve Ruhr bölgesindeki işletmeler için kodlanmış siteler, uygulamalar ve yazılımlar. Kişisel, aylık 49 €'dan, 0 € kurulum.",
       },
       keywords:
-        "Webdesign Dortmund, Webdesigner Dortmund, Website erstellen lassen Dortmund, Homepage Dortmund, Webagentur Dortmund, App Entwicklung Dortmund, Software Entwicklung Dortmund, Webdesign Ruhrgebiet",
+        "Website erstellen lassen Dortmund, Homepage erstellen lassen Dortmund, Webdesign Dortmund, Webdesigner Dortmund, Website erstellen Dortmund, Homepage Dortmund, Webagentur Dortmund, App Entwicklung Dortmund, Software Entwicklung Dortmund, Webdesign Ruhrgebiet",
       service: "Webdesign Dortmund",
     },
     hero: {
       kicker: { de: "Webdesign Dortmund", en: "Web design Dortmund", tr: "Web tasarım Dortmund" },
       title: {
-        de: "Webdesign aus Dortmund – persönlich, programmiert und bezahlbar",
+        de: "Website erstellen lassen in Dortmund – persönlich, programmiert und bezahlbar",
         en: "Web design from Dortmund – personal, hand-coded and affordable",
         tr: "Dortmund'dan web tasarım – kişisel, kodlanmış ve uygun fiyatlı",
       },
@@ -614,6 +614,11 @@ export const LANDING_PAGES: Record<string, LandingData> = {
           de: "Wir sind nicht nur Webdesigner, sondern auch App- und Software-Entwickler. Neben klassischen Firmen-Websites entwickeln wir Web-Apps, Kundenportale, interne Tools und KI-Lösungen wie einen Live-Chat oder einen Telefonassistenten. So bekommen Sie alles aus einer Hand – von der ersten Website bis zur eigenen Software.",
           en: "We are not only web designers but also app and software developers. Besides classic business websites, we develop web apps, customer portals, internal tools and AI solutions such as a live chat or a phone assistant. That way you get everything from one source – from your first website to your own software.",
           tr: "Sadece web tasarımcı değil, aynı zamanda uygulama ve yazılım geliştiricisiyiz. Klasik firma sitelerinin yanı sıra web uygulamaları, müşteri portalları, dahili araçlar ve canlı sohbet veya telefon asistanı gibi AI çözümleri geliştiriyoruz. Böylece ilk sitenizden kendi yazılımınıza kadar her şeyi tek elden alırsınız.",
+        },
+        {
+          de: "Homepage erstellen lassen in Dortmund – so läuft es ab: Im kostenlosen Erstgespräch klären wir, was Ihre Website leisten soll. Danach gestalten und programmieren wir sie, Sie prüfen alles in Ruhe, und wir stellen sie online – inklusive Domain, SSL, Hosting und Einrichtung bei Google. Wir arbeiten für Betriebe in allen Dortmunder Stadtteilen, von der Innenstadt über Hörde, Aplerbeck, Brackel und Hombruch bis Eving, Huckarde, Mengede und Lindenhorst.",
+          en: "Getting a website built in Dortmund – how it works: in a free initial consultation we clarify what your website needs to do. Then we design and code it, you review everything at your own pace, and we put it online – including domain, SSL, hosting and setup on Google. We work for businesses in every Dortmund district, from the city centre to Hörde, Aplerbeck, Brackel, Hombruch, Eving, Huckarde, Mengede and Lindenhorst.",
+          tr: "Dortmund'da web sitesi yaptırmak – süreç şöyle işler: Ücretsiz ilk görüşmede sitenizin neler yapması gerektiğini konuşuruz. Ardından tasarlar ve kodlarız, siz her şeyi rahatça kontrol edersiniz ve siteyi yayına alırız – alan adı, SSL, hosting ve Google kurulumu dahil. Şehir merkezinden Hörde, Aplerbeck, Brackel, Hombruch, Eving, Huckarde, Mengede ve Lindenhorst'a kadar Dortmund'un tüm semtlerindeki işletmeler için çalışıyoruz.",
         },
       ],
     },
@@ -683,9 +688,9 @@ export const LANDING_PAGES: Record<string, LandingData> = {
       {
         q: { de: "Wo sitzt Ihre Webdesign-Agentur in Dortmund?", en: "Where is your web design agency in Dortmund?", tr: "Dortmund'daki web tasarım ajansınız nerede?" },
         a: {
-          de: "Unser Sitz ist die Lindenhorster Str. 185 in 44339 Dortmund. Wir sind montags bis freitags von 9 bis 18 Uhr erreichbar, telefonisch unter +49 1520 7595260 oder per E-Mail an info@ps-professional-solutions.de.",
-          en: "We are located at Lindenhorster Str. 185, 44339 Dortmund. You can reach us Monday to Friday from 9 am to 6 pm by phone at +49 1520 7595260 or by email at info@ps-professional-solutions.de.",
-          tr: "Adresimiz Lindenhorster Str. 185, 44339 Dortmund. Pazartesiden cumaya 9:00–18:00 arası +49 1520 7595260 numaralı telefondan veya info@ps-professional-solutions.de adresinden bize ulaşabilirsiniz.",
+          de: "Unser Sitz ist die Lindenhorster Str. 185 in 44339 Dortmund. Wir sind montags bis donnerstags von 9 bis 18 Uhr und freitags von 9 bis 16 Uhr erreichbar, telefonisch unter +49 1520 7595260 oder per E-Mail an info@ps-professional-solutions.de.",
+          en: "We are located at Lindenhorster Str. 185, 44339 Dortmund. You can reach us Monday to Thursday from 9 am to 6 pm and Friday from 9 am to 4 pm by phone at +49 1520 7595260 or by email at info@ps-professional-solutions.de.",
+          tr: "Adresimiz Lindenhorster Str. 185, 44339 Dortmund. Pazartesiden perşembeye 9:00–18:00, cuma 9:00–16:00 arası +49 1520 7595260 numaralı telefondan veya info@ps-professional-solutions.de adresinden bize ulaşabilirsiniz.",
         },
       },
       {
@@ -702,6 +707,22 @@ export const LANDING_PAGES: Record<string, LandingData> = {
           de: "Ja. Wir betreuen Kunden im gesamten Ruhrgebiet, zum Beispiel in Lünen, Bochum, Unna, Castrop-Rauxel und Herne, und arbeiten online mit Unternehmen in ganz Deutschland.",
           en: "Yes. We serve customers throughout the Ruhr area, for example in Lünen, Bochum, Unna, Castrop-Rauxel and Herne, and work online with businesses all over Germany.",
           tr: "Evet. Tüm Ruhr bölgesindeki müşterilere, örneğin Lünen, Bochum, Unna, Castrop-Rauxel ve Herne'de hizmet veriyor, Almanya genelindeki işletmelerle online çalışıyoruz.",
+        },
+      },
+      {
+        q: { de: "Wie lange dauert es, eine Website in Dortmund erstellen zu lassen?", en: "How long does it take to get a website built in Dortmund?", tr: "Dortmund'da web sitesi yaptırmak ne kadar sürer?" },
+        a: {
+          de: "Sobald Texte, Fotos und Logo vorliegen, ist eine einfache Website in der Regel nach wenigen Tagen fertig. Größere Websites mit vielen Unterseiten oder Online-Terminbuchung dauern entsprechend länger – den genauen Termin nennen wir Ihnen im Angebot.",
+          en: "Once texts, photos and logo are ready, a simple website is usually finished within a few days. Larger websites with many subpages or online booking take longer accordingly – we give you the exact date in the quote.",
+          tr: "Metinler, fotoğraflar ve logo hazır olduğunda basit bir site genellikle birkaç gün içinde biter. Çok sayfalı veya online randevulu daha büyük siteler buna göre daha uzun sürer – kesin tarihi teklifte bildiririz.",
+        },
+      },
+      {
+        q: { de: "Brauche ich für meine Homepage einen Termin vor Ort in Dortmund?", en: "Do I need an on-site meeting in Dortmund for my website?", tr: "Web sitem için Dortmund'da yüz yüze görüşme gerekli mi?" },
+        a: {
+          de: "Nein, aber gern. Viele Kunden aus Dortmund treffen wir persönlich, andere besprechen alles per Telefon oder Video. Den kostenlosen Termin können Sie direkt online buchen.",
+          en: "No, but we're happy to. We meet many Dortmund customers in person, others discuss everything by phone or video. You can book the free appointment directly online.",
+          tr: "Hayır, ama memnuniyetle. Dortmund'daki birçok müşterimizle yüz yüze görüşüyoruz, diğerleri her şeyi telefonla veya görüntülü konuşuyor. Ücretsiz randevuyu doğrudan online alabilirsiniz.",
         },
       },
       {

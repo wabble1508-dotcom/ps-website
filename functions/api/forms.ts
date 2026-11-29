@@ -13,6 +13,7 @@ const FORMS: Record<string, { title: string; required: string[] }> = {
   ebook: { title: "E-Book-Anfrage", required: ["first_name", "email"] },
   newsletter: { title: "Newsletter-Anmeldung", required: ["email"] },
   bewerbung: { title: "Bewerbung", required: ["first_name", "email"] },
+  potenzial: { title: "Potenzial-Analyse (Rechner)", required: ["first_name", "phone"] },
 };
 
 export const onRequestPost = async ({ request, env }: Ctx) => {

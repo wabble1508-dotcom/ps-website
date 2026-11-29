@@ -7,7 +7,9 @@ import { SEO } from "@/components/SEO";
 import { useLanguage } from "@/components/LanguageContext";
 import { translations } from "@/lib/translations";
 import { PromiseSection } from "@/components/PromiseSection";
-import { HeroDemo } from "@/components/HeroDemo";
+import { LivePreviewSection } from "@/components/HeroDemo";
+import { HeroKeynote } from "@/components/HeroKeynote";
+import { PotentialCalculator } from "@/components/PotentialCalculator";
 import { SectionHead } from "@/components/SectionHead";
 import { ServicesSection } from "@/components/ServicesSection";
 import { LogoSliderSection } from "@/components/LogoAndReferences";
@@ -165,11 +167,22 @@ const Index = () => {
         faqs={faqs}
       />
       {/* Hero Section */}
-      <HeroDemo
+      <HeroKeynote
         title={heroTitle}
         subtitle={t("home", "heroSubtitle")}
+        ctaLabel={language === "tr" ? "Teklif iste" : pick("Angebot anfragen", "Request a quote")}
         bookLabel={language === "tr" ? "Randevu al" : pick("Termin buchen", "Book an appointment")}
+        onCta={() => openForm("contact", "Startseite - Hero")}
+        eyebrow={language === "tr" ? "Dortmund'da web tasarım ve uygulama geliştirme" : pick("Webdesign und App-Entwicklung in Dortmund", "Web design and app development in Dortmund")}
         priceNote={pick("Website ab 49 € im Monat, 0 € Einrichtung, monatlich kündbar.", "Website from €49 a month, €0 setup, cancellable monthly.")}
+        previewLabel={language === "tr" ? "Sitenizin önizlemesi" : pick("Vorschau Ihrer Website", "Preview your website")}
+      />
+
+      <LivePreviewSection
+        title={language === "tr" ? "Siteniz böyle görünebilir" : pick("So könnte Ihre Website aussehen", "This is what your website could look like")}
+        subtitle={language === "tr" ? "İşletmenizin adını yazın ve sektörünüzü seçin – önizleme anında güncellenir." : pick("Tippen Sie den Namen Ihres Betriebs ein und wählen Sie Ihre Branche – die Vorschau passt sich sofort an.", "Type your business name and pick your industry – the preview updates instantly.")}
+        bookLabel={language === "tr" ? "Randevu al" : pick("Termin buchen", "Book an appointment")}
+        priceNote=""
       />
 
 
@@ -178,6 +191,9 @@ const Index = () => {
       <div className="dark bg-background pb-20">
         <CtaRow source="Startseite – Leistungen" />
       </div>
+
+      {/* Umsatz- & Zeitersparnis-Rechner */}
+      <PotentialCalculator />
 
       {/* Portfolio: gebaute Websites */}
       <PortfolioSection />

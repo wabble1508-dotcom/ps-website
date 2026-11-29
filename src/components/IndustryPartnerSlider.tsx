@@ -93,9 +93,9 @@ export const IndustryPartnerSlider = ({
   ];
 
   return (
-    <section className="py-12 overflow-hidden bg-background border-t border-border">
+    <section className="py-14 overflow-hidden" style={{ backgroundColor: "#ffffff" }}>
       <div className="container mx-auto px-4 mb-10 text-center">
-        <h3 className="text-2xl font-bold text-primary">
+        <h3 className="text-2xl font-semibold" style={{ color: "#0b1f2a" }}>
           {customPartnerTitle || t("home", "partnersTitle")}
         </h3>
       </div>
@@ -106,7 +106,7 @@ export const IndustryPartnerSlider = ({
               key={idx}
               src={logo}
               alt={logoName(logo)}
-              className="h-24 md:h-40 w-auto object-contain max-w-none rounded-xl bg-white p-2 shadow-sm"
+              className="h-24 md:h-36 w-auto object-contain max-w-none"
             />
           ))}
         </div>
@@ -119,7 +119,7 @@ export const IndustryPartnerSlider = ({
               key={idx}
               src={logo}
               alt={logoName(logo)}
-              className="h-24 md:h-40 w-auto object-contain max-w-none rounded-xl bg-white p-2 shadow-sm"
+              className="h-24 md:h-36 w-auto object-contain max-w-none"
             />
           ))}
         </div>

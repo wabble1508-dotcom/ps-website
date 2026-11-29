@@ -15,7 +15,7 @@ export const SectionHead = ({
   className?: string;
 }) => (
   <div className={`mb-12 grid gap-5 md:mb-16 md:grid-cols-12 md:items-end ${className}`}>
-    <h2 className="text-balance text-4xl font-bold leading-[1] text-foreground md:col-span-8 md:text-6xl" style={{ fontVariationSettings: '"wdth" 85' }}>
+    <h2 className="text-balance text-4xl font-semibold leading-[1.08] text-foreground md:col-span-8 md:text-6xl">
       {title}
     </h2>
     {sub && <p className="text-pretty text-base text-muted-foreground md:col-span-4 md:text-lg">{sub}</p>}

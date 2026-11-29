@@ -1,7 +1,7 @@
 import { useId, useState } from "react";
 import { Link } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { CalendarCheck, Monitor, Phone, Smartphone } from "lucide-react";
+import { CalendarCheck, Monitor, Smartphone } from "lucide-react";
 import { useLanguage } from "@/components/LanguageContext";
 import { useContactForm } from "@/components/ContactFormDialog";
 
@@ -97,7 +97,7 @@ const BRANCHES: Branch[] = [
     accent: "#2b6cb0",
     accentInk: "#ffffff",
     soft: "#e1ebf3",
-    font: "'Instrument Sans Variable', system-ui, sans-serif",
+    font: "'IBM Plex Sans Variable', system-ui, sans-serif",
   },
   {
     id: "cafe",
@@ -135,7 +135,7 @@ const UI = {
   open: { de: "Geöffnet heute bis 18 Uhr", en: "Open today until 6 pm", tr: "Bugün 18:00'e kadar açık" },
 };
 
-export const HeroDemo = ({
+export const LivePreviewSection = ({
   title,
   subtitle,
   bookLabel,
@@ -163,7 +163,7 @@ export const HeroDemo = ({
   const request = () => openForm("contact", `Live-Vorschau: ${pick(b.label)} – ${shown}`);
 
   return (
-    <section className="dark relative isolate -mt-[4.5rem] overflow-hidden bg-[#071318] pt-[4.5rem] text-white md:-mt-[5.25rem] md:pt-[5.25rem]">
+    <section id="vorschau" className="dark relative isolate scroll-mt-24 overflow-hidden bg-[#071318] text-white">
       {/* Farbiges Licht hinter dem Glas – übernimmt die Akzentfarbe der gewählten Branche */}
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
         <motion.div
@@ -174,17 +174,9 @@ export const HeroDemo = ({
         <div className="absolute -left-40 bottom-0 h-[30rem] w-[30rem] rounded-full bg-[#1e9fae]/30 blur-[140px]" />
       </div>
 
-      <div className="container mx-auto grid max-w-7xl gap-10 px-4 py-14 md:py-20 lg:grid-cols-[1fr_1.15fr] lg:gap-x-16 lg:gap-y-8 lg:py-24">
+      <div className="container mx-auto grid max-w-6xl gap-10 px-4 py-20 md:py-24 lg:grid-cols-[1fr_1.15fr] lg:gap-x-16 lg:gap-y-8">
         <div className="lg:col-start-1 lg:row-start-1 lg:self-end">
-          <motion.h1
-            initial={reduce ? false : { opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-            className="text-balance text-[2.6rem] font-bold leading-[0.98] sm:text-6xl lg:text-[4.6rem]"
-            style={{ fontVariationSettings: '"wdth" 85, "opsz" 96', letterSpacing: "-0.01em" }}
-          >
-            {title}
-          </motion.h1>
+          <h2 className="text-balance text-4xl font-semibold leading-[1.08] md:text-5xl">{title}</h2>
           <p className="mt-6 max-w-xl text-pretty text-base text-white/80 sm:text-lg">{subtitle}</p>
         </div>
 
@@ -322,7 +314,6 @@ export const HeroDemo = ({
                 </button>
               ))}
             </div>
-            <p className="mt-3 text-xs text-white/60">{pick(UI.hint)}</p>
           </div>
 
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
@@ -341,10 +332,7 @@ export const HeroDemo = ({
               {bookLabel}
             </Link>
           </div>
-          <p className="mt-4 text-sm text-white/70">{priceNote}</p>
-          <a href="tel:+4915207595260" className="mt-2 inline-flex items-center gap-2 text-sm font-semibold text-white hover:underline">
-            <Phone className="h-4 w-4 text-[#7ee3ee]" aria-hidden="true" /> +49&nbsp;152&nbsp;0759&nbsp;5260
-          </a>
+          {priceNote && <p className="mt-4 text-sm text-white/70">{priceNote}</p>}
         </div>
 
       </div>

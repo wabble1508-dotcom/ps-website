@@ -12,8 +12,8 @@ export default function VereinePage() {
     "/media/vibe.filesafe.space/1778931020193405557/attachments/cbfcce06-b294-4a66-a5c9-ed86dcce69a5.png";
 
   const dataDe: IndustryPageProps = {
-    customPartnerLogos: [cohedoLogo],
-    customPartnerTitle: "Referenz-Partner im Vereinswesen: Cohedo",
+    customPartnerLogos: [cohedoLogo, "/media/vereine/champions-circle-club.webp", "/media/vereine/acod-dortmund.webp"],
+    customPartnerTitle: "Vereine, mit denen wir arbeiten",
     hidePartnerSlider: false,
     hero: {
       videoSrc:
@@ -132,8 +132,8 @@ export default function VereinePage() {
   };
 
   const dataEn: IndustryPageProps = {
-    customPartnerLogos: [cohedoLogo],
-    customPartnerTitle: "Featured Association Partner: Cohedo",
+    customPartnerLogos: [cohedoLogo, "/media/vereine/champions-circle-club.webp", "/media/vereine/acod-dortmund.webp"],
+    customPartnerTitle: "Associations we work with",
     hidePartnerSlider: false,
     hero: {
       videoSrc:
@@ -229,8 +229,8 @@ export default function VereinePage() {
   };
 
   const dataTr: IndustryPageProps = {
-    customPartnerLogos: [cohedoLogo],
-    customPartnerTitle: "Öne Çıkan Dernek Ortağı: Cohedo",
+    customPartnerLogos: [cohedoLogo, "/media/vereine/champions-circle-club.webp", "/media/vereine/acod-dortmund.webp"],
+    customPartnerTitle: "Birlikte çalıştığımız dernekler",
     hidePartnerSlider: false,
     hero: {
       videoSrc:

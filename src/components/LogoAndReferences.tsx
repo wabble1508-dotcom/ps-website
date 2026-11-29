@@ -147,8 +147,12 @@ const logos = [
     alt: "G.T. Car-Service Kfz-Meisterbetrieb",
   },
   {
-    src: "/media/vibe.filesafe.space/1778931020193405557/attachments/7e339685-d4ee-4857-9086-a0b4ce811d29.png",
-    alt: "AcOD e.V. Verein",
+    src: "/media/vereine/acod-dortmund.webp",
+    alt: "ACoD – Netzwerk der Afrikanischen Community Dortmund",
+  },
+  {
+    src: "/media/vereine/champions-circle-club.webp",
+    alt: "Champions Circle Club e.V. Dortmund",
   },
   {
     src: "/media/vibe.filesafe.space/1778931020193405557/attachments/b9526442-40fd-4557-8b49-fecebcca6fad.png",
@@ -192,9 +196,9 @@ export const LogoSliderSection = () => {
   const { t } = useLanguage();
 
   return (
-    <section className="py-12 overflow-hidden bg-background border-t border-border">
+    <section className="py-14 overflow-hidden" style={{ backgroundColor: "#ffffff" }}>
       <div className="container mx-auto px-4 mb-10 text-center">
-        <h3 className="text-2xl font-bold text-primary">
+        <h3 className="text-2xl font-semibold" style={{ color: "#0b1f2a" }}>
           {t("home", "partnersTitle")}
         </h3>
       </div>
@@ -208,7 +212,7 @@ export const LogoSliderSection = () => {
               key={i}
               src={logo.src}
               alt={logo.alt}
-              className={`w-auto object-contain max-w-none rounded-xl bg-white p-2 shadow-sm hover:scale-105 transition-transform duration-300 ${
+              className={`w-auto object-contain max-w-none ${
                 (logo as { customClass?: string }).customClass || "h-24 md:h-40"
               }`}
             />
@@ -224,7 +228,7 @@ export const LogoSliderSection = () => {
               key={i}
               src={logo.src}
               alt={logo.alt}
-              className={`w-auto object-contain max-w-none rounded-xl bg-white p-2 shadow-sm hover:scale-105 transition-transform duration-300 ${
+              className={`w-auto object-contain max-w-none ${
                 (logo as { customClass?: string }).customClass || "h-24 md:h-40"
               }`}
             />

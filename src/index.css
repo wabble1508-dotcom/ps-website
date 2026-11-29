@@ -85,16 +85,12 @@ All colors MUST be HSL.
   body {
     @apply bg-background text-foreground font-sans antialiased;
     top: 0px !important;
-    font-feature-settings: "ss01", "cv11";
   }
 
   /* Überschriften in der Display-Schrift, etwas enger gesetzt */
   h1, h2, h3, .font-display {
-    font-family: "Bricolage Grotesque Variable", "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
-    letter-spacing: -0.025em;
-  }
-  h1, h2 {
-    font-variation-settings: "opsz" 96;
+    font-family: "IBM Plex Sans Variable", ui-sans-serif, system-ui, sans-serif;
+    letter-spacing: -0.015em;
   }
   /* Arabisch, Persisch, Paschtu, Chinesisch: Systemschrift mit passenden Zeichen, ohne enge Laufweite */
   html[lang="ar"] h1, html[lang="ar"] h2, html[lang="ar"] h3,
@@ -162,7 +158,7 @@ All colors MUST be HSL.
 
 /* Studio-Look: kursive Serifen-Akzente in Überschriften */
 .accent-serif {
-  font-family: "Instrument Serif", Georgia, serif;
+  font-family: inherit;
   font-style: italic;
   font-weight: 400;
   letter-spacing: -0.01em;

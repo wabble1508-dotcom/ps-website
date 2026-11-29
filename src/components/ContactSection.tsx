@@ -40,7 +40,7 @@ export const ContactSection = () => {
     <section id="kontakt" className="scroll-mt-24 border-t border-border bg-muted/30 py-20 md:py-24">
       <div className="container mx-auto grid max-w-6xl gap-10 px-4 lg:grid-cols-[1fr_1.2fr]">
         <FadeIn>
-          <h2 className="text-balance text-4xl font-bold leading-[1] text-foreground md:text-6xl" style={{ fontVariationSettings: '"wdth" 85' }}>{pick(UI.title)}</h2>
+          <h2 className="text-balance text-4xl font-semibold leading-[1.08] text-foreground md:text-6xl">{pick(UI.title)}</h2>
           <p className="mt-4 text-lg text-muted-foreground">{pick(UI.text)}</p>
           <div className="mt-8 space-y-3">
             {ways.map(({ icon: Icon, label, sub, href, external }) => (

@@ -59,9 +59,8 @@ export default {
         },
       },
       fontFamily: {
-        sans: ['"Instrument Sans Variable"', "ui-sans-serif", "system-ui", "-apple-system", "Segoe UI", "Roboto", "Noto Sans", "Arial", "sans-serif"],
-        display: ['"Bricolage Grotesque Variable"', '"Instrument Sans Variable"', "ui-sans-serif", "system-ui", "sans-serif"],
-        serif: ['"Instrument Serif"', "Georgia", "Times New Roman", "serif"],
+        sans: ['"IBM Plex Sans Variable"', "ui-sans-serif", "system-ui", "-apple-system", "Segoe UI", "Roboto", "Noto Sans", "Arial", "sans-serif"],
+        display: ['"IBM Plex Sans Variable"', "ui-sans-serif", "system-ui", "sans-serif"],
       },
       borderRadius: {
         // bewusst weniger rund als Standard-Vorlagen

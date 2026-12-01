@@ -19,12 +19,12 @@ export const SEO_DE: Record<string, { title: string; description: string }> = {
       "Buchen Sie online Ihr kostenloses 30-minütiges Erstgespräch: Website, SEO & GEO, Apps oder Software – unverbindlich, mit Webdesigner aus Dortmund.",
   },
   "/preise": {
-    title: "Preise: Website ab 49 €/Monat, Apps & Software | PS Professional",
+    title: "Preise: Website ab 49 €/Monat | Apps & Software",
     description:
       "Transparente Preise: Website ab 49 € im Monat ohne Einrichtungsgebühr, Business-Website mit SEO & GEO ab 129 €, App-Entwicklung ab 4.900 €. Monatlich kündbar.",
   },
   "/app-entwicklung": {
-    title: "App-Entwicklung Dortmund | App entwickeln lassen: iOS, Android, Web",
+    title: "App-Entwicklung Dortmund | iOS, Android & Web-Apps",
     description:
       "App entwickeln lassen in Dortmund: Web-Apps, iOS- und Android-Apps, Kundenportale und interne Tools nach Maß. Vom Prototyp bis zum Livegang, Projekte ab 4.900 €.",
   },
@@ -84,12 +84,12 @@ export const SEO_DE: Record<string, { title: string; description: string }> = {
       "Die wichtigsten Begriffe rund um KI, Website, SEO und Online-Marketing – kurz und verständlich erklärt für Unternehmer ohne Technik-Vorwissen.",
   },
   "/integrationen": {
-    title: "Integrationen: Website, CRM, Kalender & WhatsApp verbinden",
+    title: "Integrationen: CRM, Kalender & WhatsApp verbinden",
     description:
       "Wir verbinden Ihre Website mit Google Kalender, WhatsApp, CRM, Zahlungsanbietern und weiteren Tools – damit Daten automatisch dort landen, wo Sie sie brauchen.",
   },
   "/all-in-one-dashboard": {
-    title: "CRM für kleine Unternehmen | Kunden, Anfragen & Termine an einem Ort",
+    title: "CRM für kleine Unternehmen | Anfragen & Termine zentral",
     description:
       "Alle Kundenanfragen, Termine und Nachrichten an einem Ort: CRM mit automatischen Erinnerungen und Follow-ups, gemeinsam mit unserem Partner Une Solutions.",
   },
@@ -150,6 +150,7 @@ export const SEO_DE: Record<string, { title: string; description: string }> = {
   },
   "/info": {
     title: "Impressum | PS Professional Solutions",
-    description: "Impressum von PS Professional Solutions, Lindenhorster Str. 185, 44339 Dortmund – Inhaber: Pankaj Mondjal.",
+    description:
+      "Impressum von PS Professional Solutions: Anbieterkennzeichnung, Kontakt und Verantwortliche für Webdesign und Software aus Dortmund.",
   },
 };

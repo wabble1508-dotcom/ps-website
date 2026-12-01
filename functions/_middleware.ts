@@ -24,6 +24,131 @@ const CONTACT_HTML = `<h2>Kontakt</h2>
 <button type="submit">Angebot anfragen</button>
 </form>`;
 
+// Seitenstruktur für Suchmaschinen und KI-Crawler ohne JavaScript.
+// Kopfzeile und Fußzeile entstehen sonst erst im Browser: im ausgelieferten HTML hatte eine
+// Unterseite dadurch praktisch keinen eingehenden Link (nur /termin), und 25 von 37 Seiten
+// waren allein über die Sitemap erreichbar. Diese Links stehen im <noscript>-Block und sind
+// für Besucher mit JavaScript unsichtbar.
+const SITE_NAV: { heading: string; links: [string, string][] }[] = [
+  {
+    heading: "Leistungen",
+    links: [
+      ["/webseiten", "Website erstellen lassen"],
+      ["/app-entwicklung", "App-Entwicklung"],
+      ["/software-entwicklung", "Software-Entwicklung"],
+      ["/ki-telefon-assistent", "KI-Telefonassistent"],
+      ["/ki-live-chat", "KI-Live-Chat"],
+      ["/intelligente-termin-automation", "Online-Terminbuchung"],
+      ["/google-business-optimierung", "Google-Unternehmensprofil"],
+      ["/all-in-one-dashboard", "CRM & Dashboard"],
+    ],
+  },
+  {
+    heading: "Branchen",
+    links: [
+      ["/handwerker", "Website für Handwerker"],
+      ["/beautysalon", "Friseure & Beautysalons"],
+      ["/gesundheitswesen", "Arztpraxen & Therapie"],
+      ["/gastronomie", "Gastronomie & Restaurants"],
+      ["/kfz-zulassung", "Kfz-Zulassung"],
+      ["/vereine", "Vereine"],
+      ["/bildung", "Bildung & Nachhilfe"],
+      ["/textil", "Textil & Merch"],
+      ["/schneiderei", "Schneiderei & Atelier"],
+      ["/festivals", "Festivals & Events"],
+    ],
+  },
+  {
+    heading: "Standort",
+    links: [
+      ["/webdesign-dortmund", "Webdesign Dortmund"],
+      ["/webdesign-ruhrgebiet", "Webdesign Ruhrgebiet"],
+      ["/guenstige-website", "Günstige Website"],
+      ["/kostenlose-website", "Kostenlose Website"],
+    ],
+  },
+  {
+    heading: "Preise & Produkte",
+    links: [
+      ["/preise", "Preise & Pakete"],
+      ["/nfc-karten", "NFC-Bewertungskarten"],
+      ["/design-druck", "Design & Druck"],
+    ],
+  },
+  {
+    heading: "Unternehmen",
+    links: [
+      ["/ueber-uns", "Über uns"],
+      ["/erfolgsgeschichten", "Referenzen & Fallstudien"],
+      ["/ablauf", "Ablauf der Zusammenarbeit"],
+      ["/karriere", "Karriere"],
+      ["/integrationen", "Integrationen"],
+      ["/ki-lexikon", "KI-Lexikon"],
+      ["/magazin", "Magazin"],
+      ["/termin", "Termin buchen"],
+    ],
+  },
+];
+
+const PAGE_LABELS: Record<string, string> = {};
+for (const group of SITE_NAV) for (const [to, label] of group.links) PAGE_LABELS[to] = label;
+
+const OTHER_LABELS: Record<string, string> = {
+  "/": "Startseite",
+  "/info": "Impressum",
+  "/datenschutz": "Datenschutz",
+  "/agb": "AGB",
+  "/analyse-bestaetigungen": "Anfrage bestätigt",
+};
+
+// Gleiche Angaben wie im Impressum – hilft Google, Firma und Adresse eindeutig zuzuordnen
+const SITE_FOOTER = `<footer>
+<h2>PS Professional Solutions</h2>
+<p>Webdesign, App- und Software-Entwicklung aus Dortmund · Inhaber: Pankaj Mondjal · Lindenhorster Str. 185 · 44339 Dortmund</p>
+<p><a href="/info">Impressum</a> · <a href="/datenschutz">Datenschutz</a> · <a href="/agb">AGB</a> · <a href="/ueber-uns">Über uns</a> · <a href="/preise">Preise</a> · <a href="/magazin">Magazin</a> · <a href="/termin">Termin buchen</a></p>
+</footer>`;
+
+const ORG_SCHEMA = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "ProfessionalService",
+  "@id": `${DOMAIN}/#organization`,
+  name: "PS Professional Solutions",
+  url: `${DOMAIN}/`,
+  image: DEFAULT_IMAGE,
+  logo: `${DOMAIN}/media/vibe.filesafe.space/1778931020193405557/attachments/98e2f944-6284-4364-828f-058da15e3823.png`,
+  telephone: "+4915207595260",
+  email: "info@ps-professional-solutions.de",
+  founder: { "@type": "Person", name: "Pankaj Mondjal" },
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: "Lindenhorster Str. 185",
+    postalCode: "44339",
+    addressLocality: "Dortmund",
+    addressCountry: "DE",
+  },
+  geo: { "@type": "GeoCoordinates", latitude: 51.5381, longitude: 7.4378 },
+  areaServed: [
+    { "@type": "City", name: "Dortmund" },
+    { "@type": "AdministrativeArea", name: "Ruhrgebiet" },
+    { "@type": "Country", name: "Deutschland" },
+  ],
+  priceRange: "€",
+  sameAs: [
+    "https://www.instagram.com/ps_professional_solutions/",
+    "https://www.tiktok.com/@psprofessional.solutions",
+  ],
+});
+
+const WEBSITE_SCHEMA = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "@id": `${DOMAIN}/#website`,
+  url: `${DOMAIN}/`,
+  name: "PS Professional Solutions",
+  inLanguage: "de-DE",
+  publisher: { "@id": `${DOMAIN}/#organization` },
+});
+
 const esc = (v: string) =>
   v.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
@@ -33,16 +158,71 @@ const tag = (name: string, attrs: Record<string, string>) =>
     .map(([k, v]) => `${k}="${esc(v)}"`)
     .join(" ")}>`;
 
-const headFor = (path: string, m: Meta) => {
+type Crumb = { name: string; url: string };
+
+const breadcrumbTrail = (path: string, fallbackLabel: string): Crumb[] => {
+  if (path === "/") return [];
+  if (path.startsWith("/magazin/")) {
+    return [
+      { name: "Startseite", url: "/" },
+      { name: "Magazin", url: "/magazin" },
+      { name: fallbackLabel, url: path },
+    ];
+  }
+  const label = PAGE_LABELS[path] || OTHER_LABELS[path] || fallbackLabel;
+  if (!label) return [];
+  return [
+    { name: "Startseite", url: "/" },
+    { name: label, url: path },
+  ];
+};
+
+const breadcrumbSchema = (trail: Crumb[]) =>
+  trail.length < 2
+    ? ""
+    : JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        itemListElement: trail.map((crumb, i) => ({
+          "@type": "ListItem",
+          position: i + 1,
+          name: crumb.name,
+          item: `${DOMAIN}${crumb.url}`,
+        })),
+      });
+
+const siteNavHtml = () =>
+  `<nav aria-label="Hauptnavigation">${SITE_NAV.map(
+    (group) =>
+      `<h2>${esc(group.heading)}</h2><ul>${group.links
+        .map(([to, label]) => `<li><a href="${to}">${esc(label)}</a></li>`)
+        .join("")}</ul>`,
+  ).join("")}</nav>`;
+
+const breadcrumbHtml = (trail: Crumb[]) =>
+  trail.length < 2
+    ? ""
+    : `<nav aria-label="Brotkrümelnavigation"><ol>${trail
+        .map((crumb, i) =>
+          i === trail.length - 1
+            ? `<li><span>${esc(crumb.name)}</span></li>`
+            : `<li><a href="${crumb.url}">${esc(crumb.name)}</a></li>`,
+        )
+        .join("")}</ol></nav>`;
+
+const headFor = (path: string, m: Meta, trail: Crumb[]) => {
   const url = `${DOMAIN}${path}`;
   const image = m.image || DEFAULT_IMAGE;
+  const crumb = breadcrumbSchema(trail);
+  const schemas = [...(Array.isArray(m.schemas) ? m.schemas : []), ORG_SCHEMA, WEBSITE_SCHEMA];
+  if (crumb) schemas.push(crumb);
   return [
     tag("meta", { name: "description", content: m.description }),
     tag("meta", { name: "robots", content: m.robots }),
     tag("link", { rel: "canonical", href: url }),
     tag("meta", { property: "og:title", content: m.title }),
     tag("meta", { property: "og:description", content: m.description }),
-    tag("meta", { property: "og:type", content: "website" }),
+    tag("meta", { property: "og:type", content: path === "/" ? "website" : "article" }),
     tag("meta", { property: "og:url", content: url }),
     tag("meta", { property: "og:image", content: image }),
     tag("meta", { property: "og:image:width", content: "1200" }),
@@ -53,7 +233,7 @@ const headFor = (path: string, m: Meta) => {
     tag("meta", { name: "twitter:title", content: m.title }),
     tag("meta", { name: "twitter:description", content: m.description }),
     tag("meta", { name: "twitter:image", content: image }),
-    ...m.schemas.map((s) => `<script data-rh="true" type="application/ld+json">${s.replace(/</g, "\\u003c")}</script>`),
+    ...schemas.map((s) => `<script data-rh="true" type="application/ld+json">${s.replace(/</g, "\\u003c")}</script>`),
   ].join("\n    ");
 };
 
@@ -66,10 +246,26 @@ const OLD_PATHS: Record<string, string> = {
 };
 
 export const onRequest = async ({ request, env, next }: Ctx & { next: () => Promise<Response> }) => {
+  const url = new URL(request.url);
+
+  // Eine Adresse pro Seite: www und Schrägstrich am Ende dauerhaft (301) umleiten, statt
+  // dieselbe Seite doppelt auszuliefern. Vorher antworteten beide Varianten mit 200.
+  if (request.method === "GET" || request.method === "HEAD") {
+    if (url.hostname.startsWith("www.")) {
+      const clean = new URL(request.url);
+      clean.hostname = url.hostname.slice(4);
+      return Response.redirect(clean.toString(), 301);
+    }
+    if (url.pathname.length > 1 && url.pathname.endsWith("/") && !url.pathname.startsWith("/api/")) {
+      const clean = new URL(request.url);
+      clean.pathname = url.pathname.replace(/\/+$/, "");
+      return Response.redirect(clean.toString(), 301);
+    }
+  }
+
   const target = OLD_PATHS[new URL(request.url).pathname.replace(/\/+$/, "")];
   if (target) return Response.redirect(new URL(target, request.url).toString(), 301);
   const response = await next();
-  const url = new URL(request.url);
   if (request.method !== "GET" || url.pathname.startsWith("/api/")) return response;
   if (!(response.headers.get("content-type") || "").includes("text/html")) return response;
 
@@ -96,6 +292,9 @@ export const onRequest = async ({ request, env, next }: Ctx & { next: () => Prom
     return res;
   }
 
+  const breadcrumbLabel = (meta.title || "").split(" | ")[0];
+  const trail = breadcrumbTrail(path, breadcrumbLabel);
+
   return new HTMLRewriter()
     .on("title", {
       element(el) {
@@ -104,13 +303,17 @@ export const onRequest = async ({ request, env, next }: Ctx & { next: () => Prom
     })
     .on("head", {
       element(el) {
-        el.append(headFor(path, meta), { html: true });
+        el.append(headFor(path, meta, trail), { html: true });
       },
     })
-    // Seitentext für Crawler ohne JavaScript (z. B. KI-Suchmaschinen); Browser mit JavaScript zeigen ihn nicht
+    // Navigation, Breadcrumbs und Fußzeile als echte Links für Crawler ohne JavaScript
+    // (Browser mit JavaScript sehen weiterhin nur die React-Oberfläche)
     .on("body", {
       element(el) {
-        if (meta.content) el.prepend(`<noscript>${meta.content}${CONTACT_HTML}</noscript>`, { html: true });
+        el.prepend(
+          `<noscript>${siteNavHtml()}${breadcrumbHtml(trail)}${meta.content || ""}${CONTACT_HTML}${SITE_FOOTER}</noscript>`,
+          { html: true },
+        );
       },
     })
     .transform(res);

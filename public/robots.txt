@@ -3,5 +3,19 @@ Allow: /
 Disallow: /admin
 Disallow: /api/
 
+# KI-Suchmaschinen ausdrücklich erlauben – sie nennen die Quelle und bringen Besucher,
+# die über ChatGPT, Claude oder Perplexity nach einer Website aus Dortmund suchen.
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: PerplexityBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /admin
+Disallow: /api/
+
 Sitemap: https://ps-professional-solutions.de/sitemap.xml
 Sitemap: https://ps-professional-solutions.de/sitemap-magazin.xml

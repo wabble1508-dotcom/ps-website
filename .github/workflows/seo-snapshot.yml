@@ -1,0 +1,69 @@
+# Erzeugt server/seo-meta.json und public/sitemap.xml aus der gebauten Website.
+#
+# Warum das nötig ist: Titel und Beschreibungen entstehen in src/lib/ (seoOverrides.ts,
+# landingPages.ts). Google bekommt aber die vorgerenderten Angaben aus
+# server/seo-meta.json, die functions/_middleware.ts ins HTML schreibt. Ohne diesen Lauf
+# bleiben geänderte Titel wirkungslos.
+#
+# Läuft auf GitHub, weil das Werkzeug einen echten Browser (Playwright/Chromium) braucht.
+# Aufruf: Reiter „Actions“ → „SEO-Snapshot“ → „Run workflow“.
+# Läuft zusätzlich automatisch, wenn sich Titel, Seiten oder das Werkzeug selbst ändern.
+
+name: SEO-Snapshot
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "src/lib/seoOverrides.ts"
+      - "src/lib/landingPages.ts"
+      - "src/pages/**"
+      - "src/components/**"
+      - "tools/seo-snapshot.mjs"
+      # Der erste Lauf startet mit dem Anlegen dieser Datei selbst
+      - ".github/workflows/seo-snapshot.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: seo-snapshot
+  cancel-in-progress: true
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".node-version"
+          cache: "npm"
+
+      - name: Abhängigkeiten installieren
+        run: npm ci
+
+      - name: Browser für den Snapshot
+        run: |
+          npm i playwright@1 --no-save --no-audit --no-fund
+          npx playwright install --with-deps chromium
+
+      - name: Website bauen
+        run: npm run build
+
+      - name: Titel, Schema und Sitemap neu erzeugen
+        run: node tools/seo-snapshot.mjs playwright
+
+      - name: Ergebnis committen
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add server/seo-meta.json public/sitemap.xml
+          if git diff --staged --quiet; then
+            echo "Keine Änderungen – Titel sind aktuell."
+          else
+            git commit -m "SEO: Titel und Sitemap aus der gebauten Website neu erzeugt"
+            git push
+          fi

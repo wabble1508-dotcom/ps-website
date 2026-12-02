@@ -14,9 +14,9 @@ type L = { de: string; en: string; tr: string };
 const HERO = {
   kicker: { de: "App-Entwicklung", en: "App development", tr: "Uygulama geliştirme" },
   title: {
-    de: "Ihre eigene App – programmiert statt zusammengeklickt.",
-    en: "Your own app – coded, not clicked together.",
-    tr: "Kendi uygulamanız – sürükle-bırak değil, gerçek kod.",
+    de: "App entwickeln lassen – programmiert statt zusammengeklickt.",
+    en: "Get your app developed – coded, not clicked together.",
+    tr: "Uygulamanızı geliştirelim – sürükle-bırak değil, gerçek kod.",
   },
   subtitle: {
     de: "Web-Apps und mobile Apps nach Maß für Ihr Unternehmen: von der Idee über den klickbaren Prototyp bis zum Livegang – alles aus einer Hand in Dortmund.",

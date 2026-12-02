@@ -158,6 +158,26 @@ export const SEO_DE: Record<string, { title: string; description: string }> = {
     description:
       "Websites für Änderungsschneidereien und Ateliers: Foto-Preisanfrage per WhatsApp, automatische Abholbenachrichtigung und besser gefunden werden bei Google.",
   },
+  "/guenstige-website": {
+    title: "Günstige Website erstellen lassen ab 49 €/Monat",
+    description:
+      "Günstige Website aus Dortmund: programmiert statt Baukasten, ab 49 €/Monat ohne Einrichtungsgebühr, monatlich kündbar.",
+  },
+  "/kostenlose-website": {
+    title: "Kostenlose Website: die bessere Alternative",
+    description:
+      "Kostenlose Website oder 49 €/Monat? Warum eine programmierte Website ohne Einrichtungskosten auf Dauer günstiger ist.",
+  },
+  "/software-entwicklung": {
+    title: "Software-Entwicklung Dortmund | Individuelle Software",
+    description:
+      "Individuelle Software, Schnittstellen und Automatisierungen aus Dortmund – für Abläufe, die keine Standardlösung abdeckt.",
+  },
+  "/datenschutz": {
+    title: "Datenschutzerklärung | PS Professional Solutions",
+    description:
+      "Datenschutzerklärung von PS Professional Solutions: welche Daten wir verarbeiten, warum, und welche Rechte Sie haben.",
+  },
   "/info": {
     title: "Impressum | PS Professional Solutions",
     description:

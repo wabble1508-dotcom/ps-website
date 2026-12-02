@@ -1,0 +1,27 @@
+name: IndexNow (Bing, Yandex, Seznam)
+
+# Meldet alle URLs aus der Sitemap bei IndexNow. Google nutzt das nicht,
+# dafür Bing (und damit auch KI-Suchen wie ChatGPT/Copilot), Yandex und Seznam.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "public/sitemap.xml"
+  workflow_dispatch:
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: URLs an IndexNow melden
+        run: |
+          KEY="d728a91e8d3772f1fa9db63cbd1e210f"
+          HOST="ps-professional-solutions.de"
+          URLS=$(curl -sS "https://$HOST/sitemap.xml" | grep -o '<loc>[^<]*' | sed 's/<loc>//')
+          COUNT=0
+          for u in $URLS; do
+            CODE=$(curl -s -o /dev/null -w "%{http_code}" "https://api.indexnow.org/indexnow?url=$u&key=$KEY")
+            echo "$CODE $u"
+            COUNT=$((COUNT+1))
+          done
+          echo "$COUNT URLs gemeldet"

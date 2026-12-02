@@ -22,7 +22,15 @@ export const Footer = () => {
     },
     { to: "/ki-live-chat", label: t("nav", "liveChat") },
     { to: "/google-business-optimierung", label: t("nav", "googleSeo") },
-    { to: "/webseiten", label: t("nav", "websites") },
+    {
+      to: "/webseiten",
+      label:
+        language === "de"
+          ? "Website erstellen lassen"
+          : language === "tr"
+            ? "Web sitesi yaptırın"
+            : "Get a website built",
+    },
     { to: "/app-entwicklung", label: t("nav", "appDev") },
     { to: "/software-entwicklung", label: t("nav", "softwareDev") },
     { to: "/guenstige-website", label: t("nav", "cheapWebsite") },

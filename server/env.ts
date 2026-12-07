@@ -6,9 +6,11 @@ export type Env = {
   ANTHROPIC_API_KEY: string;
   ADMIN_PASSWORD: string;
   RESEND_API_KEY?: string;
-  /** Passwort des Postfachs mondjal@ps-professional-solutions.de (Strato) – E-Mails gehen dann direkt von dort raus */
+  /** Passwort des Postfachs mondjal@ps-professional-solutions.de (Strato oder IONOS) – E-Mails gehen dann direkt von dort raus */
   SMTP_PASSWORD?: string;
+  /** Postfach-Adresse für die Anmeldung (Standard: mondjal@ps-professional-solutions.de) */
   SMTP_USER?: string;
+  /** Mailserver, z. B. smtp.ionos.de (ohne Angabe werden Strato und IONOS probiert) */
   SMTP_HOST?: string;
   SMTP_PORT?: string;
   NOTIFY_EMAIL?: string;

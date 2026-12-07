@@ -14,7 +14,27 @@ const TIKTOK_URL = `https://www.tiktok.com/@${TIKTOK_USER}`;
 type Post = { id: string; caption: string; type: "IMAGE" | "VIDEO" | "CAROUSEL_ALBUM"; permalink: string; timestamp: string };
 type L = { de: string; en: string; tr: string };
 
+// Kurzbeschreibung der weiteren Kanäle (Instagram und TikTok haben eigene Karten)
+const CHANNEL_TEXT: Record<string, { de: string; en: string; tr: string }> = {
+  youtube: {
+    de: "Kurze Erklärvideos zu Websites, Apps und Google.",
+    en: "Short explainer videos about websites, apps and Google.",
+    tr: "Web siteleri, uygulamalar ve Google hakkında kısa videolar.",
+  },
+  linkedin: {
+    de: "Projekte, Neuigkeiten und Einblicke für Unternehmen.",
+    en: "Projects, news and insights for businesses.",
+    tr: "İşletmeler için projeler, haberler ve içgörüler.",
+  },
+  facebook: {
+    de: "Aktuelles für Kunden aus Dortmund und dem Ruhrgebiet.",
+    en: "News for customers in Dortmund and the Ruhr area.",
+    tr: "Dortmund ve Ruhr bölgesindeki müşteriler için haberler.",
+  },
+};
+
 const UI = {
+  follow: { de: "Folgen", en: "Follow", tr: "Takip et" },
   kicker: { de: "Social Media", en: "Social media", tr: "Sosyal medya" },
   title: { de: "Folgen Sie uns", en: "Follow us", tr: "Bizi takip edin" },
   subtitle: {
@@ -165,24 +185,36 @@ export const SocialFeedSection = () => {
             ) : (
               <PinnedInstagram pick={pick} />
             )}
-            <div className="mt-5 flex flex-wrap gap-2">
-              {activeSocialLinks().map((link) => (
-                <a
-                  key={link.id}
-                  href={link.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold text-foreground transition hover:-translate-y-0.5 hover:border-primary"
-                >
-                  <svg viewBox="0 0 24 24" className="h-4 w-4" fill={link.color === "#000000" ? "currentColor" : link.color} aria-hidden="true">
-                    <path fillRule="evenodd" clipRule="evenodd" d={link.path} />
-                  </svg>
-                  {link.name}
-                </a>
-              ))}
-            </div>
           </div>
           <TikTokProfile pick={pick} />
+        </div>
+
+        {/* Weitere Kanäle: YouTube, LinkedIn, Facebook */}
+        <div className="mt-6 grid gap-4 sm:grid-cols-3">
+          {activeSocialLinks()
+            .filter((l) => CHANNEL_TEXT[l.id])
+            .map((link) => (
+              <a
+                key={link.id}
+                href={link.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex items-start gap-4 rounded-2xl border border-border bg-card p-5 transition-colors hover:border-primary/60"
+              >
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white">
+                  <svg viewBox="0 0 24 24" className="h-6 w-6" fill={link.color} aria-hidden="true">
+                    <path fillRule="evenodd" clipRule="evenodd" d={link.path} />
+                  </svg>
+                </span>
+                <span className="min-w-0">
+                  <span className="block font-semibold text-foreground">{link.name}</span>
+                  <span className="mt-0.5 block text-sm text-muted-foreground">{pick(CHANNEL_TEXT[link.id])}</span>
+                  <span className="mt-2 inline-block text-sm font-semibold text-primary group-hover:underline dark:text-[#7ee3ee]">
+                    {pick(UI.follow)}
+                  </span>
+                </span>
+              </a>
+            ))}
         </div>
       </div>
     </section>

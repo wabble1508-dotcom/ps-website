@@ -76,6 +76,20 @@ All colors MUST be HSL.
     @apply border-border;
   }
 
+  /* Kein grauer „Antipp“-Kasten auf dem Handy; Doppeltipp-Zoom-Verzögerung aus */
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  a, button, summary, label, [role="button"], [role="radio"], input, select, textarea {
+    touch-action: manipulation;
+  }
+  /* Dezentes eigenes Feedback beim Antippen von Buttons und Links */
+  @media (hover: none) {
+    a:active, button:active, summary:active {
+      opacity: 0.75;
+    }
+  }
+
   html,
   body {
     overflow-x: clip;

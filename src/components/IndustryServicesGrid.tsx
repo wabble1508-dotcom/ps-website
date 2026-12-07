@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import React from "react";
 import { Card } from "@/components/ui/card";
 import { useLanguage } from "@/components/LanguageContext";
@@ -127,10 +128,7 @@ const ServiceCard = ({
   service: ServiceItem;
   size?: "lg" | "sm";
 }) => (
-  <div
-    className="flex flex-col items-center text-center group cursor-pointer"
-    onClick={() => (window.location.href = service.link)}
-  >
+  <Link to={service.link} className="flex flex-col items-center text-center group">
     <div className="relative mb-6">
       <div className="absolute inset-0 bg-primary/20 rounded-full blur-2xl group-hover:bg-primary/40 transition-colors duration-500" />
       <img loading="lazy" decoding="async"
@@ -153,7 +151,7 @@ const ServiceCard = ({
     <p className="text-muted-foreground leading-relaxed text-sm md:text-base">
       {service.description}
     </p>
-  </div>
+  </Link>
 );
 
 export const IndustryServicesGrid = () => {

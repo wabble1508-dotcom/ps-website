@@ -13,6 +13,17 @@ export type Env = {
   SMTP_PORT?: string;
   NOTIFY_EMAIL?: string;
   MAIL_FROM?: string;
+  /** WhatsApp Business (Meta Cloud API) für Sofort-Meldungen aufs Handy */
+  WHATSAPP_TOKEN?: string;
+  WHATSAPP_PHONE_ID?: string;
+  /** Handynummer für die Meldungen, z. B. 4915207595260 */
+  WHATSAPP_TO?: string;
+  /** Genehmigte Nachrichtenvorlage mit einer Variablen (nötig außerhalb des 24-Stunden-Fensters) */
+  WHATSAPP_TEMPLATE?: string;
+  WHATSAPP_TEMPLATE_LANG?: string;
+  /** Telegram als einfache Alternative */
+  TELEGRAM_BOT_TOKEN?: string;
+  TELEGRAM_CHAT_ID?: string;
   ANTHROPIC_BASE_URL?: string;
   /** Instagram-Zugangsschlüssel (Instagram API mit Instagram-Login), wird automatisch verlängert */
   INSTAGRAM_TOKEN?: string;

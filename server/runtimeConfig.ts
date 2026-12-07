@@ -14,6 +14,13 @@ export const CONFIG_KEYS = [
   "SMTP_PASSWORD",
   "RESEND_API_KEY",
   "MAIL_FROM",
+  "WHATSAPP_TOKEN",
+  "WHATSAPP_PHONE_ID",
+  "WHATSAPP_TO",
+  "WHATSAPP_TEMPLATE",
+  "WHATSAPP_TEMPLATE_LANG",
+  "TELEGRAM_BOT_TOKEN",
+  "TELEGRAM_CHAT_ID",
 ] as const;
 export type ConfigKey = (typeof CONFIG_KEYS)[number];
 

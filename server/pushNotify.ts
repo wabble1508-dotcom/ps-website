@@ -1,6 +1,6 @@
 import type { Env } from "./env";
 
-// Sofort-Benachrichtigung aufs Handy: WhatsApp (Meta Cloud API) und/oder Telegram.
+// Sofort-Benachrichtigung aufs Handy über WhatsApp (Meta Cloud API).
 // Wird bei jeder Meldung an den Inhaber mitgeschickt – siehe notifyOwner in server/mail.ts.
 // Ohne eingetragene Zugänge passiert nichts (die Website funktioniert dann wie vorher).
 const GRAPH = "https://graph.facebook.com/v23.0";
@@ -17,16 +17,11 @@ const whatsappHint = (raw: string) =>
     ? `${raw} → WhatsApp erlaubt freie Texte nur 24 Stunden nach deiner letzten eigenen Nachricht an die Business-Nummer. Schreib dieser Nummer einmal „Test“, dann kommt die Meldung sofort an – oder hinterlege eine Vorlage (Feld „WhatsApp: Vorlage“).`
     : raw;
 
-export const pushChannels = (env: Env): string[] => {
-  const list: string[] = [];
-  if (env.WHATSAPP_TOKEN && env.WHATSAPP_PHONE_ID) list.push("WhatsApp");
-  if (env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID) list.push("Telegram");
-  return list;
-};
+export const pushConfigured = (env: Env) => Boolean(env.WHATSAPP_TOKEN && env.WHATSAPP_PHONE_ID);
 
-export const pushConfigured = (env: Env) => pushChannels(env).length > 0;
+export const pushChannels = (env: Env): string[] => (pushConfigured(env) ? ["WhatsApp"] : []);
 
-/** Wirft nur, wenn gar kein Kanal eingerichtet ist – Fehler einzelner Kanäle stehen im Ergebnis (für den Test-Knopf) */
+/** Wirft nur, wenn kein WhatsApp-Zugang eingerichtet ist – sonst steht das Ergebnis im Rückgabewert (für den Test-Knopf) */
 export const sendPushOrThrow = async (env: Env, subject: string, text: string): Promise<PushResult[]> => {
   const body = clip(`${subject}\n\n${text}`.trim(), 3500);
   const results: PushResult[] = [];
@@ -61,22 +56,7 @@ export const sendPushOrThrow = async (env: Env, subject: string, text: string): 
     }
   }
 
-  if (env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID) {
-    try {
-      const res = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ chat_id: env.TELEGRAM_CHAT_ID, text: body, disable_web_page_preview: true }),
-      });
-      const answer = await res.text();
-      if (!res.ok) throw new Error(`Telegram ${res.status}: ${clip(answer, 300)}`);
-      results.push({ channel: "Telegram", ok: true });
-    } catch (err) {
-      results.push({ channel: "Telegram", ok: false, error: err instanceof Error ? err.message : String(err) });
-    }
-  }
-
-  if (!results.length) throw new Error("Kein WhatsApp- oder Telegram-Zugang eingetragen");
+  if (!results.length) throw new Error("Kein WhatsApp-Zugang eingetragen");
   return results;
 };
 

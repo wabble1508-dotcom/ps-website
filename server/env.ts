@@ -21,9 +21,6 @@ export type Env = {
   /** Genehmigte Nachrichtenvorlage mit einer Variablen (nötig außerhalb des 24-Stunden-Fensters) */
   WHATSAPP_TEMPLATE?: string;
   WHATSAPP_TEMPLATE_LANG?: string;
-  /** Telegram als einfache Alternative */
-  TELEGRAM_BOT_TOKEN?: string;
-  TELEGRAM_CHAT_ID?: string;
   ANTHROPIC_BASE_URL?: string;
   /** Instagram-Zugangsschlüssel (Instagram API mit Instagram-Login), wird automatisch verlängert */
   INSTAGRAM_TOKEN?: string;

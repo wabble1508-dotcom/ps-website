@@ -6,6 +6,7 @@ import { calendarKey } from "../../server/calendar";
 import { changeAdminPassword } from "../../server/adminAuth";
 import { todayStatus } from "../../server/today";
 import { MAILBOX, sendMailOrThrow } from "../../server/mail";
+import { pushChannels, sendPushOrThrow } from "../../server/pushNotify";
 
 // Admin-Bereich: /api/admin?type=leads|bookings|chats  (GET = anzeigen, DELETE = löschen)
 const QUERIES = {
@@ -28,6 +29,20 @@ export const onRequest = async ({ request, env }: Ctx) => {
       return json({ ok: true, to: env.NOTIFY_EMAIL || MAILBOX });
     } catch (err) {
       return json({ ok: false, error: err instanceof Error ? err.message : String(err) });
+    }
+  }
+
+  // Test-Nachricht aufs Handy (WhatsApp/Telegram) – Knopf in den Einstellungen
+  if ((type as string) === "pushtest") {
+    try {
+      const results = await sendPushOrThrow(
+        env,
+        "Test: Benachrichtigung aufs Handy funktioniert ✅",
+        "Diese Nachricht kommt von deiner Website. Ab jetzt bekommst du jede neue Anfrage zusätzlich hierher.",
+      );
+      return json({ ok: results.some((r) => r.ok), channels: pushChannels(env), results });
+    } catch (err) {
+      return json({ ok: false, channels: pushChannels(env), error: err instanceof Error ? err.message : String(err) });
     }
   }
 

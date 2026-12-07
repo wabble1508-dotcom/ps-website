@@ -1,5 +1,6 @@
 import { COMPANY } from "./config";
 import type { Env } from "./env";
+import { sendPush } from "./pushNotify";
 import { sendSmtp } from "./smtp";
 
 // E-Mail-Versand – bevorzugt direkt über das eigene Postfach (Strato-SMTP, Passwort im Admin unter
@@ -54,5 +55,14 @@ export const sendMail = async (
   }
 };
 
-export const notifyOwner = (env: Env, subject: string, text: string, replyTo?: string, attachments?: Attachment[]) =>
-  sendMail(env, env.NOTIFY_EMAIL || COMPANY.email, subject, text, replyTo, undefined, attachments);
+export const notifyOwner = async (
+  env: Env,
+  subject: string,
+  text: string,
+  replyTo?: string,
+  attachments?: Attachment[],
+) => {
+  // Dieselbe Meldung zusätzlich aufs Handy, sofern WhatsApp/Telegram eingerichtet ist
+  await sendPush(env, subject, text);
+  return sendMail(env, env.NOTIFY_EMAIL || COMPANY.email, subject, text, replyTo, undefined, attachments);
+};

@@ -19,6 +19,8 @@ import { WebsiteNovaSection } from "@/components/WebsiteNovaSection";
 import { PortfolioSection } from "@/components/PortfolioSection";
 import { ContactSection } from "@/components/ContactSection";
 import { CtaRow } from "@/components/CtaRow";
+import { LiquidCanvas } from "@/components/liquid/LiquidCanvas";
+import { useSmoothScroll } from "@/hooks/useSmoothScroll";
 
 const AnimatedCounter = ({ value }: { value: string }) => {
   const [count, setCount] = useState(0);
@@ -73,6 +75,7 @@ const AnimatedCounter = ({ value }: { value: string }) => {
 const Index = () => {
   const { openForm } = useContactForm();
   const { t, language } = useLanguage();
+  useSmoothScroll();
 
   const pick = (de: string, en: string) => (language === "en" ? en : de);
 
@@ -201,7 +204,11 @@ const Index = () => {
 
 
       {/* Stats Section */}
-      <section className="dark relative bg-background py-20 text-foreground md:py-24">
+      <section className="dark relative isolate overflow-hidden bg-background py-20 text-foreground md:py-24">
+        {/* Flüssige Form als ruhiger Hintergrund, bewegt sich beim Durchscrollen mit */}
+        <div aria-hidden className="absolute inset-0 -z-10 opacity-70">
+          <LiquidCanvas variant="ambient" />
+        </div>
         <div className="container mx-auto max-w-6xl px-4">
           <SectionHead index="03" kicker={t("home", "whyTitle")} title={t("home", "whySubtitle")} sub={t("home", "whyDesc")} />
           <FadeIn className="grid grid-cols-2 border-y border-border md:grid-cols-5">

@@ -1,13 +1,12 @@
-import { motion, useReducedMotion } from "framer-motion";
+import { useRef } from "react";
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { Link } from "react-router-dom";
 import { CalendarCheck, Check, Phone } from "lucide-react";
-import { ExternalEmbed } from "@/components/ExternalEmbed";
+import { LiquidCanvas } from "@/components/liquid/LiquidCanvas";
 import { useLanguage } from "@/components/LanguageContext";
 
-// Kopfbereich der Startseite im Stil einer B2B-Firma: Video im Hintergrund (von YouTube erst nach
-// Einwilligung, bis dahin das Standbild von der eigenen Domain), sachliche Schrift, klare Zusagen.
-const VIDEO_ID = "xycMn76O0M0";
-const VIDEO_SRC = `https://www.youtube-nocookie.com/embed/${VIDEO_ID}?autoplay=1&mute=1&controls=0&loop=1&playlist=${VIDEO_ID}&playsinline=1&rel=0&iv_load_policy=3&disablekb=1&modestbranding=1`;
+// Kopfbereich der Startseite: flüssige 3D-Form (Three.js, reagiert auf Maus und Scrollen) im
+// Hintergrund, sachliche Schrift, klare Zusagen. Ohne WebGL oder bei reduzierter Bewegung: ruhiger Farbverlauf.
 
 type L = { de: string; en: string; tr: string };
 
@@ -32,36 +31,23 @@ export const HeroKeynote = ({ title, subtitle, ctaLabel, onCta, bookLabel, eyebr
   const { language } = useLanguage();
   const pick = (t: L) => (language === "en" ? t.en : language === "tr" ? t.tr : t.de);
   const reduce = useReducedMotion();
+  const sectionRef = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start start", "end start"] });
+  // Text gleitet beim Wegscrollen langsamer nach oben und blendet aus (Tiefenwirkung)
+  const textY = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : -90]);
+  const textOpacity = useTransform(scrollYProgress, [0, 0.85], [1, reduce ? 1 : 0.15]);
 
   return (
-    <section className="dark relative isolate -mt-[4.5rem] flex min-h-[88svh] items-center overflow-hidden bg-[#0a1820] pt-[4.5rem] text-white md:-mt-[5.25rem] md:pt-[5.25rem]">
-      {/* Hintergrund: Standbild, darüber (nach Einwilligung) das Video */}
+    <section ref={sectionRef} className="dark relative isolate -mt-[4.5rem] flex min-h-[88svh] items-center overflow-hidden bg-[#0a1820] pt-[4.5rem] text-white md:-mt-[5.25rem] md:pt-[5.25rem]">
+      {/* Hintergrund: flüssige 3D-Form */}
       <div aria-hidden className="absolute inset-0 -z-10">
-        <picture>
-          <source media="(max-width: 640px)" srcSet="/media/hero/pankaj-hero-sm.jpg" />
-          <img
-            src="/media/hero/pankaj-hero.jpg"
-            alt=""
-            fetchPriority="high"
-            width={1280}
-            height={720}
-            className="h-full w-full object-cover object-[65%_center]"
-          />
-        </picture>
-        <div className="pointer-events-none absolute inset-0 overflow-hidden">
-          <ExternalEmbed
-            src={VIDEO_SRC}
-            title="Hintergrundvideo"
-            className="absolute left-1/2 top-1/2 h-[56.25vw] min-h-full w-[177.78vh] min-w-full -translate-x-1/2 -translate-y-1/2 border-0"
-            background
-          />
-        </div>
-        {/* Abdunkeln für gute Lesbarkeit: auf dem Handy gleichmäßig, am Rechner von links */}
-        <div className="absolute inset-0 bg-[#0a1820]/75 md:bg-transparent md:bg-gradient-to-r md:from-[#0a1820]/95 md:via-[#0a1820]/75 md:to-[#0a1820]/20" />
+        <LiquidCanvas variant="hero" />
+        {/* Lesbarkeit: auf dem Handy gleichmäßig, am Rechner nur links hinter dem Text */}
+        <div className="absolute inset-0 bg-[#0a1820]/55 md:bg-transparent md:bg-gradient-to-r md:from-[#0a1820]/90 md:via-[#0a1820]/40 md:to-transparent" />
         <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#0a1820] to-transparent" />
       </div>
 
-      <div className="container mx-auto max-w-6xl px-4 py-20 md:py-28">
+      <motion.div style={{ y: textY, opacity: textOpacity }} className="container mx-auto max-w-6xl px-4 py-20 md:py-28">
         <motion.div
           initial={reduce ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
@@ -108,7 +94,7 @@ export const HeroKeynote = ({ title, subtitle, ctaLabel, onCta, bookLabel, eyebr
             </a>
           </div>
         </motion.div>
-      </div>
+      </motion.div>
     </section>
   );
 };

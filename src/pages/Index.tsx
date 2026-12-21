@@ -1,79 +1,18 @@
 import { Button } from "@/components/ui/button";
-import { FadeIn } from "@/components/FadeIn";
 
-import { useEffect, useState, useRef } from "react";
 import { useContactForm } from "@/components/ContactFormDialog";
 import { SEO } from "@/components/SEO";
 import { useLanguage } from "@/components/LanguageContext";
 import { translations } from "@/lib/translations";
-import { PromiseSection } from "@/components/PromiseSection";
-import { HeroKeynote } from "@/components/HeroKeynote";
+import { WorldJourney } from "@/components/world/WorldJourney";
 import { PotentialCalculator } from "@/components/PotentialCalculator";
 import { FaqAccordion } from "@/components/FaqAccordion";
-import { ScrollJourney } from "@/components/ScrollJourney";
-import { KineticBand } from "@/components/KineticBand";
-import { AppStory } from "@/components/AppStory";
 import { ScrollStage } from "@/components/ScrollStage";
 import { CursorFollower } from "@/components/CursorFollower";
 import { SectionHead } from "@/components/SectionHead";
-import { ServicesSection } from "@/components/ServicesSection";
 import { LogoSliderSection } from "@/components/LogoAndReferences";
-import { FounderSection } from "@/components/FounderSection";
-import { QuizSection } from "@/components/QuizSection";
-import { PortfolioSection } from "@/components/PortfolioSection";
 import { ContactSection } from "@/components/ContactSection";
-import { CtaRow } from "@/components/CtaRow";
 import { useSmoothScroll } from "@/hooks/useSmoothScroll";
-
-const AnimatedCounter = ({ value }: { value: string }) => {
-  const [count, setCount] = useState(0);
-  const ref = useRef<HTMLSpanElement>(null);
-  const [inView, setInView] = useState(false);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setInView(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.1 },
-    );
-    if (ref.current) observer.observe(ref.current);
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    if (!inView) return;
-    if (value === "∞") return;
-
-    const end = parseInt(value, 10);
-    if (isNaN(end)) return;
-
-    const duration = 2000;
-    const startTime = performance.now();
-
-    const animate = (currentTime: number) => {
-      const elapsed = currentTime - startTime;
-      const progress = Math.min(elapsed / duration, 1);
-      const easeProgress = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
-
-      setCount(Math.floor(easeProgress * end));
-
-      if (progress < 1) {
-        requestAnimationFrame(animate);
-      }
-    };
-    requestAnimationFrame(animate);
-  }, [inView, value]);
-
-  if (value === "∞") {
-    return <span ref={ref}>∞</span>;
-  }
-
-  return <span ref={ref}>{count}</span>;
-};
 
 const Index = () => {
   const { openForm } = useContactForm();
@@ -93,59 +32,6 @@ const Index = () => {
     : Array.isArray(deHome.faqItems)
       ? (deHome.faqItems as { question: string; answer: string }[])
       : [];
-
-
-  // Kennzahlen: nur überprüfbare Fakten (keine unbelegten Prozentangaben)
-  const pickL = (t: { de: string; en: string; tr: string }) =>
-    language === "en" ? t.en : language === "tr" ? t.tr : t.de;
-  const statItems = [
-    {
-      value: "49",
-      label: pickL({ de: "€ im Monat", en: "€ a month", tr: "€ aylık" }),
-      description: pickL({
-        de: "Professionelle Website ab 49 € – monatlich kündbar.",
-        en: "Professional website from €49 – cancellable monthly.",
-        tr: "49 €'dan profesyonel web sitesi – aylık iptal edilebilir.",
-      }),
-    },
-    {
-      value: "0",
-      label: pickL({ de: "€ Einrichtung", en: "€ setup", tr: "€ kurulum" }),
-      description: pickL({
-        de: "Keine Startkosten beim Start-Paket.",
-        en: "No upfront cost with the Start package.",
-        tr: "Start paketinde başlangıç maliyeti yok.",
-      }),
-    },
-    {
-      value: "24",
-      label: pickL({ de: "Std. Antwortzeit", en: "hrs reply time", tr: "saat yanıt süresi" }),
-      description: pickL({
-        de: "Werktags melden wir uns innerhalb von 24 Stunden.",
-        en: "On working days we reply within 24 hours.",
-        tr: "İş günlerinde 24 saat içinde yanıt veririz.",
-      }),
-    },
-    {
-      value: "13",
-      label: pickL({ de: "Sprachen", en: "languages", tr: "dil" }),
-      description: pickL({
-        de: "Diese Website gibt es in 13 Sprachen – Ihre auf Wunsch auch.",
-        en: "This website is available in 13 languages – yours can be too.",
-        tr: "Bu site 13 dilde – isterseniz sizinki de.",
-      }),
-    },
-  ];
-  const stat5Item = {
-    value: "1",
-    label: pickL({ de: "fester Ansprechpartner", en: "fixed contact person", tr: "sabit muhatap" }),
-    description: pickL({
-      de: "Ich begleite Sie von der Idee bis zum fertigen Produkt.",
-      en: "I'll accompany you from the idea to the finished product.",
-      tr: "Fikirden bitmiş ürüne kadar size eşlik ediyorum.",
-    }),
-  };
-
 
 
   return (
@@ -173,72 +59,12 @@ const Index = () => {
         faqs={faqs}
       />
       <CursorFollower />
-      {/* Hero Section */}
-      <HeroKeynote
-        title={heroTitle}
-        subtitle={t("home", "heroSubtitle")}
-        ctaLabel={language === "tr" ? "Teklif iste" : pick("Angebot anfragen", "Request a quote")}
-        bookLabel={language === "tr" ? "Randevu al" : pick("Termin buchen", "Book an appointment")}
-        onCta={() => openForm("contact", "Startseite - Hero")}
-        eyebrow={language === "tr" ? "Dortmund'da web tasarım ve uygulama geliştirme" : pick("Webdesign und App-Entwicklung in Dortmund", "Web design and app development in Dortmund")}
-        priceNote={pick("Website ab 49 € im Monat, 0 € Einrichtung, monatlich kündbar.", "Website from €49 a month, €0 setup, cancellable monthly.")}
-        previewLabel={language === "tr" ? "Uygulamanız nasıl oluşur" : pick("So entsteht Ihre App", "How your app is made")}
-      />
-
-      {/* Scroll-Reise: so entsteht eine Website */}
-      <ScrollJourney />
-      <KineticBand />
-
-
-
-
-      {/* Services Section */}
-      <ServicesSection />
-      <div className="bg-[#f4f9fa] pb-20">
-        <CtaRow source="Startseite – Leistungen" />
-      </div>
-
-      {/* App-Entwicklung erleben: vom Code über die Apple-Prüfung in den App Store */}
-      <AppStory />
+      {/* Die Reise: Scrollen fliegt eine Kamera durch einen 3D-Raum */}
+      <WorldJourney title={heroTitle} subtitle={t("home", "heroSubtitle")} />
 
       {/* Umsatz- & Zeitersparnis-Rechner */}
       <ScrollStage variant="tilt">
       <PotentialCalculator />
-      </ScrollStage>
-
-      {/* Portfolio: gebaute Websites */}
-      <PortfolioSection />
-
-
-
-      <ScrollStage variant="right">
-      {/* Stats Section */}
-      <section className="relative isolate overflow-hidden bg-[#f4f9fa] py-20 text-[#0b1f2a] md:py-24">
-        <div className="container mx-auto max-w-6xl px-4">
-          <SectionHead index="03" kicker={t("home", "whyTitle")} title={t("home", "whySubtitle")} sub={t("home", "whyDesc")} />
-          <FadeIn className="grid grid-cols-2 border-y border-border md:grid-cols-5">
-            {[...statItems, stat5Item].map((stat, i) => (
-              <div
-                key={i}
-                className={`border-border px-4 py-8 md:border-l md:first:border-l-0 md:px-6 ${i % 2 === 1 ? "border-l" : ""} ${i < 4 ? "border-b md:border-b-0" : "col-span-2 md:col-span-1"}`}
-              >
-                <div className="font-display text-6xl font-semibold leading-none lg:text-7xl">
-                  <AnimatedCounter value={stat.value} />
-                </div>
-                <div className="mt-4 font-semibold">{stat.label}</div>
-                <p className="mt-1 text-sm text-muted-foreground">{stat.description}</p>
-              </div>
-            ))}
-          </FadeIn>
-        </div>
-      </section>
-      </ScrollStage>
-      <div className="bg-[#f4f9fa] pb-20">
-        <CtaRow source="Startseite – Kennzahlen" />
-      </div>
-
-      <ScrollStage variant="left">
-      <FounderSection />
       </ScrollStage>
 
       <ScrollStage variant="rise">
@@ -247,21 +73,6 @@ const Index = () => {
 
 
 
-
-      <ScrollStage variant="right">
-      <QuizSection />
-      </ScrollStage>
-
-
-      {/* Zusagen statt erfundener Bewertungen */}
-      <ScrollStage variant="tilt">
-      <PromiseSection />
-      </ScrollStage>
-
-
-
-      {/* Zweites Schriftband vor dem Kontakt */}
-      <KineticBand variant="b" />
 
       {/* Kontakt direkt auf der Seite */}
       <ScrollStage variant="zoom">

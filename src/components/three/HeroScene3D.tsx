@@ -29,7 +29,7 @@ export const AppIcon = ({ size = 44 }: { size?: number }) => (
   </span>
 );
 
-export const HeroScene3D = () => {
+export const HeroScene3D = ({ scrollFx = true }: { scrollFx?: boolean }) => {
   const { language } = useLanguage();
   const pick = (t: L) => (language === "en" ? t.en : language === "tr" ? t.tr : t.de);
   const reduce = useReducedMotion();
@@ -39,9 +39,9 @@ export const HeroScene3D = () => {
   const rx = useSpring(useTransform(my, [-1, 1], [12, -12]), { stiffness: 80, damping: 18 });
   const ry = useSpring(useTransform(mx, [-1, 1], [-16, 16]), { stiffness: 80, damping: 18 });
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
-  const spread = useTransform(scrollYProgress, [0, 1], [1, reduce ? 1 : 2.4]);
-  const sceneRotX = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : 35]);
-  const fade = useTransform(scrollYProgress, [0.5, 1], [1, 0]);
+  const spread = useTransform(scrollYProgress, [0, 1], [1, reduce || !scrollFx ? 1 : 2.4]);
+  const sceneRotX = useTransform(scrollYProgress, [0, 1], [0, reduce || !scrollFx ? 0 : 35]);
+  const fade = useTransform(scrollYProgress, [0.5, 1], [1, scrollFx ? 0 : 1]);
   const [bars, setBars] = useState(0);
 
   useEffect(() => {

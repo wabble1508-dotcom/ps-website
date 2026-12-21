@@ -1,0 +1,334 @@
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { motion, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from "framer-motion";
+import {
+  AboutStation,
+  AppStation,
+  ContactStation,
+  GoogleStation,
+  ProblemStation,
+  ProjectStation,
+  PromiseStation,
+  SolutionStation,
+  StartStation,
+  usePick,
+} from "./Stations";
+
+// „Andere Dimension“: Der Bildschirm bleibt stehen, das Scrollen fliegt eine Kamera durch einen 3D-Raum.
+// Jede Station steht an einem Punkt im Raum (x, y, z) mit eigener Blickrichtung (yaw).
+// Die Welt wird so verschoben/gedreht, dass die aktuelle Station flach und in Originalgröße vor einem steht.
+
+type Station = { key: string; label: { de: string; en: string; tr: string }; x: number; y: number; z: number; yaw: number };
+
+const GAP = 2400;
+const STATIONS: Station[] = [
+  { key: "start", label: { de: "Start", en: "Start", tr: "Başlangıç" }, x: 0, y: 0, z: 0, yaw: 0 },
+  { key: "problem", label: { de: "Das Problem", en: "The problem", tr: "Sorun" }, x: 1300, y: 200, z: -GAP, yaw: -28 },
+  { key: "loesung", label: { de: "Die Lösung", en: "The solution", tr: "Çözüm" }, x: 2000, y: -150, z: -2 * GAP, yaw: -12 },
+  { key: "app", label: { de: "Ihre App", en: "Your app", tr: "Uygulamanız" }, x: 1100, y: 100, z: -3 * GAP, yaw: 22 },
+  { key: "google", label: { de: "Bei Google", en: "On Google", tr: "Google'da" }, x: -200, y: -200, z: -4 * GAP, yaw: 34 },
+  { key: "projekte", label: { de: "Projekte", en: "Projects", tr: "Projeler" }, x: -1300, y: 150, z: -5 * GAP, yaw: 12 },
+  { key: "ueber", label: { de: "Über mich", en: "About me", tr: "Hakkımda" }, x: -1700, y: -100, z: -6 * GAP, yaw: -18 },
+  { key: "zusagen", label: { de: "Zusagen", en: "Promises", tr: "Sözler" }, x: -700, y: 120, z: -7 * GAP, yaw: -32 },
+  { key: "kontakt", label: { de: "Kontakt", en: "Contact", tr: "İletişim" }, x: 600, y: -900, z: -8 * GAP, yaw: -10 },
+];
+const N = STATIONS.length;
+const DWELL = 0.5; // Anteil je Abschnitt, in dem die Kamera an der Station stehen bleibt
+
+const ease = (u: number) => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);
+const lerp = (a: number, b: number, u: number) => a + (b - a) * u;
+
+// Gleichmäßiger Fortschritt f (0…N-1) → Kamera-Fortschritt mit Haltephasen an den Stationen
+const camPos = (f: number) => {
+  const i = Math.min(N - 2, Math.floor(f));
+  const u = f - i;
+  const k = u < DWELL ? 0 : ease((u - DWELL) / (1 - DWELL));
+  return i + k;
+};
+
+// Kamera bei Fortschritt c (Station-Index mit Nachkommastellen)
+const camAt = (c: number) => {
+  const i = Math.max(0, Math.min(N - 2, Math.floor(c)));
+  const u = Math.max(0, Math.min(1, c - i));
+  const a = STATIONS[i];
+  const b = STATIONS[i + 1];
+  // Kurven: unterwegs leicht seitlich ausholen und rollen
+  const arc = Math.sin(u * Math.PI);
+  return {
+    x: lerp(a.x, b.x, u) + arc * 260 * (i % 2 ? -1 : 1),
+    y: lerp(a.y, b.y, u) - arc * 140,
+    z: lerp(a.z, b.z, u),
+    yaw: lerp(a.yaw, b.yaw, u),
+    roll: arc * 6 * (i % 2 ? 1 : -1),
+    pitch: arc * -4,
+  };
+};
+
+// Pseudo-Zufall mit festem Startwert (gleiche Teilchen bei jedem Laden)
+const rand = (seed: number) => {
+  let s = seed;
+  return () => {
+    s = (s * 16807) % 2147483647;
+    return (s - 1) / 2147483646;
+  };
+};
+
+const Particles = ({ count }: { count: number }) => {
+  const parts = useMemo(() => {
+    const r = rand(42);
+    const zMin = STATIONS[N - 1].z - 1500;
+    return Array.from({ length: count }, (_, i) => {
+      const z = 1500 + r() * (zMin - 1500);
+      const ring = 700 + r() * 2200;
+      const ang = r() * Math.PI * 2;
+      const kind = r();
+      return {
+        i,
+        x: Math.cos(ang) * ring + lerpX(z),
+        y: Math.sin(ang) * ring * 0.6,
+        z,
+        size: 4 + r() * 14,
+        kind: kind < 0.6 ? "dot" : kind < 0.85 ? "ring" : "code",
+        hue: r() < 0.5 ? "#2bb3bf" : r() < 0.5 ? "#0b1f2a" : "#5e5ce6",
+        txt: ["</>", "{ }", "SEO", "App", "UX", "✓", "★", "API"][Math.floor(r() * 8)],
+      };
+    });
+  }, [count]);
+  return (
+    <>
+      {parts.map((p) => (
+        <div
+          key={p.i}
+          aria-hidden
+          className="pointer-events-none absolute left-0 top-0"
+          style={{ transform: `translate3d(${p.x}px, ${p.y}px, ${p.z}px)` }}
+        >
+          {p.kind === "dot" && <span className="block rounded-full" style={{ width: p.size, height: p.size, background: p.hue, opacity: 0.35 }} />}
+          {p.kind === "ring" && <span className="block rounded-full border-2" style={{ width: p.size * 3, height: p.size * 3, borderColor: p.hue, opacity: 0.3 }} />}
+          {p.kind === "code" && (
+            <span className="block whitespace-nowrap font-mono font-semibold" style={{ fontSize: 18 + p.size * 2, color: p.hue, opacity: 0.25 }}>
+              {p.txt}
+            </span>
+          )}
+        </div>
+      ))}
+    </>
+  );
+};
+
+// x-Lage der Route bei Tiefe z (damit Teilchen um den Weg herum verteilt sind)
+function lerpX(z: number) {
+  const c = Math.max(0, Math.min(N - 1, -z / GAP));
+  const i = Math.min(N - 2, Math.floor(c));
+  return lerp(STATIONS[i].x, STATIONS[i + 1].x, c - i);
+}
+
+// Leuchtende Route am Boden zwischen den Stationen
+const Track = () => (
+  <>
+    {STATIONS.slice(0, -1).map((a, i) => {
+      const b = STATIONS[i + 1];
+      const dx = b.x - a.x;
+      const dz = b.z - a.z;
+      const len = Math.hypot(dx, dz);
+      const ang = (Math.atan2(dx, -dz) * 180) / Math.PI;
+      const mx = (a.x + b.x) / 2;
+      const mz = (a.z + b.z) / 2;
+      return (
+        <div
+          key={i}
+          aria-hidden
+          className="pointer-events-none absolute left-0 top-0"
+          style={{
+            width: 10,
+            height: len,
+            transform: `translate3d(${mx - 5}px, ${520 - len / 2}px, ${mz}px) rotateY(${-ang}deg) rotateX(90deg)`,
+            background: "linear-gradient(to bottom, transparent, rgba(43,179,191,0.55) 12%, rgba(43,179,191,0.55) 88%, transparent)",
+            borderRadius: 6,
+            boxShadow: "0 0 24px rgba(43,179,191,0.5)",
+          }}
+        />
+      );
+    })}
+  </>
+);
+
+// Jede Station wird einzeln projiziert (eigene Ebene direkt unter dem perspective-Element).
+// So schneiden sich keine 3D-Flächen, und die Reihenfolge steuert z-index (nah = vorne).
+const StationSlot = ({ s, idx, f, cam, children }: { s: Station; idx: number; f: MotionValue<number>; cam: MotionValue<string>; children: ReactNode }) => {
+  const opacity = useTransform(f, (v) => {
+    const d = v - idx;
+    if (d > 0) return d < 0.45 ? 1 : d < 0.9 ? 1 - (d - 0.45) / 0.45 : 0; // vorbeigeflogen: ausblenden
+    const a = -d;
+    return a < 0.55 ? 1 : a < 1.1 ? 1 - (a - 0.55) * 1.4 : a < 2.4 ? 0.23 - (a - 1.1) * 0.15 : 0.03;
+  });
+  const transform = useTransform(cam, (c) => `${c} translate3d(${s.x}px, ${s.y}px, ${s.z}px) rotateY(${s.yaw}deg)`);
+  const zIndex = useTransform(f, (v) => 100 - Math.round(Math.abs(v - idx) * 10));
+  const visibility = useTransform(f, (v) => (v - idx > 0.95 || idx - v > 3.2 ? "hidden" : "visible"));
+  const [active, setActive] = useState(idx === 0);
+  useMotionValueEvent(f, "change", (v) => {
+    const a = Math.abs(v - idx) < 0.5;
+    if (a !== active) setActive(a);
+  });
+  return (
+    <motion.div
+      className="absolute left-1/2 top-1/2 h-0 w-0"
+      style={{ opacity, transform, zIndex, visibility, pointerEvents: active ? "auto" : "none" }}
+      aria-hidden={!active}
+    >
+      <div className="absolute left-0 top-0 -translate-x-1/2 -translate-y-1/2">{children}</div>
+    </motion.div>
+  );
+};
+
+type Props = { title: string; subtitle: string };
+
+export const WorldJourney = ({ title, subtitle }: Props) => {
+  const pick = usePick();
+  const reduce = useReducedMotion();
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
+  const smooth = useSpring(scrollYProgress, { stiffness: 90, damping: 24, mass: 0.4 });
+  const f = useTransform(smooth, (v) => camPos(Math.max(0, Math.min(1, v)) * (N - 1)));
+  const [mobile, setMobile] = useState(false);
+  useEffect(() => {
+    const m = window.matchMedia("(max-width: 767px)");
+    const on = () => setMobile(m.matches);
+    on();
+    m.addEventListener("change", on);
+    return () => m.removeEventListener("change", on);
+  }, []);
+
+  // Mausbewegung → Kamera schaut leicht mit
+  const mx = useMotionValue(0);
+  const my = useMotionValue(0);
+  const smx = useSpring(mx, { stiffness: 60, damping: 18 });
+  const smy = useSpring(my, { stiffness: 60, damping: 18 });
+
+  const world = useTransform([f, smx, smy] as MotionValue<number>[], ([c, ax, ay]: number[]) => {
+    const k = camAt(c);
+    return `rotateX(${k.pitch + ay * -3}deg) rotateZ(${k.roll}deg) rotateY(${-k.yaw + ax * 4}deg) translate3d(${-k.x}px, ${-k.y}px, ${-k.z}px)`;
+  });
+
+  // Lokaler Fortschritt je Station (für Abläufe in der Station)
+  const local = STATIONS.map((_, i) =>
+    // eslint-disable-next-line react-hooks/rules-of-hooks
+    useTransform(smooth, (v) => {
+      const g = Math.max(0, Math.min(1, v)) * (N - 1);
+      return Math.max(0, Math.min(1, (g - (i - 0.15)) / (DWELL + 0.15)));
+    }),
+  );
+
+  const [cur, setCur] = useState(0);
+  useMotionValueEvent(f, "change", (v) => setCur(Math.round(v)));
+  const bar = useTransform(smooth, [0, 1], ["0%", "100%"]);
+  const gridY = useTransform(smooth, [0, 1], ["0px", "-4000px"]);
+
+  const goTo = (i: number) => {
+    const el = ref.current;
+    if (!el) return;
+    const total = el.offsetHeight - window.innerHeight;
+    const top = el.getBoundingClientRect().top + window.scrollY;
+    window.scrollTo({ top: top + (total * (i + DWELL * 0.4)) / (N - 1) - (i === 0 ? total * (DWELL * 0.4) / (N - 1) : 0), behavior: "smooth" });
+  };
+
+  const content = (i: number): ReactNode => {
+    switch (STATIONS[i].key) {
+      case "start":
+        return <StartStation title={title} subtitle={subtitle} />;
+      case "problem":
+        return <ProblemStation t={local[i]} />;
+      case "loesung":
+        return <SolutionStation />;
+      case "app":
+        return <AppStation t={local[i]} />;
+      case "google":
+        return <GoogleStation t={local[i]} />;
+      case "projekte":
+        return <ProjectStation />;
+      case "ueber":
+        return <AboutStation />;
+      case "zusagen":
+        return <PromiseStation />;
+      default:
+        return <ContactStation />;
+    }
+  };
+
+  if (reduce) {
+    return (
+      <div className="bg-[#f4f9fa]">
+        {STATIONS.map((s, i) => (
+          <section key={s.key} className="flex justify-center px-4 py-16">
+            {content(i)}
+          </section>
+        ))}
+      </div>
+    );
+  }
+
+  return (
+    <section ref={ref} id="reise" className="relative bg-[#eef6f7]" style={{ height: `${N * 125}vh` }}>
+      <div
+        className="sticky top-0 h-[100svh] overflow-hidden"
+        onMouseMove={(e) => {
+          const r = e.currentTarget.getBoundingClientRect();
+          mx.set((e.clientX - r.left) / r.width - 0.5);
+          my.set((e.clientY - r.top) / r.height - 0.5);
+        }}
+      >
+        {/* Himmel: heller Verlauf mit feinem Raster, das sich mitbewegt */}
+        <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_35%,#ffffff_0%,#eaf5f7_45%,#d5e9ed_100%)]" />
+        <motion.div
+          aria-hidden
+          className="absolute inset-x-[-20%] bottom-[-10%] h-[60%] origin-bottom opacity-60 [background-image:linear-gradient(#0f7c8622_1px,transparent_1px),linear-gradient(90deg,#0f7c8622_1px,transparent_1px)] [background-size:80px_80px]"
+          style={{ transform: "perspective(600px) rotateX(70deg)", backgroundPositionY: gridY }}
+        />
+
+        {/* 3D-Welt */}
+        <div className="absolute inset-0" style={{ perspective: mobile ? 900 : 1100, perspectiveOrigin: "50% 45%" }}>
+          {/* Teilchen und Route: eine gemeinsame 3D-Ebene hinter den Stationen */}
+          <div className="absolute left-1/2 top-1/2 z-0 h-0 w-0 [transform-style:preserve-3d]">
+            <motion.div className="absolute left-0 top-0 h-0 w-0 [transform-style:preserve-3d]" style={{ transform: world }}>
+              <Track />
+              <Particles count={mobile ? 50 : 130} />
+            </motion.div>
+          </div>
+          {STATIONS.map((s, i) => (
+            <StationSlot key={s.key} s={s} idx={i} f={f} cam={world}>
+              {content(i)}
+            </StationSlot>
+          ))}
+        </div>
+
+        {/* Routen-Anzeige */}
+        <nav aria-label={pick({ de: "Stationen der Reise", en: "Journey stations", tr: "Yolculuk durakları" })} className="absolute right-4 top-1/2 z-20 hidden -translate-y-1/2 lg:block">
+          <ol className="relative space-y-3 border-r-2 border-[#0b1f2a]/10 pr-4 text-right">
+            {STATIONS.map((s, i) => (
+              <li key={s.key}>
+                <button
+                  type="button"
+                  onClick={() => goTo(i)}
+                  className={`text-sm transition-all ${i === cur ? "font-semibold text-[#0b1f2a]" : "text-[#3d5560]/60 hover:text-[#0f7c86]"}`}
+                >
+                  {pick(s.label)}
+                  <span className={`absolute -right-[7px] mt-1.5 h-3 w-3 rounded-full border-2 transition-colors ${i === cur ? "border-[#0f7c86] bg-[#0f7c86]" : i < cur ? "border-[#0f7c86] bg-white" : "border-[#0b1f2a]/20 bg-white"}`} />
+                </button>
+              </li>
+            ))}
+          </ol>
+        </nav>
+
+        {/* Fortschritt unten (alle Geräte) */}
+        <div className="absolute inset-x-0 bottom-0 z-20 flex items-center gap-3 px-4 pb-4 sm:px-8">
+          <span className="min-w-[7.5rem] text-sm font-semibold text-[#0b1f2a]">{pick(STATIONS[cur].label)}</span>
+          <div className="h-1 flex-1 overflow-hidden rounded-full bg-[#0b1f2a]/10">
+            <motion.div className="h-full rounded-full bg-[#0f7c86]" style={{ width: bar }} />
+          </div>
+          <span className="text-xs tabular-nums text-[#3d5560]">
+            {cur + 1}/{N}
+          </span>
+        </div>
+      </div>
+    </section>
+  );
+};

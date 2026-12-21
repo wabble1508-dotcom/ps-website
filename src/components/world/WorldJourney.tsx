@@ -166,6 +166,41 @@ const Track = () => (
 
 // Jede Station wird einzeln projiziert (eigene Ebene direkt unter dem perspective-Element).
 // So schneiden sich keine 3D-Flächen, und die Reihenfolge steuert z-index (nah = vorne).
+// Passt eine Station an den Bildschirm an: Ist sie höher (oder breiter) als der freie Platz zwischen
+// Kopfleiste oben und den Knöpfen unten, wird sie verkleinert – so wird auf kleinen Handys und iPads nichts abgeschnitten.
+const FitBox = ({ children }: { children: ReactNode }) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const [fit, setFit] = useState({ scale: 1, dy: 0 });
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const measure = () => {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const top = vw < 768 ? 70 : 84; // Kopfleiste
+      const bottom = vw < 768 ? 92 : 64; // Knöpfe und Fortschritt unten
+      const h = el.offsetHeight;
+      const w = el.offsetWidth;
+      if (!h || !w) return;
+      const scale = Math.min(1, (vh - top - bottom - 8) / h, (vw - 16) / w);
+      setFit((o) => (Math.abs(o.scale - scale) < 0.005 && o.dy === (top - bottom) / 2 ? o : { scale, dy: (top - bottom) / 2 }));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    window.addEventListener("resize", measure);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, []);
+  return (
+    <div ref={ref} style={{ transform: `translate(-50%, -50%) translateY(${fit.dy}px) scale(${fit.scale})` }}>
+      {children}
+    </div>
+  );
+};
+
 const StationSlot = ({ s, idx, f, cam, children }: { s: Station; idx: number; f: MotionValue<number>; cam: MotionValue<string>; children: ReactNode }) => {
   const opacity = useTransform(f, (v) => {
     const d = v - idx;
@@ -192,7 +227,7 @@ const StationSlot = ({ s, idx, f, cam, children }: { s: Station; idx: number; f:
       aria-hidden={!active}
     >
       <motion.div className="absolute left-0 top-0" style={{ rotateY: swingY, rotateX: swingX, z: swingZ }}>
-        <div className="-translate-x-1/2 -translate-y-1/2">{children}</div>
+        <FitBox>{children}</FitBox>
       </motion.div>
     </motion.div>
   );
@@ -348,7 +383,7 @@ export const WorldJourney = ({ title, subtitle }: Props) => {
 
         {/* Routen-Anzeige: schmale, feste Leiste mit Punkten – nur die aktuelle Station steht als Schild daneben,
             die anderen erscheinen beim Darüberfahren. So überdeckt sie keine Inhalte und bleibt immer lesbar. */}
-        <nav aria-label={pick({ de: "Stationen der Reise", en: "Journey stations", tr: "Yolculuk durakları" })} className="absolute right-3 top-1/2 z-20 hidden -translate-y-1/2 lg:block">
+        <nav aria-label={pick({ de: "Stationen der Reise", en: "Journey stations", tr: "Yolculuk durakları" })} className="absolute right-3 top-1/2 z-20 hidden -translate-y-1/2 xl:block">
           <ol className="flex flex-col items-center gap-2.5 rounded-full bg-white px-2 py-3 shadow-[0_10px_30px_-10px_rgba(11,31,42,0.45)] ring-1 ring-[#0b1f2a]/10">
             {STATIONS.map((s, i) => (
               <li key={s.key}>

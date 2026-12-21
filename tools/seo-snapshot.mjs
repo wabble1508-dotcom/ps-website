@@ -20,7 +20,8 @@ const server = spawn(process.execPath, ["node_modules/vite/bin/vite.js", "previe
 await new Promise((r) => setTimeout(r, 4000));
 
 const browser = await chromium.launch({ args: ["--no-proxy-server"] });
-const page = await browser.newPage({ locale: "de-DE" });
+// reducedMotion: die 3D-Welt der Startseite zeigt dann alle Stationen als normale Abschnitte – so landet ihr ganzer Text im Snapshot
+const page = await browser.newPage({ locale: "de-DE", reducedMotion: "reduce" });
 await page.route(/youtube|instagram|ipapi|googleapis/, (r) => r.abort());
 const meta = {};
 for (const path of routes) {

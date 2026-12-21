@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { AnimatePresence, motion, useMotionValueEvent, useTime, useTransform, type MotionValue } from "framer-motion";
 import {
@@ -168,14 +168,23 @@ export const StartStation = ({ title, subtitle }: { title: string; subtitle: str
   const pick = usePick();
   const { openForm } = useContactForm();
   const time = useTime();
+  // Umlaufbahn passt sich der Bildschirmbreite an, damit am iPad (quer) keine Karte über den Rand ragt
+  const [rx, setRx] = useState(560);
+  useEffect(() => {
+    const on = () => setRx(Math.max(380, Math.min(560, (window.innerWidth - 190) / 2)));
+    on();
+    window.addEventListener("resize", on);
+    return () => window.removeEventListener("resize", on);
+  }, []);
+  const ry = Math.round(rx * 0.52);
   return (
     <div className="relative flex w-[min(1240px,94vw)] flex-col items-center py-4 text-center sm:py-12">
       {/* kreisende Dinge auf einer sichtbaren Umlaufbahn (am Rechner) */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 hidden md:block" style={{ perspective: 1100 }}>
-        <div className="absolute left-1/2 top-1/2 h-[600px] w-[1080px] -translate-x-1/2 -translate-y-1/2 rounded-[50%] border-2 border-dashed border-[#16878b]/35" />
+      <div aria-hidden className="pointer-events-none absolute inset-0 hidden lg:block" style={{ perspective: 1100 }}>
+        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-[50%] border-2 border-dashed border-[#16878b]/35" style={{ width: rx * 2 - 40, height: ry * 2 + 20 }} />
         <div className="absolute inset-0 [transform-style:preserve-3d]">
           {ORBIT.map((o) => (
-            <OrbitItem key={o.a} a={o.a} time={time} rx={560} ry={290}>
+            <OrbitItem key={o.a} a={o.a} time={time} rx={rx} ry={ry}>
               {o.node(pick)}
             </OrbitItem>
           ))}
@@ -195,7 +204,7 @@ export const StartStation = ({ title, subtitle }: { title: string; subtitle: str
         </div>
         <SocialRow className="mt-7 hidden justify-center sm:flex" />
         {/* auf dem Handy: die Dinge laufen als Band unter dem Text */}
-        <div aria-hidden dir="ltr" className="mt-6 flex overflow-hidden md:hidden [mask-image:linear-gradient(90deg,transparent,#000_10%,#000_90%,transparent)]">
+        <div aria-hidden dir="ltr" className="mt-6 flex overflow-hidden lg:hidden [mask-image:linear-gradient(90deg,transparent,#000_10%,#000_90%,transparent)]">
           {[0, 1].map((c) => (
             <div key={c} className="flex shrink-0 animate-[marquee_22s_linear_infinite] items-center gap-3 pr-3 motion-reduce:animate-none">
               {ORBIT.map((o) => <div key={o.a} className="shrink-0">{o.node(pick)}</div>)}
@@ -213,11 +222,11 @@ export const StartStation = ({ title, subtitle }: { title: string; subtitle: str
 
 /* 1 Problem */
 const CHAOS = [
-  { k: "missed", x: -4, y: 2, r: -7, z: 140 },
+  { k: "missed", x: 2, y: 2, r: -7, z: 140 },
   { k: "note", x: 60, y: -4, r: 8, z: -140 },
   { k: "wa", x: 30, y: 24, r: -3, z: 40 },
   { k: "noSite", x: 0, y: 66, r: 5, z: -40 },
-  { k: "notFound", x: 50, y: 58, r: -6, z: 200 },
+  { k: "notFound", x: 42, y: 60, r: -6, z: 200 },
   { k: "excel", x: 8, y: 40, r: 3, z: -280 },
 ];
 export const ProblemStation = ({ t }: SP) => {
@@ -287,7 +296,7 @@ export const ProblemStation = ({ t }: SP) => {
           </div>
         </div>
       </div>
-      <motion.div className="relative h-44 origin-top-left scale-[0.72] sm:h-[440px] sm:scale-100" style={{ opacity: calm, perspective: 900 }}>
+      <motion.div className="relative mt-4 h-44 origin-top-left scale-[0.72] lg:mt-0 sm:h-[400px] sm:scale-[0.85] lg:h-[440px] lg:scale-100" style={{ opacity: calm, perspective: 900 }}>
         <motion.div className="absolute inset-0 [transform-style:preserve-3d]" style={{ rotateY: spinY, rotateX: 10 }}>
           {CHAOS.map((c, i) => (
             <motion.div
@@ -400,8 +409,8 @@ export const AppStation = ({ t }: SP) => {
         </ol>
         <p className="mt-5 text-sm font-medium text-[#bff3f6]">{pick({ de: "Auf Wunsch auch für Android.", en: "Android too, on request.", tr: "İsterseniz Android için de." })}</p>
       </div>
-      <div className="order-1 hidden h-[400px] justify-center sm:flex lg:order-2 lg:h-auto">
-      <div className="origin-top scale-[0.47] sm:scale-75 lg:scale-100" style={{ perspective: 1200 }}>
+      <div className="order-1 hidden justify-center lg:order-2 lg:flex">
+      <div style={{ perspective: 1200 }}>
         <Phone3D width={250} rotateY={rotY} rotateX={6}>
           <AnimatePresence mode="popLayout" initial={false}>
             <motion.div key={Math.min(step, 3)} initial={{ opacity: 0, scale: 1.05 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }} className="absolute inset-0">

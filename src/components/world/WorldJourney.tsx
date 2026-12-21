@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from "framer-motion";
-import { BrandGear } from "./Brand";
 import {
   AboutStation,
   AppStation,
@@ -36,8 +35,8 @@ const STATIONS: Station[] = [
 ];
 const N = STATIONS.length;
 // Jede Station hat ihre eigene Raumfarbe; unterwegs gehen die Farben ineinander über.
-const SKY = ["#06161f", "#111a26", "#eef6f7", "#071c24", "#ffffff", "#0b1f2a", "#e3eff2", "#f3f8f9", "#eaf4f5", "#0a5261"];
-const DARK = new Set([0, 1, 3, 5, 9]);
+const SKY = ["#ffffff", "#111a26", "#f0f8f9", "#071c24", "#ffffff", "#eef6f8", "#e3f1f4", "#ffffff", "#eaf5f6", "#0f7c86"];
+const DARK = new Set([1, 3, 9]);
 const DWELL = 0.5; // Anteil je Abschnitt, in dem die Kamera an der Station stehen bleibt
 
 const ease = (u: number) => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);
@@ -116,7 +115,7 @@ const Particles = ({ count }: { count: number }) => {
               <span className="block h-0.5 origin-left rotate-45" style={{ width: p.size * 2.2, background: p.hue }} />
             </span>
           )}
-          {p.kind === "gear" && <BrandGear size={p.size * 5} stroke={p.hue} opacity={0.28} id={`p${p.i}`} />}
+          {p.kind === "gear" && <span className="block rounded-full border-2" style={{ width: p.size * 3, height: p.size * 3, borderColor: p.hue, opacity: 0.3 }} />}
           {p.kind === "code" && (
             <span className="block whitespace-nowrap font-mono font-semibold" style={{ fontSize: 18 + p.size * 2, color: p.hue, opacity: 0.25 }}>
               {p.txt}
@@ -172,7 +171,7 @@ const StationSlot = ({ s, idx, f, cam, children }: { s: Station; idx: number; f:
     const d = v - idx;
     if (d > 0) return d < 0.45 ? 1 : d < 0.9 ? 1 - (d - 0.45) / 0.45 : 0; // vorbeigeflogen: ausblenden
     const a = -d;
-    return a < 0.5 ? 1 : a < 1.05 ? 1 - (a - 0.5) * 1.6 : Math.max(0.03, 0.12 - (a - 1.05) * 0.07);
+    return a < 0.45 ? 1 : a < 0.9 ? 1 - (a - 0.45) / 0.45 : 0;
   });
   const transform = useTransform(cam, (c) => `${c} translate3d(${s.x}px, ${s.y}px, ${s.z}px) rotateY(${s.yaw}deg)`);
   const zIndex = useTransform(f, (v) => 100 - Math.round(Math.abs(v - idx) * 10));
@@ -337,17 +336,6 @@ export const WorldJourney = ({ title, subtitle }: Props) => {
           <div className="absolute left-1/2 top-1/2 z-0 h-0 w-0 [transform-style:preserve-3d]">
             <motion.div className="absolute left-0 top-0 h-0 w-0 [transform-style:preserve-3d]" style={{ transform: world }}>
               <Track />
-              {[
-                { x: 520, y: -60, z: -900, size: 1300, o: 0.13, d: 70 },
-                { x: 2500, y: -300, z: -2 * GAP - 1400, size: 1600, o: 0.08, d: 90 },
-                { x: -2300, y: 300, z: -6 * GAP - 1200, size: 1500, o: 0.08, d: 80 },
-              ].map((g, i) => (
-                <div key={i} aria-hidden className="pointer-events-none absolute left-0 top-0" style={{ transform: `translate3d(${g.x - g.size / 2}px, ${g.y - g.size / 2}px, ${g.z}px)` }}>
-                  <div style={{ animation: `spin ${g.d}s linear infinite` }}>
-                    <BrandGear size={g.size} stroke="grad" opacity={g.o} id={`big${i}`} />
-                  </div>
-                </div>
-              ))}
               <Particles count={mobile ? 50 : 130} />
             </motion.div>
           </div>
@@ -366,7 +354,7 @@ export const WorldJourney = ({ title, subtitle }: Props) => {
                 <button
                   type="button"
                   onClick={() => goTo(i)}
-                  className={`text-sm transition-all ${i === cur ? `font-semibold ${dark ? "text-white" : "text-[#0b1f2a]"}` : `${dark ? "text-white/45" : "text-[#3d5560]/60"} hover:text-[#2bb3bf]`}`}
+                  className={`text-sm transition-all ${i === cur ? `font-semibold ${dark ? "text-white" : "text-[#0b1f2a]"}` : `${dark ? "text-white/70" : "text-[#1f3440]"} hover:text-[#0f7c86]`}`}
                 >
                   {pick(s.label)}
                   <span className={`absolute -right-[7px] mt-1.5 h-3 w-3 rounded-full border-2 transition-colors ${i === cur ? "border-[#0f7c86] bg-[#0f7c86]" : i < cur ? "border-[#0f7c86] bg-white" : "border-[#0b1f2a]/20 bg-white"}`} />

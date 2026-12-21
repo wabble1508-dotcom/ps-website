@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { AnimatePresence, motion, useMotionValueEvent, useTime, useTransform, type MotionValue } from "framer-motion";
 import {
@@ -25,7 +25,7 @@ import { AppScene, FlowScene, SearchScene } from "@/components/ServiceScenes";
 import { PHONE, WHATSAPP_URL } from "@/components/ContactSection";
 import { CLIENT_LOGOS } from "@/components/LogoAndReferences";
 import { activeSocialLinks } from "../../../server/socialLinks";
-import { BRAND, BrandGear, MiniGear } from "./Brand";
+import { BRAND } from "./Brand";
 
 // Runde Social-Media-Knöpfe (Instagram, TikTok …) in zwei Farbvarianten
 export const SocialRow = ({ dark = false, className = "" }: { dark?: boolean; className?: string }) => (
@@ -58,14 +58,17 @@ export const usePick = () => {
 type SP = { t: MotionValue<number> };
 
 const Kicker = ({ children, tone = "teal" }: { children: ReactNode; tone?: "teal" | "red" | "mint" }) => (
-  <p className={`inline-flex items-center gap-1.5 text-sm font-semibold ${tone === "red" ? "text-[#ff6b5e]" : tone === "mint" ? "text-[#7ee0e8]" : "text-[#0f7c86]"}`}>
-    <MiniGear />
+  <p
+    className={`inline-flex items-center rounded-full px-3 py-1 text-sm font-semibold ${
+      tone === "red" ? "bg-[#ff3b30] text-white" : tone === "mint" ? "bg-[#2bb3bf] text-[#06161f]" : "bg-[#0f7c86] text-white"
+    }`}
+  >
     {children}
   </p>
 );
 
 const H = ({ children, className = "text-[#0b1f2a]" }: { children: ReactNode; className?: string }) => (
-  <h2 className={`mt-2 text-balance text-3xl font-semibold leading-[1.06] sm:text-4xl lg:text-5xl ${className}`}>{children}</h2>
+  <h2 className={`mt-3 text-balance text-3xl font-bold leading-[1.04] sm:text-4xl lg:text-5xl ${className}`}>{children}</h2>
 );
 
 const useStep = (t: MotionValue<number>, steps: number) => {
@@ -80,7 +83,7 @@ const ORBIT: { a: number; node: (pick: (t: L) => string) => ReactNode }[] = [
   {
     a: 0,
     node: (pick) => (
-      <div className="flex items-center gap-2 rounded-2xl bg-white px-3 py-2 shadow-xl">
+      <div className="flex items-center gap-2 rounded-2xl bg-white px-3 py-2 shadow-xl ring-2 ring-[#16878b]">
         <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#16878b] text-xs font-bold text-white">1</span>
         <span className="text-xs leading-tight">
           <span className="block font-semibold text-[#1a0dab]">{pick({ de: "Ihr Betrieb", en: "Your business", tr: "İşletmeniz" })}</span>
@@ -101,14 +104,14 @@ const ORBIT: { a: number; node: (pick: (t: L) => string) => ReactNode }[] = [
   },
   {
     a: 120,
-    node: () => <div className="rounded-xl bg-[#0b141a] px-3 py-2 font-mono text-xs text-[#7ee0e8] shadow-xl ring-1 ring-white/10">{"<App />"}</div>,
+    node: () => <div className="rounded-xl bg-[#0b1f2a] px-3 py-2 font-mono text-sm font-semibold text-[#5fe0ea] shadow-xl">{"<App />"}</div>,
   },
   {
     a: 180,
     node: (pick) => (
-      <div className="flex items-center gap-2 rounded-2xl bg-white/95 px-3 py-2 shadow-xl">
-        <Bell className="h-4 w-4 text-[#30d158]" />
-        <span className="text-xs font-semibold text-[#0b1f2a]">{pick({ de: "Neue Anfrage", en: "New inquiry", tr: "Yeni talep" })}</span>
+      <div className="flex items-center gap-2 rounded-2xl bg-[#0f7c86] px-3 py-2 shadow-xl">
+        <Bell className="h-4 w-4 text-white" />
+        <span className="text-xs font-semibold text-white">{pick({ de: "Neue Anfrage", en: "New inquiry", tr: "Yeni talep" })}</span>
       </div>
     ),
   },
@@ -130,7 +133,7 @@ const ORBIT: { a: number; node: (pick: (t: L) => string) => ReactNode }[] = [
           {["#ff5f57", "#febc2e", "#28c840"].map((c) => <span key={c} className="h-1.5 w-1.5 rounded-full" style={{ background: c }} />)}
         </div>
         <div className="space-y-1 p-2">
-          <div className="h-2 w-3/4 rounded bg-[#16878b]" />
+          <div className="h-2.5 w-3/4 rounded bg-[#0f7c86]" />
           <div className="h-1.5 w-full rounded bg-[#0b1f2a]/10" />
           <div className="h-1.5 w-2/3 rounded bg-[#0b1f2a]/10" />
         </div>
@@ -140,12 +143,17 @@ const ORBIT: { a: number; node: (pick: (t: L) => string) => ReactNode }[] = [
 ];
 
 const OrbitItem = ({ a, time, rx, ry, children }: { a: number; time: MotionValue<number>; rx: number; ry: number; children: ReactNode }) => {
-  const ang = useTransform(time, (ms) => ((a + ms / 120) * Math.PI) / 180);
+  const ang = useTransform(time, (ms) => ((a + ms / 110) * Math.PI) / 180);
   const x = useTransform(ang, (v) => Math.cos(v) * rx);
   const y = useTransform(ang, (v) => Math.sin(v) * ry);
-  const z = useTransform(ang, (v) => Math.sin(v) * 160);
-  const scale = useTransform(ang, (v) => 0.82 + (Math.sin(v) + 1) * 0.12);
-  const opacity = useTransform(ang, (v) => 0.55 + (Math.sin(v) + 1) * 0.225);
+  const z = useTransform(ang, (v) => Math.sin(v) * 180);
+  const scale = useTransform(ang, (v) => 0.9 + (Math.sin(v) + 1) * 0.16);
+  // hinter der Überschrift (oberer Mittelteil der Bahn) ausblenden, damit der Text klar lesbar bleibt
+  const opacity = useTransform(ang, (v) => {
+    const deg = (((v * 180) / Math.PI) % 360 + 360) % 360;
+    const d = Math.abs(deg - 270);
+    return d < 40 ? 0 : d < 65 ? (d - 40) / 25 : 1;
+  });
   return (
     <motion.div className="absolute left-1/2 top-1/2" style={{ x, y, z, scale, opacity }}>
       <div className="-translate-x-1/2 -translate-y-1/2">{children}</div>
@@ -157,50 +165,41 @@ export const StartStation = ({ title, subtitle }: { title: string; subtitle: str
   const pick = usePick();
   const { openForm } = useContactForm();
   const time = useTime();
-  const [small, setSmall] = useState(false);
-  useEffect(() => {
-    const m = window.matchMedia("(max-width: 767px)");
-    const on = () => setSmall(m.matches);
-    on();
-    m.addEventListener("change", on);
-    return () => m.removeEventListener("change", on);
-  }, []);
   return (
-    <div className="relative flex w-[min(1200px,94vw)] flex-col items-center py-10 text-center">
-      {/* Zahnräder aus dem Logo, greifen ineinander */}
-      <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-        <div className="absolute left-1/2 top-1/2 h-[46rem] w-[46rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(43,179,191,0.35),transparent_62%)]" />
-        <div className="relative -translate-x-[18%] animate-[spin_50s_linear_infinite] motion-reduce:animate-none">
-          <BrandGear size={small ? 420 : 640} stroke="grad" opacity={0.55} id="hero1" />
-        </div>
-        <div className="absolute -right-[38%] -top-[22%] animate-[spin_30s_linear_infinite_reverse] motion-reduce:animate-none">
-          <BrandGear size={small ? 220 : 330} stroke="#2bb3bf" opacity={0.35} id="hero2" />
-        </div>
-      </div>
-      {/* kreisende Dinge */}
+    <div className="relative flex w-[min(1240px,94vw)] flex-col items-center py-4 text-center sm:py-12">
+      {/* kreisende Dinge auf einer sichtbaren Umlaufbahn (am Rechner) */}
       <div aria-hidden className="pointer-events-none absolute inset-0 hidden md:block" style={{ perspective: 1100 }}>
+        <div className="absolute left-1/2 top-1/2 h-[600px] w-[1080px] -translate-x-1/2 -translate-y-1/2 rounded-[50%] border-2 border-dashed border-[#16878b]/35" />
         <div className="absolute inset-0 [transform-style:preserve-3d]">
           {ORBIT.map((o) => (
-            <OrbitItem key={o.a} a={o.a} time={time} rx={small ? 150 : 540} ry={small ? 300 : 300}>
+            <OrbitItem key={o.a} a={o.a} time={time} rx={560} ry={290}>
               {o.node(pick)}
             </OrbitItem>
           ))}
         </div>
       </div>
-      <div className="relative z-10 max-w-3xl">
-        <Kicker tone="mint">{pick({ de: "Webdesign und App-Entwicklung in Dortmund", en: "Web design and app development in Dortmund", tr: "Dortmund'da web tasarım ve uygulama geliştirme" })}</Kicker>
-        <h1 className="mt-4 text-balance text-4xl font-semibold leading-[1.02] text-white [text-shadow:0_4px_40px_rgba(6,22,31,0.8)] sm:text-6xl lg:text-7xl">{title}</h1>
-        <p className="mx-auto mt-5 max-w-xl text-pretty text-white/75 [text-shadow:0_2px_20px_rgba(6,22,31,0.9)] sm:text-lg">{subtitle}</p>
-        <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
-          <button type="button" onClick={() => openForm("contact", "Welt – Start")} className="h-12 rounded-xl bg-white px-7 font-semibold text-[#0a5261] shadow-[0_0_40px_rgba(43,179,191,0.45)] transition-colors hover:bg-[#bff3f6]">
+      <div className="relative z-10 w-full max-w-3xl">
+        <Kicker>{pick({ de: "Webdesign und App-Entwicklung in Dortmund", en: "Web design and app development in Dortmund", tr: "Dortmund'da web tasarım ve uygulama geliştirme" })}</Kicker>
+        <h1 className="mt-4 text-balance text-[2.5rem] font-bold leading-[1] tracking-tight text-[#0b1f2a] sm:mt-5 sm:text-7xl lg:text-[5.5rem]">{title}</h1>
+        <p className="mx-auto mt-4 max-w-xl text-pretty text-base font-medium text-[#1f3440] sm:mt-6 sm:text-xl">{subtitle}</p>
+        <div className="mt-6 flex flex-col justify-center gap-3 sm:mt-8 sm:flex-row">
+          <button type="button" onClick={() => openForm("contact", "Welt – Start")} className="h-12 sm:h-14 rounded-xl bg-[#0f7c86] px-8 text-lg font-semibold text-white shadow-[0_18px_40px_-12px_rgba(15,124,134,0.7)] transition-colors hover:bg-[#0a5261]">
             {pick({ de: "Angebot anfragen", en: "Request a quote", tr: "Teklif iste" })}
           </button>
-          <Link to="/termin" className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-white/30 bg-white/5 px-6 font-semibold text-white backdrop-blur hover:bg-white/15">
-            <CalendarCheck className="h-4 w-4" /> {pick({ de: "Termin buchen", en: "Book an appointment", tr: "Randevu al" })}
+          <Link to="/termin" className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border-2 border-[#0b1f2a] bg-white px-7 sm:h-14 text-lg font-semibold text-[#0b1f2a] transition-colors hover:bg-[#0b1f2a] hover:text-white">
+            <CalendarCheck className="h-5 w-5" /> {pick({ de: "Termin buchen", en: "Book an appointment", tr: "Randevu al" })}
           </Link>
         </div>
-        <SocialRow dark className="mt-6 justify-center" />
-        <motion.p className="mt-6 text-sm text-white/60" animate={{ y: [0, 6, 0] }} transition={{ duration: 1.8, repeat: Infinity }}>
+        <SocialRow className="mt-7 hidden justify-center sm:flex" />
+        {/* auf dem Handy: die Dinge laufen als Band unter dem Text */}
+        <div aria-hidden className="mt-6 flex overflow-hidden md:hidden [mask-image:linear-gradient(90deg,transparent,#000_10%,#000_90%,transparent)]">
+          {[0, 1].map((c) => (
+            <div key={c} className="flex shrink-0 animate-[marquee_22s_linear_infinite] items-center gap-3 pr-3 motion-reduce:animate-none">
+              {ORBIT.map((o) => <div key={o.a} className="shrink-0">{o.node(pick)}</div>)}
+            </div>
+          ))}
+        </div>
+        <motion.p className="mt-6 text-sm font-semibold text-[#0f7c86]" animate={{ y: [0, 6, 0] }} transition={{ duration: 1.8, repeat: Infinity }}>
           {pick({ de: "Scrollen Sie – wir nehmen Sie mit auf die Reise.", en: "Scroll – we'll take you on the journey.", tr: "Kaydırın – sizi yolculuğa çıkarıyoruz." })}
         </motion.p>
       </div>
@@ -541,19 +540,19 @@ export const ProjectStation = () => {
             <img src="/media/portfolio/skyjoin-mobil.jpg" alt="SkyJoin App" decoding="async" className="aspect-[9/19] w-full rounded-[19%/9%] object-cover object-top" />
           </div>
         </motion.a>
-        <span className="absolute bottom-[4%] right-[4%] hidden rotate-[4deg] items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold text-[#0a5261] shadow-xl sm:inline-flex">
+        <span className="absolute bottom-[4%] right-[4%] hidden rotate-[4deg] items-center gap-2 rounded-full bg-[#0f7c86] px-4 py-2 text-sm font-semibold text-white shadow-xl sm:inline-flex">
           {pick({ de: "Im App Store", en: "On the App Store", tr: "App Store'da" })}
         </span>
       </div>
       <div className="mt-6 grid items-start gap-5 sm:grid-cols-[1.1fr_1fr]">
-        <h2 className="text-balance text-3xl font-semibold leading-[0.98] text-white sm:text-6xl">
+        <h2 className="text-balance text-3xl font-bold leading-[0.98] text-[#0b1f2a] sm:text-6xl">
           {pick({ de: "Programmiert, nicht zusammengeklickt", en: "Coded, not clicked together", tr: "Kodlandı, tıklanarak yapılmadı" })}
         </h2>
-        <div className="border-l-2 border-[#2bb3bf] pl-4">
-          <a href={url} target="_blank" rel="noopener" className="inline-flex items-center gap-1 font-semibold text-white underline decoration-[#2bb3bf] decoration-2 underline-offset-4 hover:text-[#7ee0e8]">
+        <div className="border-l-4 border-[#0f7c86] pl-4">
+          <a href={url} target="_blank" rel="noopener" className="inline-flex items-center gap-1 font-semibold text-[#0b1f2a] underline decoration-[#0f7c86] decoration-2 underline-offset-4 hover:text-[#0f7c86]">
             SkyJoin <ArrowUpRight className="h-4 w-4" />
           </a>
-          <p className="text-sm text-white/70 sm:text-base">
+          <p className="text-sm text-[#1f3440] sm:text-base">
             {pick({
               de: "App für Mitflüge, Mitfahrgelegenheiten und Reisepartner – mit Website, iPhone-App im App Store und Web-App im Browser.",
               en: "App for shared flights, ride shares and travel buddies – with website, iPhone app on the App Store and web app in the browser.",
@@ -621,8 +620,7 @@ export const AboutStation = () => {
         <span className="absolute -right-6 top-6 rotate-[12deg] rounded-xl bg-gradient-to-br from-[#2bb3bf] to-[#0a5261] px-3 py-2 text-xs font-bold text-white shadow-lg sm:-right-8 sm:text-sm">B.A. Marketing Management</span>
       </div>
       <div className="relative overflow-hidden rounded-[28px] bg-white p-5 shadow-[0_30px_70px_-35px_rgba(10,82,97,0.55)] sm:p-8">
-        <BrandGear size={260} stroke="grad" opacity={0.08} id="about" className="pointer-events-none absolute -right-16 -top-16 animate-[spin_40s_linear_infinite] motion-reduce:animate-none" />
-        <p className="relative inline-flex items-center gap-1.5 text-sm font-semibold text-[#0f7c86]"><MiniGear />{pick({ de: "Ihr Wachstums-Partner", en: "Your growth partner", tr: "Büyüme ortağınız" })}</p>
+        <p className="relative inline-flex items-center rounded-full bg-[#0f7c86] px-3 py-1 text-sm font-semibold text-white">{pick({ de: "Ihr Wachstums-Partner", en: "Your growth partner", tr: "Büyüme ortağınız" })}</p>
         <h2 className="mt-2 text-balance text-3xl font-semibold leading-[1.06] text-[#283442] sm:text-5xl">
           {pick({ de: "Hallo, ich bin Pankaj Mondjal", en: "Hi, I'm Pankaj Mondjal", tr: "Merhaba, ben Pankaj Mondjal" })}
         </h2>
@@ -705,7 +703,6 @@ export const ContactStation = () => {
   return (
     <div className="relative w-[min(900px,92vw)] text-center">
       <motion.span aria-hidden className="absolute left-1/2 top-1/2 h-[130%] w-[130%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/25" animate={{ scale: [0.9, 1.05, 0.9], opacity: [0.3, 0.7, 0.3] }} transition={{ duration: 4, repeat: Infinity }} />
-      <BrandGear size={620} stroke="#ffffff" opacity={0.08} id="contact" className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 animate-[spin_60s_linear_infinite] motion-reduce:animate-none" />
       <div className="relative">
         <img src={BRAND.mark} alt="PS Professional Solutions" decoding="async" className="mx-auto mb-5 h-16 w-auto [filter:brightness(0)_invert(1)] sm:h-20" />
         <p className="text-sm font-semibold text-[#bff3f6]">{pick({ de: "Ihr nächster Schritt", en: "Your next step", tr: "Bir sonraki adımınız" })}</p>

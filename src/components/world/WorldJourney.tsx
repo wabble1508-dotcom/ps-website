@@ -177,7 +177,7 @@ const FitBox = ({ children }: { children: ReactNode }) => {
     const measure = () => {
       const vw = window.innerWidth;
       const vh = window.innerHeight;
-      const top = vw < 768 ? 70 : 84; // Kopfleiste
+      const top = vw < 768 ? 86 : 88; // Kopfleiste (auf dem Handy samt Abstand)
       const bottom = vw < 768 ? 92 : 64; // Knöpfe und Fortschritt unten
       const h = el.offsetHeight;
       const w = el.offsetWidth;

@@ -409,8 +409,8 @@ export const AppStation = ({ t }: SP) => {
         </ol>
         <p className="mt-5 text-sm font-medium text-[#bff3f6]">{pick({ de: "Auf Wunsch auch für Android.", en: "Android too, on request.", tr: "İsterseniz Android için de." })}</p>
       </div>
-      <div className="order-1 hidden justify-center lg:order-2 lg:flex">
-      <div style={{ perspective: 1200 }}>
+      <div className="order-1 flex h-[228px] justify-center sm:h-[330px] lg:order-2 lg:h-auto">
+      <div className="origin-top scale-[0.44] sm:scale-[0.64] lg:scale-100" style={{ perspective: 1200 }}>
         <Phone3D width={250} rotateY={rotY} rotateX={6}>
           <AnimatePresence mode="popLayout" initial={false}>
             <motion.div key={Math.min(step, 3)} initial={{ opacity: 0, scale: 1.05 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }} className="absolute inset-0">
@@ -639,12 +639,12 @@ export const AboutStation = () => {
     { de: "Ihr persönlicher Ansprechpartner – ohne lange Agentur-Umwege", en: "Your personal contact – without long agency detours", tr: "Kişisel muhatabınız – uzun ajans dolambaçları olmadan" },
   ];
   return (
-    <div className="grid w-[min(1060px,92vw)] items-center gap-6 sm:grid-cols-[0.7fr_1.3fr] sm:gap-10">
+    <div className="grid w-[min(1060px,92vw)] items-center gap-10 sm:grid-cols-[0.7fr_1.3fr] sm:gap-10">
       <div className="relative mx-auto w-32 -rotate-[5deg] bg-white p-2.5 pb-10 shadow-[0_40px_80px_-30px_rgba(10,82,97,0.55)] sm:w-full sm:p-3 sm:pb-12">
         <span aria-hidden className="absolute -top-3 left-1/2 h-7 w-24 -translate-x-1/2 rotate-[3deg] bg-[#bfe6ea]/80" />
         <img src="/media/vibe.filesafe.space/1778931020193405557/attachments/6c0b29ab-e370-4b58-8219-100f9213eee1.webp" alt="Pankaj Mondjal" decoding="async" className="aspect-square w-full object-cover object-top" />
         <span className="absolute bottom-2.5 left-0 right-0 text-center text-sm font-semibold text-[#283442] sm:bottom-3">Pankaj, Dortmund</span>
-        <span className="absolute -right-6 top-6 rotate-[12deg] rounded-xl bg-gradient-to-br from-[#2bb3bf] to-[#0a5261] px-3 py-2 text-xs font-bold text-white shadow-lg sm:-right-8 sm:text-sm">B.A. Marketing Management</span>
+        <span className="absolute -bottom-8 left-1/2 w-max -translate-x-1/2 rotate-[4deg] rounded-xl bg-gradient-to-br from-[#2bb3bf] to-[#0a5261] px-3 py-1.5 text-xs font-bold text-white shadow-lg sm:-right-8 sm:bottom-20 sm:left-auto sm:translate-x-0 sm:rotate-[8deg] sm:px-3 sm:py-2 sm:text-sm">B.A. Marketing Management</span>
       </div>
       <div className="relative overflow-hidden rounded-[28px] bg-white p-5 shadow-[0_30px_70px_-35px_rgba(10,82,97,0.55)] sm:p-8">
         <p className="relative inline-flex items-center rounded-full bg-[#0f7c86] px-3 py-1 text-sm font-semibold text-white">{pick({ de: "Ihr Wachstums-Partner", en: "Your growth partner", tr: "Büyüme ortağınız" })}</p>

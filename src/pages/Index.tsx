@@ -13,6 +13,7 @@ import { PotentialCalculator } from "@/components/PotentialCalculator";
 import { FaqAccordion } from "@/components/FaqAccordion";
 import { ScrollJourney } from "@/components/ScrollJourney";
 import { KineticBand } from "@/components/KineticBand";
+import { ScrollFinale } from "@/components/ScrollFinale";
 import { CursorFollower } from "@/components/CursorFollower";
 import { SectionHead } from "@/components/SectionHead";
 import { ServicesSection } from "@/components/ServicesSection";
@@ -255,6 +256,9 @@ const Index = () => {
       <PromiseSection />
 
 
+
+      {/* Höhepunkt: 3D-Flug zur Einladung */}
+      <ScrollFinale />
 
       {/* Kontakt direkt auf der Seite */}
       <ContactSection />

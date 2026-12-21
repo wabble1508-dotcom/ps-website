@@ -4,7 +4,9 @@ import ProzessPage from "./pages/ProzessPage";
 import PreisePage from "./pages/PreisePage";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, MemoryRouter, Routes, Route } from "react-router-dom";
+// Nur für Vorschau-Builds (z. B. Split-Screen-Ansicht): Router ohne echte Adressen
+const Router = import.meta.env.VITE_MEMORY_ROUTER ? MemoryRouter : BrowserRouter;
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import { AdminPage } from "./pages/AdminPage";
@@ -53,7 +55,7 @@ const App = () => (
   <QueryClientProvider client={queryClient}>
     <LanguageProvider>
       <TooltipProvider>
-        <BrowserRouter>
+        <Router>
           <ContactFormProvider>
             <LoadingScreen />
             <Toaster />
@@ -126,7 +128,7 @@ const App = () => (
               </Route>
             </Routes>
           </ContactFormProvider>
-        </BrowserRouter>
+        </Router>
       </TooltipProvider>
     </LanguageProvider>
   </QueryClientProvider>

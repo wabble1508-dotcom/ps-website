@@ -30,7 +30,7 @@ const BRANCHES: Branch[] = [
   {
     id: "friseur",
     label: { de: "Friseur", en: "Hair salon", tr: "Kuaför" },
-    name: "Salon Aylin",
+    name: "Salon Bellezza",
     tagline: { de: "Schnitt, Farbe und Pflege in Dortmund-Mitte.", en: "Cuts, colour and care in central Dortmund.", tr: "Dortmund merkezde kesim, boya ve bakım." },
     cta: { de: "Termin buchen", en: "Book appointment", tr: "Randevu al" },
     items: [
@@ -121,7 +121,7 @@ const BRANCHES: Branch[] = [
 
 const UI = {
   tryLabel: { de: "Ihr Betrieb", en: "Your business", tr: "İşletmeniz" },
-  placeholder: { de: "z. B. Salon Aylin…", en: "e.g. Salon Aylin…", tr: "ör. Salon Aylin…" },
+  placeholder: { de: "z. B. Ihr Firmenname…", en: "e.g. your business name…", tr: "ör. işletme adınız…" },
   branchLabel: { de: "Branche", en: "Industry", tr: "Sektör" },
   hint: {
     de: "Tippen Sie Ihren Namen ein und wählen Sie Ihre Branche – die Vorschau passt sich sofort an.",

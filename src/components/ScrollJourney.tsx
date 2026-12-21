@@ -62,20 +62,23 @@ const UI = {
   },
   example: { de: "Beispielprojekt", en: "Sample project", tr: "Örnek proje" },
   notif: { de: "Neue Terminanfrage über die Website", en: "New booking request via the website", tr: "Web sitesinden yeni randevu talebi" },
-  notifSub: { de: "Damenschnitt · Do 10:30", en: "Women's cut · Thu 10:30", tr: "Kadın kesimi · Per 10:30" },
-  tagline: { de: "Schnitt, Farbe und Pflege in Dortmund", en: "Cuts, colour and care in Dortmund", tr: "Dortmund'da kesim, boya ve bakım" },
+  notifSub: { de: "Donnerstag, 10:30 Uhr", en: "Thursday, 10:30", tr: "Perşembe, 10:30" },
+  brand: { de: "Ihr Betrieb", en: "Your business", tr: "İşletmeniz" },
+  tagline: { de: "Ihr Angebot, schön gezeigt", en: "Your offer, beautifully shown", tr: "Teklifiniz, güzelce sunuldu" },
+  query: { de: "ihr angebot dortmund", en: "your service dortmund", tr: "hizmetiniz dortmund" },
+  result: { de: "Ihr Betrieb – Ihr Angebot in Dortmund", en: "Your business – your service in Dortmund", tr: "İşletmeniz – Dortmund'da hizmetiniz" },
   cta: { de: "Termin buchen", en: "Book appointment", tr: "Randevu al" },
   services: [
-    { de: "Damenschnitt", en: "Women's cut", tr: "Kadın kesimi" },
-    { de: "Balayage", en: "Balayage", tr: "Balyaj" },
-    { de: "Herrenschnitt", en: "Men's cut", tr: "Erkek kesimi" },
+    { de: "Leistungen", en: "Services", tr: "Hizmetler" },
+    { de: "Über uns", en: "About us", tr: "Hakkımızda" },
+    { de: "Kontakt", en: "Contact", tr: "İletişim" },
   ] as L[],
 };
 
-const CODE = `<header class="nav">Salon Aylin</header>
+const CODE = `<header class="nav">Ihr Betrieb</header>
 <main>
-  <h1>Salon Aylin</h1>
-  <p>Schnitt, Farbe und Pflege</p>
+  <h1>Ihr Betrieb</h1>
+  <p>Ihr Angebot, schön gezeigt</p>
   <a href="/termin" class="btn">
     Termin buchen
   </a>
@@ -100,7 +103,7 @@ export const ScrollJourney = () => {
   useMotionValueEvent(p, "change", (v) => {
     setStep(Math.min(STEPS.length - 1, Math.floor(v * STEPS.length * 0.999)));
     setChars(Math.round(Math.min(Math.max((v - 0.42) / 0.16, 0), 1) * CODE.length));
-    setPhone(v > 0.62);
+    setPhone(v >= 0.62);
   });
 
   // 1 Skizze: Umrisse zeichnen sich (von links nach rechts)
@@ -110,18 +113,33 @@ export const ScrollJourney = () => {
   // 2 Design: Farben und Inhalte erscheinen
   const design = useRange(p, 0.22, 0.36);
   // 3 Code: Fenster schiebt sich herein und wieder hinaus
-  const codeX = useTransform(p, [0.4, 0.46, 0.6, 0.64], ["110%", "0%", "0%", "110%"]);
   // 4 Handy: Rahmen wird schmal und runder
   const narrow = typeof window !== "undefined" && window.innerWidth < 640;
-  const frameW = useTransform(p, [0.6, 0.72], [100, narrow ? 68 : 46]);
+  const frameW = useTransform(p, [0.619, 0.62], [100, narrow ? 68 : 46]);
   const frameWidth = useTransform(frameW, (v) => `${v}%`);
-  const frameRadius = useTransform(p, [0.6, 0.72], [14, 36]);
+  const frameRadius = useTransform(p, [0.619, 0.62], [14, 36]);
   // 5 Online: Google-Treffer und Anfrage
   const google = useRange(p, 0.8, 0.88);
   const googleY = useTransform(google, [0, 1], [40, 0]);
   const notif = useRange(p, 0.9, 0.96);
   const notifY = useTransform(notif, [0, 1], [-30, 0]);
   const bar = useTransform(p, [0, 1], ["0%", "100%"]);
+  // 3D-Kamera: Skizze liegt flach wie auf dem Tisch und richtet sich auf, Design fliegt in Ebenen
+  // auseinander, das Handy dreht sich einmal, am Ende schwebt alles schräg im Raum.
+  const rotX = useTransform(p, [0, 0.16, 0.22, 0.3, 0.38, 0.8, 0.9, 1], [58, 22, 8, 14, 0, 0, 10, 12]);
+  // Handy-Wechsel als Karten-Flip: auf die Kante drehen (0.56–0.62), als Handy zurückkommen (0.62–0.68)
+  const flipIn = useTransform(p, [0.56, 0.62], [0, 90]);
+  const flipOut = useTransform(p, [0.62, 0.68], [-90, 0]);
+  const tilt = useTransform(p, [0.22, 0.3, 0.38, 0.8, 0.9, 1], [0, -32, 0, 0, -20, -24]);
+  const rotY = useTransform([p, flipIn, flipOut, tilt], ([v, a, b, t]: number[]) => (v < 0.62 ? a : b) + t);
+  const rotZ = useTransform(p, [0, 0.16, 0.22], [-8, -2, 0]);
+  const explode = useTransform(p, [0.22, 0.29, 0.33, 0.38], [0, 1, 1, 0]);
+  const stageScale = useTransform(p, [0, 0.16, 0.56, 0.62, 0.68], [0.82, 1, 1, 0.88, 1]);
+  const codeZ = useTransform(p, [0.4, 0.46, 0.6, 0.64], [600, 40, 40, -400]);
+  const codeOpacity = useTransform(p, [0.4, 0.44, 0.6, 0.64], [0, 1, 1, 0]);
+  const codeRot = useTransform(p, [0.4, 0.46], [-25, 0]);
+  const googleZ = useTransform(google, [0, 1], [-300, 140]);
+  const notifZ = useTransform(notif, [0, 1], [400, 180]);
 
   if (reduce) {
     return (
@@ -142,8 +160,8 @@ export const ScrollJourney = () => {
     );
   }
 
-  const ink = "#3b2328";
-  const accent = "#b4637a";
+  const ink = "#0b1f2a";
+  const accent = "#0f7c86";
 
   return (
     <section ref={ref} className="relative bg-gradient-to-b from-white via-[#f1f8f9] to-white text-[#0b1f2a]" style={{ height: "520vh" }}>
@@ -179,9 +197,13 @@ export const ScrollJourney = () => {
           </div>
 
           {/* Bühne: die entstehende Website */}
-          <div className="relative order-1 flex min-h-0 items-center justify-center lg:order-2" aria-hidden="true">
+          <div className="relative order-1 flex min-h-0 items-center justify-center lg:order-2" aria-hidden="true" style={{ perspective: 1400 }}>
             <motion.div
-              className="relative w-full overflow-hidden border border-[#0b1f2a]/10 bg-white shadow-[0_40px_120px_-40px_rgba(15,124,134,0.45)]"
+              className="relative flex h-full w-full items-center justify-center [transform-style:preserve-3d]"
+              style={{ rotateX: rotX, rotateY: rotY, rotateZ: rotZ, scale: stageScale }}
+            >
+            <motion.div
+              className="relative w-full border border-[#0b1f2a]/10 bg-white shadow-[0_40px_120px_-40px_rgba(15,124,134,0.55)] [transform-style:preserve-3d]"
               style={{ width: frameWidth, borderRadius: frameRadius, maxWidth: 760, aspectRatio: phone ? "9 / 16" : "16 / 10", maxHeight: "62svh" }}
               layout
               transition={{ type: "spring", stiffness: 120, damping: 20 }}
@@ -194,25 +216,25 @@ export const ScrollJourney = () => {
                   <span className="h-2.5 w-2.5 rounded-full bg-[#0b1f2a]/20" />
                   <span className="h-2.5 w-2.5 rounded-full bg-[#0b1f2a]/20" />
                   <span className="h-2.5 w-2.5 rounded-full bg-[#0b1f2a]/20" />
-                  <span className="ml-2 rounded bg-[#0b1f2a]/5 px-2 py-0.5 text-[10px] text-[#3d5560]">salon-aylin.de</span>
+                  <span className="ml-2 rounded bg-[#0b1f2a]/5 px-2 py-0.5 text-[10px] text-[#3d5560]">ihr-betrieb.de</span>
                 </div>
               )}
 
               {/* Seite: Skizze (Umrisse) und Design (Farbe) übereinander */}
-              <div className="relative h-full p-3">
-                <motion.div className="absolute inset-3 rounded-lg" style={{ background: "#f7efea", opacity: design }} />
-                <div className={`relative flex h-full flex-col gap-3 ${phone ? "px-3 pt-3" : "px-4 pt-3"}`}>
+              <div className="relative h-full p-3 [transform-style:preserve-3d]">
+                <motion.div className="absolute inset-3 rounded-lg" style={{ background: "#eaf5f6", opacity: design }} />
+                <div className={`relative flex h-full flex-col gap-3 [transform-style:preserve-3d] ${phone ? "px-3 pt-3" : "px-4 pt-3"}`}>
                   {/* Navigation */}
-                  <Block sketchClip={sketchClip} sketchOpacity={sketchOpacity} design={design} className="h-8">
+                  <Block sketchClip={sketchClip} sketchOpacity={sketchOpacity} design={design} explode={explode} depth={1} className="h-8">
                     <div className="flex h-full items-center justify-between px-3 text-[11px]" style={{ color: ink }}>
-                      <span style={{ fontFamily: "'Instrument Serif', Georgia, serif", fontSize: 15 }}>Salon Aylin</span>
+                      <span style={{ fontFamily: "'Bricolage Grotesque', system-ui, sans-serif", fontSize: 14, fontWeight: 700 }}>{pick(UI.brand)}</span>
                       {!phone && <span className="opacity-60">{UI.services.slice(0, 2).map(pick).join("   ")}</span>}
                     </div>
                   </Block>
                   {/* Hero */}
-                  <Block sketchClip={sketchClip} sketchOpacity={sketchOpacity} design={design} className={phone ? "h-40" : "h-32"}>
+                  <Block sketchClip={sketchClip} sketchOpacity={sketchOpacity} design={design} explode={explode} depth={2.2} className={phone ? "h-40" : "h-32"}>
                     <div className="flex h-full flex-col justify-center px-4" style={{ color: ink }}>
-                      <span style={{ fontFamily: "'Instrument Serif', Georgia, serif", fontSize: phone ? 28 : 34, lineHeight: 1 }}>Salon Aylin</span>
+                      <span style={{ fontFamily: "'Bricolage Grotesque', system-ui, sans-serif", fontSize: phone ? 26 : 32, lineHeight: 1, fontWeight: 700 }}>{pick(UI.brand)}</span>
                       <span className="mt-1 text-[11px] opacity-70">{pick(UI.tagline)}</span>
                       <span className="mt-2 w-fit rounded px-2.5 py-1 text-[11px] font-semibold text-white" style={{ background: accent }}>
                         {pick(UI.cta)}
@@ -220,10 +242,10 @@ export const ScrollJourney = () => {
                     </div>
                   </Block>
                   {/* Karten: am Laptop nebeneinander, am Handy untereinander */}
-                  <div className={`grid gap-2 ${phone ? "grid-cols-1" : "grid-cols-3"}`}>
+                  <div className={`grid gap-2 [transform-style:preserve-3d] ${phone ? "grid-cols-1" : "grid-cols-3"}`}>
                     {UI.services.map((s) => (
-                      <motion.div key={s.de} layout transition={{ type: "spring", stiffness: 140, damping: 20 }}>
-                        <Block sketchClip={sketchClip} sketchOpacity={sketchOpacity} design={design} className="h-12" soft>
+                      <motion.div key={s.de} layout transition={{ type: "spring", stiffness: 140, damping: 20 }} className="[transform-style:preserve-3d]">
+                        <Block sketchClip={sketchClip} sketchOpacity={sketchOpacity} design={design} explode={explode} depth={3.4} className="h-12" soft>
                           <div className="flex h-full items-center px-3 text-[11px] font-medium" style={{ color: ink }}>
                             {pick(s)}
                           </div>
@@ -237,7 +259,7 @@ export const ScrollJourney = () => {
               {/* Code-Fenster */}
               <motion.div
                 className="absolute bottom-3 right-3 top-12 w-[62%] overflow-hidden rounded-lg border border-white/15 bg-[#0b141a]/95 p-3 font-mono text-[10px] leading-relaxed text-[#9fe7ee] shadow-2xl md:text-[11px]"
-                style={{ x: codeX }}
+                style={{ z: codeZ, opacity: codeOpacity, rotateY: codeRot }}
                 translate="no"
               >
                 <pre className="whitespace-pre-wrap">
@@ -250,13 +272,13 @@ export const ScrollJourney = () => {
             {/* Google-Treffer */}
             <motion.div
               className="glass absolute bottom-[4%] left-0 w-[min(320px,80%)] rounded-xl p-3 text-left text-xs sm:left-[2%]"
-              style={{ opacity: google, y: googleY }}
+              style={{ opacity: google, y: googleY, z: googleZ }}
             >
               <div className="flex items-center gap-2 text-[#3d5560]">
-                <Search className="h-3.5 w-3.5" /> friseur dortmund
+                <Search className="h-3.5 w-3.5" /> {pick(UI.query)}
               </div>
-              <p className="mt-2 text-[11px] text-[#3d5560]">salon-aylin.de</p>
-              <p className="font-semibold text-[#1a0dab]">Salon Aylin – Friseur in Dortmund-Mitte</p>
+              <p className="mt-2 text-[11px] text-[#3d5560]">ihr-betrieb.de</p>
+              <p className="font-semibold text-[#1a0dab]">{pick(UI.result)}</p>
               <p className="mt-0.5 flex items-center gap-1 text-[#3d5560]">
                 <Star className="h-3 w-3 fill-amber-400 text-amber-400" /> {pick(UI.example)}
               </p>
@@ -264,7 +286,7 @@ export const ScrollJourney = () => {
             {/* Neue Anfrage */}
             <motion.div
               className="glass absolute right-0 top-[2%] flex w-[min(300px,78%)] items-center gap-3 rounded-xl p-3 text-xs sm:right-[2%]"
-              style={{ opacity: notif, y: notifY }}
+              style={{ opacity: notif, y: notifY, z: notifZ }}
             >
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#10B981]">
                 <Bell className="h-4 w-4 text-white" />
@@ -273,6 +295,7 @@ export const ScrollJourney = () => {
                 <span className="block font-semibold text-[#0b1f2a]">{pick(UI.notif)}</span>
                 <span className="block text-[#3d5560]">{pick(UI.notifSub)}</span>
               </span>
+            </motion.div>
             </motion.div>
           </div>
         </div>
@@ -288,6 +311,8 @@ const Block = ({
   sketchClip,
   sketchOpacity,
   design,
+  explode,
+  depth = 1,
   soft = false,
 }: {
   children: React.ReactNode;
@@ -295,15 +320,41 @@ const Block = ({
   sketchClip: MotionValue<string>;
   sketchOpacity: MotionValue<number>;
   design: MotionValue<number>;
+  explode: MotionValue<number>;
+  depth?: number;
   soft?: boolean;
-}) => (
-  <div className={`relative ${className}`}>
+}) => <BlockInner {...{ children, className, sketchClip, sketchOpacity, design, explode, depth, soft }} />;
+
+const BlockInner = ({
+  children,
+  className,
+  sketchClip,
+  sketchOpacity,
+  design,
+  explode,
+  depth,
+  soft,
+}: {
+  children: React.ReactNode;
+  className: string;
+  sketchClip: MotionValue<string>;
+  sketchOpacity: MotionValue<number>;
+  design: MotionValue<number>;
+  explode: MotionValue<number>;
+  depth: number;
+  soft: boolean;
+}) => {
+  const z = useTransform(explode, (v) => v * depth * 70);
+  const shadow = useTransform(explode, (v) => `0 ${18 * v}px ${40 * v}px -12px rgba(11,31,42,${0.35 * v})`);
+  return (
+  <motion.div className={`relative rounded-md ${className}`} style={{ z, boxShadow: shadow }}>
     <motion.div
       className="absolute inset-0 rounded-md border-2 border-dashed border-[#0f7c86]"
       style={{ clipPath: sketchClip, opacity: sketchOpacity }}
     />
-    <motion.div className="absolute inset-0 rounded-md" style={{ opacity: design, background: soft ? "#ecdcd5" : "transparent" }}>
+    <motion.div className="absolute inset-0 rounded-md" style={{ opacity: design, background: soft ? "#d6ecef" : "transparent" }}>
       {children}
     </motion.div>
-  </div>
-);
+  </motion.div>
+  );
+};

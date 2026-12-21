@@ -23,9 +23,10 @@ const T = {
 export const AppIcon = ({ size = 44 }: { size?: number }) => (
   <span
     className="flex shrink-0 items-center justify-center font-bold text-white shadow-md"
-    style={{ width: size, height: size, borderRadius: size * 0.24, background: "linear-gradient(140deg,#2bb3bf,#0b5d66)", fontSize: size * 0.36 }}
+    style={{ width: size, height: size, borderRadius: size * 0.24, background: "linear-gradient(140deg,#2bb3bf,#0b5d66)" }}
   >
-    PS
+    {/* App-Symbol = Logo-Zeichen von PS Professional Solutions, weiß auf Petrol */}
+    <img src="/media/brand/ps-mark.png" alt="" aria-hidden decoding="async" className="w-[72%] [filter:brightness(0)_invert(1)]" />
   </span>
 );
 

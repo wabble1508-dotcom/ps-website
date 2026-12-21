@@ -6,6 +6,7 @@ import {
   Bell,
   CalendarCheck,
   Check,
+  ChevronDown,
 
   FileSpreadsheet,
   Mail,
@@ -201,7 +202,8 @@ export const StartStation = ({ title, subtitle }: { title: string; subtitle: str
             </div>
           ))}
         </div>
-        <motion.p className="mt-6 text-sm font-semibold text-[#0f7c86]" animate={{ y: [0, 6, 0] }} transition={{ duration: 1.8, repeat: Infinity }}>
+        <motion.p className="mt-6 hidden items-center gap-2 rounded-full bg-[#0b1f2a] sm:inline-flex px-4 py-2 text-sm font-semibold text-white shadow-lg" animate={{ y: [0, 6, 0] }} transition={{ duration: 1.8, repeat: Infinity }}>
+          <ChevronDown className="h-4 w-4" aria-hidden />
           {pick({ de: "Scrollen Sie – wir nehmen Sie mit auf die Reise.", en: "Scroll – we'll take you on the journey.", tr: "Kaydırın – sizi yolculuğa çıkarıyoruz." })}
         </motion.p>
       </div>
@@ -481,7 +483,7 @@ export const AppStation = ({ t }: SP) => {
 /* 4 Google: große Suchleiste, die sich selbst tippt, darunter der Aufstieg */
 export const GoogleStation = ({ t }: SP) => {
   const pick = usePick();
-  const query = pick({ de: "webdesign dortmund", en: "web design dortmund", tr: "web tasarım dortmund" });
+  const query = pick({ de: "kfz werkstatt dortmund", en: "car repair dortmund", tr: "oto tamirci dortmund" });
   const [typed, setTyped] = useState(0);
   const [rank, setRank] = useState(8);
   useMotionValueEvent(t, "change", (v) => {
@@ -492,13 +494,18 @@ export const GoogleStation = ({ t }: SP) => {
   return (
     <div className="w-[min(860px,92vw)] text-center">
       <Kicker>{pick({ de: "Google & KI-Suche", en: "Google & AI search", tr: "Google ve AI arama" })}</Kicker>
-      <h2 className="mt-2 text-balance text-4xl font-semibold leading-[1.02] text-[#0b1f2a] sm:text-6xl lg:text-7xl">
+      <h2 className="mt-3 text-balance text-4xl font-bold leading-[1.02] tracking-tight text-[#0b1f2a] sm:text-6xl lg:text-7xl">
         {pick({ de: "Gefunden werden, wenn Kunden suchen", en: "Get found when customers search", tr: "Müşteriler aradığında bulunun" })}
       </h2>
-      <div className="mx-auto mt-7 flex max-w-2xl items-center gap-3 rounded-full border border-[#0b1f2a]/10 bg-white px-5 py-3.5 text-left text-lg shadow-[0_20px_60px_-25px_rgba(11,31,42,0.45)] sm:px-7 sm:py-4 sm:text-2xl">
-        <Search className="h-6 w-6 shrink-0 text-[#3d5560]" />
+      <div className="mx-auto mt-7 flex max-w-2xl items-center gap-3 rounded-full border border-[#0b1f2a]/10 bg-white px-4 py-3 text-left text-base shadow-[0_20px_60px_-25px_rgba(11,31,42,0.45)] sm:px-7 sm:py-4 sm:text-2xl">
+        {/* Google-Schriftzug in den bekannten Farben, damit man sofort sieht: das ist die Google-Suche */}
+        <span aria-label="Google" className="shrink-0 text-xl font-bold tracking-tight sm:text-3xl" style={{ fontFamily: "Arial, Helvetica, sans-serif" }}>
+          <span className="text-[#4285F4]">G</span><span className="text-[#EA4335]">o</span><span className="text-[#FBBC05]">o</span><span className="text-[#4285F4]">g</span><span className="text-[#34A853]">l</span><span className="text-[#EA4335]">e</span>
+        </span>
+        <span aria-hidden className="h-7 w-px shrink-0 bg-[#0b1f2a]/15" />
         <span className="text-[#0b1f2a]">{query.slice(0, typed)}</span>
         <motion.span className="-ml-2 h-7 w-0.5 bg-[#0f7c86]" animate={{ opacity: [1, 0, 1] }} transition={{ duration: 0.9, repeat: Infinity }} />
+        <Search className="ml-auto h-6 w-6 shrink-0 text-[#4285F4]" />
       </div>
       <div className="mx-auto mt-4 max-w-2xl space-y-1.5 rounded-3xl bg-white p-3 text-left shadow-[0_50px_80px_-30px_rgba(10,82,97,0.45)] [transform:perspective(1000px)_rotateX(16deg)]">
         {rows.map((r) =>
@@ -519,7 +526,7 @@ export const GoogleStation = ({ t }: SP) => {
           ),
         )}
       </div>
-      <p className="mt-3 text-xs text-[#3d5560]">{pick({ de: "Ohne leere Ranking-Versprechen.", en: "No empty ranking promises.", tr: "Boş sıralama vaatleri yok." })}</p>
+      <p className="mt-4 text-sm font-semibold text-[#1f3440]">{pick({ de: "Ohne leere Ranking-Versprechen.", en: "No empty ranking promises.", tr: "Boş sıralama vaatleri yok." })}</p>
     </div>
   );
 };
@@ -546,8 +553,9 @@ export const ProjectStation = () => {
           transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
           className="absolute right-[2%] top-0 z-10 block w-[36%] max-w-[230px] sm:right-[6%] sm:top-[10%] sm:w-[22%]"
         >
-          <div className="rotate-[-8deg] rounded-[22%/11%] bg-[#111] p-[3.5%] shadow-[0_50px_90px_-30px_rgba(11,31,42,0.7)]">
-            <img src="/media/portfolio/skyjoin-mobil.jpg" alt="SkyJoin App" decoding="async" className="aspect-[9/19] w-full rounded-[19%/9%] object-cover object-top" />
+          <div className="relative rotate-[-8deg] rounded-[22%/11%] bg-[#111] p-[3.5%] shadow-[0_50px_90px_-30px_rgba(11,31,42,0.7)]">
+            <span aria-hidden className="absolute left-1/2 top-[3.2%] z-10 h-[2.6%] w-[30%] -translate-x-1/2 rounded-full bg-[#111]" />
+            <img src="/media/portfolio/skyjoin-mobil.jpg" alt="SkyJoin App" decoding="async" className="aspect-[390/824] w-full rounded-[19%/9%] bg-white object-cover object-top pt-[9%]" />
           </div>
         </motion.a>
         <span className="absolute bottom-[4%] right-[4%] hidden rotate-[4deg] items-center gap-2 rounded-full bg-[#0f7c86] px-4 py-2 text-sm font-semibold text-white shadow-xl sm:inline-flex">

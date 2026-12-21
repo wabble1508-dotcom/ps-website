@@ -346,18 +346,17 @@ export const WorldJourney = ({ title, subtitle }: Props) => {
           ))}
         </div>
 
-        {/* Routen-Anzeige */}
-        <nav aria-label={pick({ de: "Stationen der Reise", en: "Journey stations", tr: "Yolculuk durakları" })} className="absolute right-4 top-1/2 z-20 hidden -translate-y-1/2 lg:block">
-          <ol className={`relative space-y-3 border-r-2 pr-4 transition-colors ${dark ? "border-white/15" : "border-[#0b1f2a]/10"} text-right`}>
+        {/* Routen-Anzeige: schmale, feste Leiste mit Punkten – nur die aktuelle Station steht als Schild daneben,
+            die anderen erscheinen beim Darüberfahren. So überdeckt sie keine Inhalte und bleibt immer lesbar. */}
+        <nav aria-label={pick({ de: "Stationen der Reise", en: "Journey stations", tr: "Yolculuk durakları" })} className="absolute right-3 top-1/2 z-20 hidden -translate-y-1/2 lg:block">
+          <ol className="flex flex-col items-center gap-2.5 rounded-full bg-white px-2 py-3 shadow-[0_10px_30px_-10px_rgba(11,31,42,0.45)] ring-1 ring-[#0b1f2a]/10">
             {STATIONS.map((s, i) => (
               <li key={s.key}>
-                <button
-                  type="button"
-                  onClick={() => goTo(i)}
-                  className={`text-sm transition-all ${i === cur ? `font-semibold ${dark ? "text-white" : "text-[#0b1f2a]"}` : `${dark ? "text-white/70" : "text-[#1f3440]"} hover:text-[#0f7c86]`}`}
-                >
-                  {pick(s.label)}
-                  <span className={`absolute -right-[7px] mt-1.5 h-3 w-3 rounded-full border-2 transition-colors ${i === cur ? "border-[#0f7c86] bg-[#0f7c86]" : i < cur ? "border-[#0f7c86] bg-white" : "border-[#0b1f2a]/20 bg-white"}`} />
+                <button type="button" onClick={() => goTo(i)} aria-label={pick(s.label)} aria-current={i === cur ? "step" : undefined} className="group relative flex h-4 w-4 items-center justify-center">
+                  <span className={`block rounded-full transition-all ${i === cur ? "h-4 w-4 bg-[#0f7c86]" : i < cur ? "h-2.5 w-2.5 bg-[#0f7c86]" : "h-2.5 w-2.5 bg-[#0b1f2a]/25 group-hover:bg-[#0b1f2a]"}`} />
+                  <span className={`pointer-events-none absolute right-7 whitespace-nowrap rounded-full px-3 py-1 text-sm font-semibold shadow-lg ${i === cur ? "bg-[#0f7c86] text-white" : "hidden bg-[#0b1f2a] text-white group-hover:block group-focus-visible:block"}`}>
+                    {pick(s.label)}
+                  </span>
                 </button>
               </li>
             ))}

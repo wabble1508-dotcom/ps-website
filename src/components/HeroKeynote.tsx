@@ -1,14 +1,22 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { Link } from "react-router-dom";
 import { CalendarCheck, Check, Phone } from "lucide-react";
 import { LiquidCanvas } from "@/components/liquid/LiquidCanvas";
+import { ExternalEmbed } from "@/components/ExternalEmbed";
 import { useLanguage } from "@/components/LanguageContext";
 
 // Kopfbereich der Startseite: flüssige 3D-Form (Three.js, reagiert auf Maus und Scrollen) im
 // Hintergrund, sachliche Schrift, klare Zusagen. Ohne WebGL oder bei reduzierter Bewegung: ruhiger Farbverlauf.
 
 type L = { de: string; en: string; tr: string };
+
+// Hintergrundvideo, stumm und in Dauerschleife hinter der 3D-Form. Bevorzugt die eigene Datei
+// (public/media/hero/hero.mp4 – startet sofort, ohne Cookie-Abfrage); fehlt sie, läuft das
+// YouTube-Video stumm nach Einwilligung.
+const VIDEO_FILE = "/media/hero/hero.mp4";
+const YT_ID = "xycMn76O0M0";
+const YT_SRC = `https://www.youtube-nocookie.com/embed/${YT_ID}?autoplay=1&mute=1&controls=0&loop=1&playlist=${YT_ID}&playsinline=1&rel=0&iv_load_policy=3&disablekb=1&modestbranding=1`;
 
 const FACTS: L[] = [
   { de: "Verbindlicher Festpreis vor dem Start", en: "Binding fixed price before we start", tr: "Başlamadan önce bağlayıcı sabit fiyat" },
@@ -32,6 +40,7 @@ export const HeroKeynote = ({ title, subtitle, ctaLabel, onCta, bookLabel, eyebr
   const pick = (t: L) => (language === "en" ? t.en : language === "tr" ? t.tr : t.de);
   const reduce = useReducedMotion();
   const sectionRef = useRef<HTMLElement>(null);
+  const [ownVideo, setOwnVideo] = useState(true);
   const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start start", "end start"] });
   // Text gleitet beim Wegscrollen langsamer nach oben und blendet aus (Tiefenwirkung)
   const textY = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : -90]);
@@ -39,8 +48,39 @@ export const HeroKeynote = ({ title, subtitle, ctaLabel, onCta, bookLabel, eyebr
 
   return (
     <section ref={sectionRef} className="dark relative isolate -mt-[4.5rem] flex min-h-[88svh] items-center overflow-hidden bg-[#0a1820] pt-[4.5rem] text-white md:-mt-[5.25rem] md:pt-[5.25rem]">
-      {/* Hintergrund: flüssige 3D-Form */}
+      {/* Hintergrund: stummes Video (gedimmt), davor die flüssige 3D-Form */}
       <div aria-hidden className="absolute inset-0 -z-10">
+        <div className="absolute inset-0 opacity-40">
+          {ownVideo ? (
+            <video
+              className="h-full w-full object-cover"
+              src={VIDEO_FILE}
+              poster="/media/hero/pankaj-hero.jpg"
+              autoPlay={!reduce}
+              muted
+              loop
+              playsInline
+              preload="metadata"
+              disablePictureInPicture
+              tabIndex={-1}
+              onError={() => setOwnVideo(false)}
+            />
+          ) : (
+            <>
+              <img src="/media/hero/pankaj-hero.jpg" alt="" width={1280} height={720} className="h-full w-full object-cover object-[65%_center]" />
+              {!reduce && (
+                <div className="pointer-events-none absolute inset-0 overflow-hidden">
+                  <ExternalEmbed
+                    src={YT_SRC}
+                    title="Hintergrundvideo"
+                    className="absolute left-1/2 top-1/2 h-[56.25vw] min-h-full w-[177.78vh] min-w-full -translate-x-1/2 -translate-y-1/2 border-0"
+                    background
+                  />
+                </div>
+              )}
+            </>
+          )}
+        </div>
         <LiquidCanvas variant="hero" />
         {/* Lesbarkeit: auf dem Handy gleichmäßig, am Rechner nur links hinter dem Text */}
         <div className="absolute inset-0 bg-[#0a1820]/55 md:bg-transparent md:bg-gradient-to-r md:from-[#0a1820]/90 md:via-[#0a1820]/40 md:to-transparent" />
@@ -61,6 +101,7 @@ export const HeroKeynote = ({ title, subtitle, ctaLabel, onCta, bookLabel, eyebr
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <button
               type="button"
+              data-liquid-energy
               onClick={onCta}
               className="inline-flex h-12 items-center justify-center rounded-md bg-white px-7 text-base font-semibold text-[#0a1820] transition-colors hover:bg-[#d9f3f5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7ee3ee] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a1820]"
             >
@@ -68,6 +109,7 @@ export const HeroKeynote = ({ title, subtitle, ctaLabel, onCta, bookLabel, eyebr
             </button>
             <Link
               to="/termin"
+              data-liquid-energy
               className="inline-flex h-12 items-center justify-center gap-2 rounded-md border border-white/35 px-6 text-base font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7ee3ee]"
             >
               <CalendarCheck className="h-4 w-4" aria-hidden="true" />

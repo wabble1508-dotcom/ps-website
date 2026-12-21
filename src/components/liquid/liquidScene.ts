@@ -6,6 +6,7 @@ import {
   Scene,
   ShaderMaterial,
   Vector2,
+  Vector3,
   WebGLRenderer,
 } from "three";
 
@@ -53,6 +54,9 @@ uniform float uAmp;
 uniform float uFreq;
 uniform vec2 uMouse;
 uniform float uScroll;
+uniform float uPulse;
+uniform vec3 uPulseDir;
+uniform float uEnergy;
 varying vec3 vNormal;
 varying vec3 vView;
 varying float vDisp;
@@ -65,7 +69,10 @@ float disp(vec3 p){
   // Maus zieht die Oberfläche in ihre Richtung
   vec3 m=normalize(vec3(uMouse,0.9));
   float pull=pow(max(dot(normalize(p),m),0.0),3.0);
-  return n*(uAmp+uScroll*0.25)+pull*0.18;
+  // Klick/Antippen: Welle, die vom angetippten Punkt über die Form läuft
+  float ang=dot(normalize(p),uPulseDir);
+  float ripple=uPulse*0.16*sin(ang*9.0-uTime*11.0)*smoothstep(-0.4,1.0,ang);
+  return n*(uAmp+uScroll*0.25+uEnergy*0.14)+pull*0.18+ripple;
 }
 
 vec3 orth(vec3 v){return abs(v.x)>abs(v.z)?vec3(-v.y,v.x,0.0):vec3(0.0,-v.z,v.y);}
@@ -94,6 +101,7 @@ void main(){
 const FRAGMENT = /* glsl */ `
 uniform float uTime;
 uniform float uAlpha;
+uniform float uEnergy;
 varying vec3 vNormal;
 varying vec3 vView;
 varying float vDisp;
@@ -120,7 +128,8 @@ void main(){
   float spec=pow(max(dot(reflect(-l1,n),v),0.0),48.0);
   col+=vec3(0.49,0.89,0.93)*max(dot(n,l2),0.0)*0.25;
   col+=spec*0.9;
-  col+=fres*vec3(0.55,0.92,0.98)*0.9;
+  col+=fres*vec3(0.55,0.92,0.98)*(0.9+uEnergy*0.7);
+  col+=uEnergy*0.06*vec3(0.49,0.89,0.93);
   gl_FragColor=vec4(col,uAlpha);
 }
 `;
@@ -144,6 +153,9 @@ export function createLiquidScene(canvas: HTMLCanvasElement, variant: LiquidVari
     uMouse: { value: new Vector2(0, 0) },
     uScroll: { value: 0 },
     uAlpha: { value: isHero ? 1 : 0.55 },
+    uPulse: { value: 0 },
+    uPulseDir: { value: new Vector3(0, 0, 1) },
+    uEnergy: { value: 0 },
   };
   const material = new ShaderMaterial({
     vertexShader: VERTEX,
@@ -177,6 +189,28 @@ export function createLiquidScene(canvas: HTMLCanvasElement, variant: LiquidVari
   const onPointer = (e: PointerEvent) => {
     mouseTarget.set((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
   };
+  // Klick oder Antippen irgendwo im Kopfbereich: Welle vom angetippten Punkt aus
+  const onDown = (e: PointerEvent) => {
+    const r = canvas.getBoundingClientRect();
+    if (e.clientY < r.top || e.clientY > r.bottom) return;
+    onPointer(e);
+    const x = ((e.clientX - r.left) / r.width) * 2 - 1;
+    const y = -(((e.clientY - r.top) / r.height) * 2 - 1);
+    uniforms.uPulseDir.value.set(x - mesh.position.x / 3, y - mesh.position.y / 3, 0.9).normalize();
+    uniforms.uPulse.value = 1;
+  };
+  // Über Knöpfen mit data-liquid-energy wird die Form lebendiger und heller
+  let energyTarget = 0;
+  const onOver = (e: PointerEvent) => {
+    energyTarget = (e.target as Element | null)?.closest?.("[data-liquid-energy]") ? 1 : 0;
+  };
+  // Schnelles Scrollen lässt sie kurz aufwallen
+  let lastScrollY = window.scrollY;
+  let scrollKick = 0;
+  const onScrollKick = () => {
+    scrollKick = Math.min(scrollKick + Math.abs(window.scrollY - lastScrollY) / 600, 0.8);
+    lastScrollY = window.scrollY;
+  };
 
   const tick = () => {
     raf = requestAnimationFrame(tick);
@@ -184,6 +218,9 @@ export function createLiquidScene(canvas: HTMLCanvasElement, variant: LiquidVari
     const dt = Math.min(clock.getDelta(), 0.05);
     uniforms.uTime.value += dt;
     uniforms.uMouse.value.lerp(mouseTarget, 0.05);
+    uniforms.uPulse.value *= Math.pow(0.18, dt); // klingt in ca. 1,5 s ab
+    scrollKick *= Math.pow(0.1, dt);
+    uniforms.uEnergy.value += (Math.max(energyTarget, scrollKick) - uniforms.uEnergy.value) * 0.06;
     uniforms.uScroll.value += (scroll - uniforms.uScroll.value) * 0.08;
     mesh.rotation.y += dt * 0.08 + uniforms.uMouse.value.x * dt * 0.25;
     mesh.rotation.x = uniforms.uMouse.value.y * 0.25 + uniforms.uScroll.value * 0.6;
@@ -195,6 +232,9 @@ export function createLiquidScene(canvas: HTMLCanvasElement, variant: LiquidVari
   ro.observe(canvas);
   resize();
   window.addEventListener("pointermove", onPointer, { passive: true });
+  window.addEventListener("pointerdown", onDown, { passive: true });
+  window.addEventListener("pointerover", onOver, { passive: true });
+  window.addEventListener("scroll", onScrollKick, { passive: true });
   tick();
 
   return {
@@ -209,6 +249,9 @@ export function createLiquidScene(canvas: HTMLCanvasElement, variant: LiquidVari
       cancelAnimationFrame(raf);
       ro.disconnect();
       window.removeEventListener("pointermove", onPointer);
+      window.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("pointerover", onOver);
+      window.removeEventListener("scroll", onScrollKick);
       geometry.dispose();
       material.dispose();
       renderer.dispose();

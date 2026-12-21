@@ -46,12 +46,12 @@ const UI = {
 };
 
 const BrowserFrame = ({ children, url }: { children: React.ReactNode; url: string }) => (
-  <div className="overflow-hidden rounded-2xl border border-white/15 bg-[#121214] transition-all duration-500 group-hover:-translate-y-1 group-hover:border-white/30">
-    <div className="flex items-center gap-2 border-b border-white/10 bg-[#1c1c1f] px-4 py-2.5">
+  <div className="overflow-hidden rounded-2xl border border-[#0b1f2a]/10 bg-white shadow-[0_30px_80px_-35px_rgba(15,124,134,0.45)] transition-all duration-500 group-hover:-translate-y-1 group-hover:border-[#0f7c86]/40">
+    <div className="flex items-center gap-2 border-b border-[#0b1f2a]/10 bg-[#f4f6f8] px-4 py-2.5">
       <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]" />
       <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]" />
       <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]" />
-      <span className="ml-3 truncate rounded-md bg-white/10 px-3 py-0.5 text-xs text-white/75">{url}</span>
+      <span className="ml-3 truncate rounded-md bg-white px-3 py-0.5 text-xs text-[#3d5560]">{url}</span>
     </div>
     {children}
   </div>
@@ -78,7 +78,7 @@ export const PortfolioSection = () => {
   const pick = (t: L) => (language === "en" ? t.en : language === "tr" ? t.tr : t.de);
 
   return (
-    <section id="portfolio" className="dark scroll-mt-24 bg-background pb-24 pt-8 text-white md:pb-32">
+    <section id="portfolio" className="scroll-mt-24 bg-white pb-24 pt-20 text-[#0b1f2a] md:pb-32">
       <div className="container mx-auto max-w-6xl px-4">
         <SectionHead index="02" kicker={pick(UI.kicker)} title={pick(UI.title)} sub={pick(UI.subtitle)} />
         <div className="grid gap-10 md:grid-cols-2">
@@ -99,17 +99,17 @@ export const PortfolioSection = () => {
                 </ScrollTilt>
                 <div className="mt-4 flex items-start justify-between gap-4">
                   <div>
-                    <h3 className="text-xl font-semibold text-white group-hover:text-[#7ee3ee]">{p.name}</h3>
-                    <p className="text-sm text-white/75">{pick(p.type)}</p>
+                    <h3 className="text-xl font-semibold text-[#0b1f2a] group-hover:text-[#0f7c86]">{p.name}</h3>
+                    <p className="text-sm text-[#3d5560]">{pick(p.type)}</p>
                     <div className="mt-2 flex flex-wrap gap-1.5" data-no-translate>
                       {p.tags.map((tag) => (
-                        <span key={tag} className="rounded-full border border-white/15 px-2.5 py-0.5 text-xs font-medium text-white/70">
+                        <span key={tag} className="rounded-full border border-[#0b1f2a]/15 px-2.5 py-0.5 text-xs font-medium text-[#3d5560]">
                           {tag}
                         </span>
                       ))}
                     </div>
                   </div>
-                  <span className="mt-1 inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-[#7ee3ee]">
+                  <span className="mt-1 inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-[#0f7c86]">
                     {pick(UI.visit)} <ArrowUpRight className="h-4 w-4" />
                   </span>
                 </div>
@@ -121,16 +121,16 @@ export const PortfolioSection = () => {
           <button
             type="button"
             onClick={() => openForm("contact", "Portfolio")}
-            className="glass group flex w-full flex-col items-center gap-3 rounded-2xl p-8 text-center transition-colors hover:border-white/40 hover:bg-white/[0.04] sm:flex-row sm:text-left"
+            className="glass group flex w-full flex-col items-center gap-3 rounded-2xl p-8 text-center transition-colors hover:border-[#0f7c86]/40 sm:flex-row sm:text-left"
           >
-            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-white/10 text-white transition-transform group-hover:scale-110">
+            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#0f7c86]/10 text-[#0f7c86] transition-transform group-hover:scale-110">
               <Plus className="h-7 w-7" />
             </span>
             <span className="flex-1">
-              <span className="block text-lg font-semibold text-white">{pick(UI.nextTitle)}</span>
-              <span className="block text-sm text-white/75">{pick(UI.nextText)}</span>
+              <span className="block text-lg font-semibold text-[#0b1f2a]">{pick(UI.nextTitle)}</span>
+              <span className="block text-sm text-[#3d5560]">{pick(UI.nextText)}</span>
             </span>
-            <span className="rounded-lg bg-white px-5 py-2.5 text-sm font-semibold text-black">{pick(UI.nextBtn)}</span>
+            <span className="rounded-lg bg-[#0b1f2a] px-5 py-2.5 text-sm font-semibold text-white">{pick(UI.nextBtn)}</span>
           </button>
         </FadeIn>
       </div>

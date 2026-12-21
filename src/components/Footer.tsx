@@ -75,7 +75,7 @@ export const Footer = () => {
   };
 
   return (
-    <footer className="dark bg-secondary pt-16 pb-40 md:pb-16 text-white border-t border-white/5">
+    <footer className="bg-[#eef5f6] pt-16 pb-40 md:pb-16 text-[#0b1f2a] border-t border-[#0b1f2a]/10">
       <div className="container mx-auto px-4">
         <div className="grid gap-12 md:grid-cols-6">
           <div className="space-y-6 md:col-span-2">
@@ -83,15 +83,15 @@ export const Footer = () => {
               <img loading="lazy" decoding="async"
                 src="/media/vibe.filesafe.space/1778931020193405557/attachments/98e2f944-6284-4364-828f-058da15e3823.png"
                 alt="PS Professional Solutions Logo"
-                className="h-24 w-auto brightness-0 invert"
+                className="h-24 w-auto"
               />
             </Link>
-            <p className="text-white/70 leading-relaxed max-w-sm">
+            <p className="text-[#3d5560] leading-relaxed max-w-sm">
               {t("footer", "partner")}
             </p>
 
             <div className="mt-8">
-              <h4 className="mb-4 text-sm font-bold text-white uppercase tracking-wider">
+              <h4 className="mb-4 text-sm font-bold text-[#0b1f2a] uppercase tracking-wider">
                 {language === "de"
                   ? "Newsletter abonnieren"
                   : "Subscribe to Newsletter"}
@@ -110,7 +110,7 @@ export const Footer = () => {
                   placeholder={
                     language === "de" ? "E-Mail Adresse" : "Email Address"
                   }
-                  className="bg-white/10 border border-white/20 text-white rounded-lg px-4 py-2 w-full focus:outline-none focus:border-primary placeholder:text-white/40"
+                  className="bg-white border border-[#0b1f2a]/15 text-[#0b1f2a] rounded-lg px-4 py-2 w-full focus:outline-none focus:border-primary placeholder:text-[#3d5560]/60"
                 />
                 <Button
                   type="submit"
@@ -126,14 +126,14 @@ export const Footer = () => {
               </form>
             </div>
 
-            <SocialIcons className="mt-8 border-t border-white/10 pt-6" />
+            <SocialIcons className="mt-8 border-t border-[#0b1f2a]/10 pt-6" />
           </div>
 
           <div>
             <h4 className="mb-5 text-base font-semibold text-foreground">
               {t("nav", "features")}
             </h4>
-            <ul className="space-y-4 text-white/70">
+            <ul className="space-y-4 text-[#3d5560]">
               {featureLinks.map((link) => (
                 <li key={link.to}>
                   <Link
@@ -151,7 +151,7 @@ export const Footer = () => {
             <h4 className="mb-5 text-base font-semibold text-foreground">
               {t("nav", "industries")}
             </h4>
-            <ul className="space-y-4 text-white/70">
+            <ul className="space-y-4 text-[#3d5560]">
               <li>
                 <Link
                   to="/handwerker"
@@ -239,7 +239,7 @@ export const Footer = () => {
             <h4 className="mb-5 text-base font-semibold text-foreground">
               {language === "de" ? "Unternehmen" : "Company"}
             </h4>
-            <ul className="space-y-4 text-white/70">
+            <ul className="space-y-4 text-[#3d5560]">
               <li>
                 <Link
                   to="/erfolgsgeschichten"
@@ -329,7 +329,7 @@ export const Footer = () => {
             <h4 className="mb-5 text-base font-semibold text-foreground">
               {t("footer", "availability")}
             </h4>
-            <ul className="space-y-4 text-white/70 mb-8">
+            <ul className="space-y-4 text-[#3d5560] mb-8">
               <li className="flex items-center gap-3">
                 <Clock className="h-5 w-5 text-primary" />
                 24/7 {language === "de" ? "KI-Support" : "AI Support"}
@@ -353,7 +353,7 @@ export const Footer = () => {
                 </a>
               </li>
             </ul>
-            <div className="flex gap-4 mt-8 pt-6 border-t border-white/10">
+            <div className="flex gap-4 mt-8 pt-6 border-t border-[#0b1f2a]/10">
               <div className="flex flex-col items-center gap-1 opacity-80 hover:opacity-100 transition-opacity">
                 <ShieldCheck className="h-8 w-8 text-primary" />
                 <span className="text-[10px] font-bold uppercase tracking-wider">
@@ -376,7 +376,7 @@ export const Footer = () => {
           </div>
         </div>
 
-        <div className="mt-16 flex flex-col items-center justify-between gap-6 border-t border-white/10 pt-8 md:flex-row text-white/50 text-sm">
+        <div className="mt-16 flex flex-col items-center justify-between gap-6 border-t border-[#0b1f2a]/10 pt-8 md:flex-row text-[#3d5560] text-sm">
           <p>
             © {new Date().getFullYear()} PS Professional Solutions.{" "}
             {t("footer", "rights")}.
@@ -384,26 +384,26 @@ export const Footer = () => {
           <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
             <Link
               to="/info"
-              className="font-semibold text-white/80 hover:text-primary transition-colors underline-offset-4 hover:underline"
+              className="font-semibold text-[#3d5560] hover:text-primary transition-colors underline-offset-4 hover:underline"
             >
               {t("footer", "imprint")}
             </Link>
             <Link
               to="/datenschutz"
-              className="font-semibold text-white/80 hover:text-primary transition-colors underline-offset-4 hover:underline"
+              className="font-semibold text-[#3d5560] hover:text-primary transition-colors underline-offset-4 hover:underline"
             >
               {t("footer", "privacy")}
             </Link>
             <Link
               to="/agb"
-              className="font-semibold text-white/80 hover:text-primary transition-colors underline-offset-4 hover:underline"
+              className="font-semibold text-[#3d5560] hover:text-primary transition-colors underline-offset-4 hover:underline"
             >
               AGB
             </Link>
             <button
               type="button"
               onClick={openConsentSettings}
-              className="font-semibold text-white/80 hover:text-primary transition-colors underline-offset-4 hover:underline"
+              className="font-semibold text-[#3d5560] hover:text-primary transition-colors underline-offset-4 hover:underline"
             >
               Cookie-Einstellungen
             </button>
@@ -411,13 +411,13 @@ export const Footer = () => {
               href="https://wa.me/4915207595260"
               target="_blank"
               rel="noopener noreferrer"
-              className="font-semibold text-white/80 hover:text-primary transition-colors underline-offset-4 hover:underline"
+              className="font-semibold text-[#3d5560] hover:text-primary transition-colors underline-offset-4 hover:underline"
             >
               WhatsApp
             </a>
             <a
               href="mailto:info@ps-professional-solutions.de"
-              className="font-semibold text-white/80 hover:text-primary transition-colors underline-offset-4 hover:underline"
+              className="font-semibold text-[#3d5560] hover:text-primary transition-colors underline-offset-4 hover:underline"
             >
               E-Mail
             </a>

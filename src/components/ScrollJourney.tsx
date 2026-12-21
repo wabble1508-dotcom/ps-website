@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform, type MotionValue } from "framer-motion";
 import { Bell, Search, Star } from "lucide-react";
 import { useLanguage } from "@/components/LanguageContext";
+import { LiquidCanvas } from "@/components/liquid/LiquidCanvas";
 
 // Scroll-Reise „Vom ersten Strich bis zur fertigen App“: Der Bildschirm bleibt stehen, während
 // beim Scrollen eine Beispiel-Website entsteht – Skizze, Design, Code, Handy/App, online & gefunden.
@@ -124,15 +125,15 @@ export const ScrollJourney = () => {
 
   if (reduce) {
     return (
-      <section className="dark bg-[#0a1820] py-20 text-white md:py-24">
+      <section className="bg-[#f4f9fa] py-20 text-[#0b1f2a] md:py-24">
         <div className="container mx-auto max-w-6xl px-4">
           <h2 className="text-balance text-4xl font-semibold leading-[1.08] md:text-5xl">{pick(UI.title)}</h2>
           <ol className="mt-10 grid gap-6 md:grid-cols-5">
             {STEPS.map((s, i) => (
               <li key={s.title.de}>
-                <span className="text-sm text-[#7ee3ee]">{i + 1}</span>
+                <span className="text-sm text-[#0f7c86]">{i + 1}</span>
                 <h3 className="mt-1 font-semibold">{pick(s.title)}</h3>
-                <p className="mt-1 text-sm text-white/70">{pick(s.text)}</p>
+                <p className="mt-1 text-sm text-[#3d5560]">{pick(s.text)}</p>
               </li>
             ))}
           </ol>
@@ -145,38 +146,42 @@ export const ScrollJourney = () => {
   const accent = "#b4637a";
 
   return (
-    <section ref={ref} className="dark relative bg-[#0a1820] text-white" style={{ height: "520vh" }}>
+    <section ref={ref} className="relative bg-gradient-to-b from-white via-[#f1f8f9] to-white text-[#0b1f2a]" style={{ height: "520vh" }}>
       <div className="sticky top-0 flex h-[100svh] flex-col overflow-hidden pt-20 md:pt-24">
-        <div className="container mx-auto grid h-full max-w-7xl gap-6 px-4 pb-6 lg:grid-cols-[0.8fr_1.2fr] lg:items-center lg:gap-12">
+        {/* 3D-Form schwebt hinter der Bühne mit */}
+        <div aria-hidden className="pointer-events-none absolute inset-0 opacity-60">
+          <LiquidCanvas variant="ambient" />
+        </div>
+        <div className="container relative mx-auto grid h-full max-w-7xl gap-6 px-4 pb-6 lg:grid-cols-[0.8fr_1.2fr] lg:items-center lg:gap-12">
           {/* Text: aktueller Schritt */}
           <div className="order-2 lg:order-1">
             <h2 className="hidden text-balance text-4xl font-semibold leading-[1.08] lg:block lg:text-5xl">{pick(UI.title)}</h2>
-            <p className="mt-4 hidden text-lg text-white/70 lg:block">{pick(UI.sub)}</p>
+            <p className="mt-4 hidden text-lg text-[#3d5560] lg:block">{pick(UI.sub)}</p>
             <ol className="mt-2 space-y-1 lg:mt-10">
               {STEPS.map((s, i) => {
                 const active = i === step;
                 return (
                   <li key={s.title.de} className={`transition-all duration-500 ${active ? "opacity-100" : "hidden opacity-40 lg:block"}`}>
                     <div className="flex items-baseline gap-3">
-                      <span className={`text-sm tabular-nums ${active ? "text-[#7ee3ee]" : "text-white/50"}`}>{i + 1}</span>
+                      <span className={`text-sm tabular-nums ${active ? "text-[#0f7c86]" : "text-[#3d5560]"}`}>{i + 1}</span>
                       <h3 className={`font-semibold transition-all duration-500 ${active ? "text-2xl lg:text-3xl" : "text-lg"}`}>{pick(s.title)}</h3>
                     </div>
                     <div className={`grid transition-[grid-template-rows] duration-500 ${active ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
-                      <p className="overflow-hidden pl-7 pt-1 text-base text-white/75">{pick(s.text)}</p>
+                      <p className="overflow-hidden pl-7 pt-1 text-base text-[#3d5560]">{pick(s.text)}</p>
                     </div>
                   </li>
                 );
               })}
             </ol>
-            <div className="mt-6 h-1 w-full overflow-hidden rounded-full bg-white/10" aria-hidden="true">
-              <motion.div className="h-full bg-[#7ee3ee]" style={{ width: bar }} />
+            <div className="mt-6 h-1 w-full overflow-hidden rounded-full bg-[#0b1f2a]/10" aria-hidden="true">
+              <motion.div className="h-full bg-[#0f7c86]" style={{ width: bar }} />
             </div>
           </div>
 
           {/* Bühne: die entstehende Website */}
           <div className="relative order-1 flex min-h-0 items-center justify-center lg:order-2" aria-hidden="true">
             <motion.div
-              className="relative w-full overflow-hidden border border-white/15 bg-[#11222b] shadow-[0_40px_120px_-40px_rgba(126,227,238,0.35)]"
+              className="relative w-full overflow-hidden border border-[#0b1f2a]/10 bg-white shadow-[0_40px_120px_-40px_rgba(15,124,134,0.45)]"
               style={{ width: frameWidth, borderRadius: frameRadius, maxWidth: 760, aspectRatio: phone ? "9 / 16" : "16 / 10", maxHeight: "62svh" }}
               layout
               transition={{ type: "spring", stiffness: 120, damping: 20 }}
@@ -185,11 +190,11 @@ export const ScrollJourney = () => {
               {phone ? (
                 <div className="mx-auto mt-2 h-4 w-20 rounded-full bg-black/60" />
               ) : (
-                <div className="flex items-center gap-1.5 border-b border-white/10 px-3 py-2">
-                  <span className="h-2.5 w-2.5 rounded-full bg-white/25" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-white/25" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-white/25" />
-                  <span className="ml-2 rounded bg-white/10 px-2 py-0.5 text-[10px] text-white/60">salon-aylin.de</span>
+                <div className="flex items-center gap-1.5 border-b border-[#0b1f2a]/10 px-3 py-2">
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#0b1f2a]/20" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#0b1f2a]/20" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#0b1f2a]/20" />
+                  <span className="ml-2 rounded bg-[#0b1f2a]/5 px-2 py-0.5 text-[10px] text-[#3d5560]">salon-aylin.de</span>
                 </div>
               )}
 
@@ -247,12 +252,12 @@ export const ScrollJourney = () => {
               className="glass absolute bottom-[4%] left-0 w-[min(320px,80%)] rounded-xl p-3 text-left text-xs sm:left-[2%]"
               style={{ opacity: google, y: googleY }}
             >
-              <div className="flex items-center gap-2 text-white/70">
+              <div className="flex items-center gap-2 text-[#3d5560]">
                 <Search className="h-3.5 w-3.5" /> friseur dortmund
               </div>
-              <p className="mt-2 text-[11px] text-white/60">salon-aylin.de</p>
-              <p className="font-semibold text-[#9ec9ff]">Salon Aylin – Friseur in Dortmund-Mitte</p>
-              <p className="mt-0.5 flex items-center gap-1 text-white/70">
+              <p className="mt-2 text-[11px] text-[#3d5560]">salon-aylin.de</p>
+              <p className="font-semibold text-[#1a0dab]">Salon Aylin – Friseur in Dortmund-Mitte</p>
+              <p className="mt-0.5 flex items-center gap-1 text-[#3d5560]">
                 <Star className="h-3 w-3 fill-amber-400 text-amber-400" /> {pick(UI.example)}
               </p>
             </motion.div>
@@ -265,8 +270,8 @@ export const ScrollJourney = () => {
                 <Bell className="h-4 w-4 text-white" />
               </span>
               <span>
-                <span className="block font-semibold text-white">{pick(UI.notif)}</span>
-                <span className="block text-white/60">{pick(UI.notifSub)}</span>
+                <span className="block font-semibold text-[#0b1f2a]">{pick(UI.notif)}</span>
+                <span className="block text-[#3d5560]">{pick(UI.notifSub)}</span>
               </span>
             </motion.div>
           </div>
@@ -294,7 +299,7 @@ const Block = ({
 }) => (
   <div className={`relative ${className}`}>
     <motion.div
-      className="absolute inset-0 rounded-md border-2 border-dashed border-[#7ee3ee]/80"
+      className="absolute inset-0 rounded-md border-2 border-dashed border-[#0f7c86]"
       style={{ clipPath: sketchClip, opacity: sketchOpacity }}
     />
     <motion.div className="absolute inset-0 rounded-md" style={{ opacity: design, background: soft ? "#ecdcd5" : "transparent" }}>

@@ -395,7 +395,7 @@ export const QuizSection = () => {
   const totalSteps = questions.length;
 
   return (
-    <section className="dark bg-secondary py-20 text-white overflow-hidden">
+    <section className="bg-[#f4f9fa] py-20 text-[#0b1f2a] overflow-hidden">
       <div className="container mx-auto px-4 max-w-5xl">
         <FadeIn className="text-center mb-10">
           <div className="inline-block rounded-full bg-primary/20 px-4 py-1.5 text-sm font-bold text-primary mb-4 border border-primary/30">
@@ -412,7 +412,7 @@ export const QuizSection = () => {
               tr: "Mükemmel yapay zeka çözümünüzü bulun",
             })}
           </h2>
-          <p className="text-lg text-white/90 max-w-2xl mx-auto">
+          <p className="text-lg text-[#3d5560] max-w-2xl mx-auto">
             {pick(language, {
               de: "Beantworten Sie 3 kurze Fragen – wir zeigen Ihnen sofort die passende Lösung und bringen Sie direkt zur richtigen Seite.",
               en: "Answer 3 quick questions – we'll instantly show you the right solution and take you straight to the right page.",
@@ -422,7 +422,7 @@ export const QuizSection = () => {
         </FadeIn>
 
         <FadeIn direction="up">
-          <div className="bg-white/5 backdrop-blur-md border border-white/10 rounded-3xl p-6 md:p-10 shadow-2xl">
+          <div className="bg-white border border-[#0b1f2a]/10 rounded-3xl p-6 md:p-10 shadow-2xl">
             {isCalculating ? (
               <div className="flex flex-col items-center justify-center py-16 text-center animate-in fade-in duration-500">
                 <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin mb-6"></div>
@@ -433,7 +433,7 @@ export const QuizSection = () => {
                     tr: "Cevaplarınız analiz ediliyor...",
                   })}
                 </h3>
-                <p className="text-white/70">
+                <p className="text-[#3d5560]">
                   {pick(language, {
                     de: "Wir ermitteln die beste KI-Strategie für Sie.",
                     en: "Finding the best AI strategy for you.",
@@ -453,11 +453,11 @@ export const QuizSection = () => {
                     tr: "İdeal çözümünüz",
                   })}
                 </h3>
-                <div className="bg-white/5 p-8 rounded-2xl mb-8 border border-white/10 text-left">
+                <div className="bg-[#f4f9fa] p-8 rounded-2xl mb-8 border border-[#0b1f2a]/10 text-left">
                   <h4 className="text-2xl font-bold text-primary mb-3">
                     {getRecommendation().title}
                   </h4>
-                  <p className="text-lg text-white/80">
+                  <p className="text-lg text-[#3d5560]">
                     {getRecommendation().desc}
                   </p>
                 </div>
@@ -476,7 +476,7 @@ export const QuizSection = () => {
                     <Button
                       size="lg"
                       variant="outline"
-                      className="rounded-full border-white/30 bg-transparent text-white hover:bg-white/10 hover:text-white"
+                      className="rounded-full border-[#0b1f2a]/20 bg-transparent text-[#0b1f2a] hover:bg-[#0b1f2a]/5 hover:text-[#0b1f2a]"
                       asChild
                     >
                       <Link to={INDUSTRY_PAGES[answers[1]]}>
@@ -489,7 +489,7 @@ export const QuizSection = () => {
                     </Button>
                   )}
                 </div>
-                <p className="text-white/90 font-medium mb-8">
+                <p className="text-[#3d5560] font-medium mb-8">
                   {pick(language, {
                     de: "Lassen Sie uns besprechen, wie wir dies nahtlos in Ihren Betrieb integrieren.",
                     en: "Let's discuss how to implement this for your business seamlessly.",
@@ -511,7 +511,7 @@ export const QuizSection = () => {
                   </Button>
                   <Button
                     size="lg"
-                    className="h-auto min-h-[3.5rem] py-3 px-4 sm:px-8 text-base sm:text-lg font-semibold w-full sm:w-auto whitespace-normal bg-white text-secondary hover:bg-white/90 flex items-center justify-center gap-2"
+                    className="h-auto min-h-[3.5rem] py-3 px-4 sm:px-8 text-base sm:text-lg font-semibold w-full sm:w-auto whitespace-normal bg-[#0b1f2a] text-white hover:bg-[#0f7c86] flex items-center justify-center gap-2"
                     onClick={() => openForm("contact", `Quiz: ${getRecommendation().title}`)}
                   >
                     <Mail className="h-5 w-5" />
@@ -524,7 +524,7 @@ export const QuizSection = () => {
                   <Button
                     size="lg"
                     variant="outline"
-                    className="h-auto min-h-[3.5rem] py-3 px-4 sm:px-8 text-base sm:text-lg font-semibold w-full sm:w-auto whitespace-normal border-white/30 bg-transparent text-white hover:bg-white/10 hover:text-white"
+                    className="h-auto min-h-[3.5rem] py-3 px-4 sm:px-8 text-base sm:text-lg font-semibold w-full sm:w-auto whitespace-normal border-[#0b1f2a]/20 bg-transparent text-[#0b1f2a] hover:bg-[#0b1f2a]/5 hover:text-[#0b1f2a]"
                     onClick={reset}
                   >
                     {pick(language, {
@@ -541,7 +541,7 @@ export const QuizSection = () => {
                   {step > 1 ? (
                     <button
                       onClick={() => setStep(step - 1)}
-                      className="text-white/70 hover:text-primary transition-colors flex items-center text-sm font-medium"
+                      className="text-[#3d5560] hover:text-primary transition-colors flex items-center text-sm font-medium"
                     >
                       <ArrowLeft className="w-4 h-4 mr-1" />{" "}
                       {pick(language, {
@@ -562,7 +562,7 @@ export const QuizSection = () => {
                   </div>
                 </div>
 
-                <div className="w-full bg-white/10 rounded-full h-2 mb-10 overflow-hidden">
+                <div className="w-full bg-[#0b1f2a]/10 rounded-full h-2 mb-10 overflow-hidden">
                   <div
                     className="bg-primary h-2 rounded-full transition-all duration-500 ease-out"
                     style={{
@@ -580,12 +580,12 @@ export const QuizSection = () => {
                     <button
                       key={option.id}
                       onClick={() => handleSelect(option.id)}
-                      className="flex flex-col items-center justify-center p-4 border border-white/15 hover:border-primary bg-white/5 hover:bg-primary/10 rounded-2xl transition-all duration-300 group text-center gap-2 text-sm text-white"
+                      className="flex flex-col items-center justify-center p-4 border border-[#0b1f2a]/10 hover:border-primary bg-[#f8fbfb] hover:bg-primary/10 rounded-2xl transition-all duration-300 group text-center gap-2 text-sm text-[#0b1f2a]"
                     >
                       <span className="text-3xl transition-transform group-hover:scale-125 duration-300">
                         {option.emoji}
                       </span>
-                      <span className="font-semibold text-white group-hover:text-primary transition-colors">
+                      <span className="font-semibold text-[#0b1f2a] group-hover:text-primary transition-colors">
                         {option.label}
                       </span>
                     </button>
@@ -593,7 +593,7 @@ export const QuizSection = () => {
                 </div>
 
                 {step === totalSteps && (
-                  <p className="text-center text-white/70 text-sm mt-6 flex items-center justify-center gap-1.5">
+                  <p className="text-center text-[#3d5560] text-sm mt-6 flex items-center justify-center gap-1.5">
                     <ArrowRight className="w-4 h-4" />
                     {pick(language, {
                       de: "Letzter Schritt – Ergebnis anzeigen",

@@ -196,7 +196,7 @@ const Index = () => {
 
       {/* Services Section */}
       <ServicesSection />
-      <div className="dark bg-background pb-20">
+      <div className="bg-[#f4f9fa] pb-20">
         <CtaRow source="Startseite – Leistungen" />
       </div>
 
@@ -209,7 +209,7 @@ const Index = () => {
 
 
       {/* Stats Section */}
-      <section className="dark relative isolate overflow-hidden bg-background py-20 text-foreground md:py-24">
+      <section className="relative isolate overflow-hidden bg-[#f4f9fa] py-20 text-[#0b1f2a] md:py-24">
         {/* Flüssige Form als ruhiger Hintergrund, bewegt sich beim Durchscrollen mit */}
         <div aria-hidden className="absolute inset-0 -z-10 opacity-70">
           <LiquidCanvas variant="ambient" />
@@ -232,7 +232,7 @@ const Index = () => {
           </FadeIn>
         </div>
       </section>
-      <div className="dark bg-background pb-20">
+      <div className="bg-[#f4f9fa] pb-20">
         <CtaRow source="Startseite – Kennzahlen" />
       </div>
 

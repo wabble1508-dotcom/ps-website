@@ -54,7 +54,7 @@ export const FounderSection = () => {
   });
 
   return (
-    <section className="py-16 sm:py-24 bg-gradient-to-br from-secondary via-[#153a48] to-[#1e9fae] text-white overflow-hidden">
+    <section className="py-16 sm:py-24 bg-gradient-to-br from-[#e8f5f6] via-white to-[#d9eff1] text-[#0b1f2a] overflow-hidden">
       <div className="container mx-auto px-4 max-w-6xl">
         <div className="grid items-center gap-10 md:gap-12 md:grid-cols-2">
           <FadeIn direction="left" className="flex justify-center">
@@ -63,7 +63,7 @@ export const FounderSection = () => {
               <img loading="lazy" decoding="async"
                 src="/media/vibe.filesafe.space/1778931020193405557/attachments/6c0b29ab-e370-4b58-8219-100f9213eee1.webp"
                 alt="Pankaj Mondjal — Gründer & CEO von PS Professional Solutions"
-                className="relative w-64 h-auto sm:w-72 md:w-80 mx-auto rounded-3xl shadow-2xl object-cover border-4 border-white/20 group-hover:scale-105 transition-transform duration-700"
+                className="relative w-64 h-auto sm:w-72 md:w-80 mx-auto rounded-3xl shadow-2xl object-cover border-4 border-white group-hover:scale-105 transition-transform duration-700"
               />
               <div className="absolute -bottom-4 -right-2 sm:-right-4 bg-yellow-400 text-secondary px-4 sm:px-6 py-2 sm:py-3 rounded-2xl font-bold shadow-xl rotate-3 text-sm sm:text-base">
                 B.A. Marketing Management 🎓
@@ -78,13 +78,13 @@ export const FounderSection = () => {
             direction="right"
             className="text-center md:text-left mt-12 md:mt-0"
           >
-            <div className="inline-block rounded-full bg-white/10 px-5 py-2 text-sm font-bold text-[#7ee3ee] mb-6 backdrop-blur-md border border-white/20">
+            <div className="inline-block rounded-full bg-[#0f7c86]/10 px-5 py-2 text-sm font-bold text-[#0f7c86] mb-6">
               {badge}
             </div>
             <h2 className="mb-6 text-3xl font-bold md:text-5xl leading-tight">
               {heading}
             </h2>
-            <p className="text-lg md:text-xl mb-6 text-white/90 leading-relaxed font-medium">
+            <p className="text-lg md:text-xl mb-6 text-[#3d5560] leading-relaxed font-medium">
               {intro}
             </p>
 
@@ -92,7 +92,7 @@ export const FounderSection = () => {
               {bullets.map((item, i) => (
                 <div
                   key={i}
-                  className="flex items-center gap-3 text-base md:text-lg font-medium bg-white/10 backdrop-blur-sm px-5 py-3 rounded-xl hover:bg-white/20 transition-colors"
+                  className="flex items-center gap-3 text-base md:text-lg font-medium bg-white shadow-sm border border-[#0b1f2a]/10 px-5 py-3 rounded-xl hover:border-[#0f7c86]/40 transition-colors"
                 >
                   <span>{item}</span>
                 </div>
@@ -102,7 +102,7 @@ export const FounderSection = () => {
             <div className="flex flex-col sm:flex-row gap-4">
               <Button
                 size="lg"
-                className="h-auto min-h-[3.5rem] py-3 px-4 sm:px-8 text-base sm:text-lg font-semibold shadow-xl hover:scale-105 transition-transform duration-300 w-full sm:w-auto whitespace-normal bg-white text-secondary hover:bg-white/90"
+                className="h-auto min-h-[3.5rem] py-3 px-4 sm:px-8 text-base sm:text-lg font-semibold shadow-xl hover:scale-105 transition-transform duration-300 w-full sm:w-auto whitespace-normal bg-[#0b1f2a] text-white hover:bg-[#0f7c86]"
                 onClick={() => openForm("contact", "Startseite - Gründer CTA")}
               >
                 {cta}

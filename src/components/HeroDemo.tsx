@@ -163,27 +163,27 @@ export const LivePreviewSection = ({
   const request = () => openForm("contact", `Live-Vorschau: ${pick(b.label)} – ${shown}`);
 
   return (
-    <section id="vorschau" className="dark relative isolate scroll-mt-24 overflow-hidden bg-[#071318] text-white">
+    <section id="vorschau" className="relative isolate scroll-mt-24 overflow-hidden bg-white text-[#0b1f2a]">
       {/* Farbiges Licht hinter dem Glas – übernimmt die Akzentfarbe der gewählten Branche */}
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
         <motion.div
           className="absolute -right-32 top-10 h-[34rem] w-[34rem] rounded-full blur-[140px]"
-          animate={{ backgroundColor: b.accent, opacity: 0.35 }}
+          animate={{ backgroundColor: b.accent, opacity: 0.18 }}
           transition={{ duration: 0.8 }}
         />
-        <div className="absolute -left-40 bottom-0 h-[30rem] w-[30rem] rounded-full bg-[#1e9fae]/30 blur-[140px]" />
+        <div className="absolute -left-40 bottom-0 h-[30rem] w-[30rem] rounded-full bg-[#1e9fae]/15 blur-[140px]" />
       </div>
 
       <div className="container mx-auto grid max-w-6xl gap-10 px-4 py-20 md:py-24 lg:grid-cols-[1fr_1.15fr] lg:gap-x-16 lg:gap-y-8">
         <div className="lg:col-start-1 lg:row-start-1 lg:self-end">
           <h2 className="text-balance text-4xl font-semibold leading-[1.08] md:text-5xl">{title}</h2>
-          <p className="mt-6 max-w-xl text-pretty text-base text-white/80 sm:text-lg">{subtitle}</p>
+          <p className="mt-6 max-w-xl text-pretty text-base text-[#3d5560] sm:text-lg">{subtitle}</p>
         </div>
 
         {/* Glas-Gerät mit der Live-Vorschau (auf dem Handy direkt unter der Überschrift) */}
         <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-center">
           <div className="mb-3 flex items-center justify-between gap-3">
-            <span className="text-sm text-white/60">{pick(UI.example)}</span>
+            <span className="text-sm text-[#3d5560]">{pick(UI.example)}</span>
             <div className="glass inline-flex rounded-lg p-1" role="group" aria-label="Ansicht">
               {(["desktop", "mobile"] as const).map((d) => (
                 <button
@@ -192,8 +192,8 @@ export const LivePreviewSection = ({
                   aria-pressed={device === d}
                   aria-label={pick(d === "desktop" ? UI.desktop : UI.mobile)}
                   onClick={() => setDevice(d)}
-                  className={`flex h-8 w-10 items-center justify-center rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7ee3ee] ${
-                    device === d ? "bg-white text-[#071318]" : "text-white/70 hover:text-white"
+                  className={`flex h-8 w-10 items-center justify-center rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0f7c86] ${
+                    device === d ? "bg-[#0b1f2a] text-white" : "text-[#3d5560] hover:text-[#0b1f2a]"
                   }`}
                 >
                   {d === "desktop" ? <Monitor className="h-4 w-4" aria-hidden="true" /> : <Smartphone className="h-4 w-4" aria-hidden="true" />}
@@ -209,10 +209,10 @@ export const LivePreviewSection = ({
           >
             {device === "desktop" && (
               <div className="flex items-center gap-1.5 px-2 pb-2 pt-1" aria-hidden="true">
-                <span className="h-2.5 w-2.5 rounded-full bg-white/25" />
-                <span className="h-2.5 w-2.5 rounded-full bg-white/25" />
-                <span className="h-2.5 w-2.5 rounded-full bg-white/25" />
-                <span className="ml-3 truncate rounded-md bg-white/10 px-3 py-0.5 text-xs text-white/70" translate="no">
+                <span className="h-2.5 w-2.5 rounded-full bg-[#0b1f2a]/20" />
+                <span className="h-2.5 w-2.5 rounded-full bg-[#0b1f2a]/20" />
+                <span className="h-2.5 w-2.5 rounded-full bg-[#0b1f2a]/20" />
+                <span className="ml-3 truncate rounded-md bg-[#0b1f2a]/5 px-3 py-0.5 text-xs text-[#3d5560]" translate="no">
                   {shown.toLowerCase().replace(/[^a-z0-9äöüß]+/g, "-").replace(/^-|-$/g, "")}.de
                 </span>
               </div>
@@ -281,7 +281,7 @@ export const LivePreviewSection = ({
 
           {/* Bedienung der Vorschau */}
           <div className="glass mt-8 max-w-xl rounded-2xl p-4 sm:p-5">
-            <label htmlFor={inputId} className="text-sm font-semibold text-white">
+            <label htmlFor={inputId} className="text-sm font-semibold text-[#0b1f2a]">
               {pick(UI.tryLabel)}
             </label>
             <input
@@ -293,9 +293,9 @@ export const LivePreviewSection = ({
               onChange={(e) => setName(e.target.value)}
               placeholder={pick(UI.placeholder)}
               maxLength={40}
-              className="mt-2 h-11 w-full rounded-lg border border-white/15 bg-black/30 px-3 text-base text-white placeholder:text-white/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7ee3ee]"
+              className="mt-2 h-11 w-full rounded-lg border border-[#0b1f2a]/15 bg-white px-3 text-base text-[#0b1f2a] placeholder:text-[#3d5560]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0f7c86]"
             />
-            <p id={`${inputId}-b`} className="mt-4 text-sm font-semibold text-white">
+            <p id={`${inputId}-b`} className="mt-4 text-sm font-semibold text-[#0b1f2a]">
               {pick(UI.branchLabel)}
             </p>
             <div role="radiogroup" aria-labelledby={`${inputId}-b`} className="mt-2 flex flex-wrap gap-2">
@@ -306,8 +306,8 @@ export const LivePreviewSection = ({
                   role="radio"
                   aria-checked={x.id === branchId}
                   onClick={() => setBranchId(x.id)}
-                  className={`h-9 rounded-lg px-3.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7ee3ee] ${
-                    x.id === branchId ? "bg-white text-[#071318]" : "bg-white/10 text-white hover:bg-white/20"
+                  className={`h-9 rounded-lg px-3.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0f7c86] ${
+                    x.id === branchId ? "bg-[#0b1f2a] text-white" : "bg-[#0b1f2a]/5 text-[#0b1f2a] hover:bg-[#0b1f2a]/10"
                   }`}
                 >
                   {pick(x.label)}
@@ -320,19 +320,19 @@ export const LivePreviewSection = ({
             <button
               type="button"
               onClick={request}
-              className="inline-flex h-12 items-center justify-center rounded-lg bg-white px-6 text-base font-semibold text-[#071318] transition-colors hover:bg-[#7ee3ee] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7ee3ee] focus-visible:ring-offset-2 focus-visible:ring-offset-[#071318]"
+              className="inline-flex h-12 items-center justify-center rounded-lg bg-[#0b1f2a] px-6 text-base font-semibold text-white transition-colors hover:bg-[#0f7c86] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0f7c86] focus-visible:ring-offset-2"
             >
               {pick(UI.request)}
             </button>
             <Link
               to="/termin"
-              className="inline-flex h-12 items-center justify-center gap-2 rounded-lg border border-white/25 px-6 text-base font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7ee3ee]"
+              className="inline-flex h-12 items-center justify-center gap-2 rounded-lg border border-[#0b1f2a]/20 px-6 text-base font-semibold text-[#0b1f2a] transition-colors hover:border-[#0f7c86] hover:text-[#0f7c86] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0f7c86]"
             >
               <CalendarCheck className="h-4 w-4" aria-hidden="true" />
               {bookLabel}
             </Link>
           </div>
-          {priceNote && <p className="mt-4 text-sm text-white/70">{priceNote}</p>}
+          {priceNote && <p className="mt-4 text-sm text-[#3d5560]">{priceNote}</p>}
         </div>
 
       </div>

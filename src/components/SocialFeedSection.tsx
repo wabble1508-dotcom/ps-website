@@ -69,7 +69,7 @@ const TikTokProfile = ({ pick }: { pick: (t: L) => string }) => (
     href={TIKTOK_URL}
     target="_blank"
     rel="noopener noreferrer"
-    className="glass group relative flex min-h-[420px] flex-col justify-between overflow-hidden rounded-3xl p-7 text-white"
+    className="group relative flex min-h-[420px] flex-col justify-between overflow-hidden rounded-3xl border border-white/10 bg-[#0f1a20] p-7 text-white"
   >
     <div aria-hidden className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[#25F4EE]/25 blur-3xl transition-opacity duration-500 group-hover:opacity-80" />
     <div aria-hidden className="pointer-events-none absolute -bottom-20 -left-10 h-56 w-56 rounded-full bg-[#FE2C55]/25 blur-3xl transition-opacity duration-500 group-hover:opacity-80" />

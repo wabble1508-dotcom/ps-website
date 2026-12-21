@@ -184,11 +184,11 @@ export const ServicesSection = () => {
   });
 
   return (
-    <section className="dark relative overflow-hidden bg-background py-20 text-foreground md:py-28">
+    <section className="relative overflow-hidden bg-[#f4f9fa] py-20 text-[#0b1f2a] md:py-28">
       {/* farbige Lichtflächen hinter dem Glas */}
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-0">
-        <div className="absolute left-[8%] top-[30%] h-[28rem] w-[28rem] rounded-full bg-[#1e9fae]/25 blur-[120px]" />
-        <div className="absolute right-[5%] top-[45%] h-[24rem] w-[24rem] rounded-full bg-[#3b5bdb]/20 blur-[120px]" />
+        <div className="absolute left-[8%] top-[30%] h-[28rem] w-[28rem] rounded-full bg-[#1e9fae]/20 blur-[120px]" />
+        <div className="absolute right-[5%] top-[45%] h-[24rem] w-[24rem] rounded-full bg-[#7ee3ee]/25 blur-[120px]" />
       </div>
       <div className="container relative mx-auto max-w-6xl px-4">
         <SectionHead index="01" kicker={labels.kicker} title={title} sub={labels.sub} />
@@ -198,13 +198,13 @@ export const ServicesSection = () => {
             <FadeIn key={service.link}>
               <TiltCard to={service.link} className="flex h-full min-h-[22rem] flex-col p-7 md:p-8">
                 <div className="flex items-center justify-end">
-                  <ArrowUpRight className="h-5 w-5 text-white/50 transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#7ee3ee]" />
+                  <ArrowUpRight className="h-5 w-5 text-[#3d5560] transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#0f7c86]" />
                 </div>
-                <h3 className="mt-auto pt-16 text-3xl font-semibold leading-tight text-white md:text-4xl">{pick(language, service.titles)}</h3>
-                <p className="mt-3 text-sm text-white/70">{pick(language, service.descs)}</p>
-                <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-4 text-sm">
-                  <span className="font-semibold text-white">{pick(language, price)}</span>
-                  <span className="text-white/55" data-no-translate>
+                <h3 className="mt-auto pt-16 text-3xl font-semibold leading-tight text-[#0b1f2a] md:text-4xl">{pick(language, service.titles)}</h3>
+                <p className="mt-3 text-sm text-[#3d5560]">{pick(language, service.descs)}</p>
+                <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-[#0b1f2a]/10 pt-4 text-sm">
+                  <span className="font-semibold text-[#0b1f2a]">{pick(language, price)}</span>
+                  <span className="text-[#3d5560]" data-no-translate>
                     {tags.join(", ")}
                   </span>
                 </div>
@@ -220,13 +220,13 @@ export const ServicesSection = () => {
               <li key={service.link}>
                 <Link
                   to={service.link}
-                  className="group flex items-baseline gap-4 border-b border-white/10 py-4 transition-colors hover:text-[#7ee3ee]"
+                  className="group flex items-baseline gap-4 border-b border-[#0b1f2a]/10 py-4 transition-colors hover:text-[#0f7c86]"
                 >
                   <span className="flex-1">
                     <span className="block font-semibold">{pick(language, service.titles)}</span>
                     <span className="mt-0.5 block text-sm text-muted-foreground">{pick(language, service.descs)}</span>
                   </span>
-                  <ArrowUpRight className="h-4 w-4 shrink-0 text-muted-foreground transition-colors group-hover:text-[#7ee3ee]" />
+                  <ArrowUpRight className="h-4 w-4 shrink-0 text-muted-foreground transition-colors group-hover:text-[#0f7c86]" />
                 </Link>
               </li>
             ))}

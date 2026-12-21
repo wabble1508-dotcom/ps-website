@@ -76,21 +76,21 @@ export const WebsiteNovaSection = () => {
   const pick = (t: L) => (language === "en" ? t.en : language === "tr" ? t.tr : t.de);
 
   return (
-    <section className="dark relative overflow-hidden bg-[#13111f] py-20 text-white md:py-24">
-      <div className="pointer-events-none absolute -right-32 top-1/2 h-[520px] w-[520px] -translate-y-1/2 rounded-full bg-[#6d3df5]/40 blur-[120px]" />
+    <section className="relative overflow-hidden bg-gradient-to-br from-[#f6f3ff] via-white to-[#efe9ff] py-20 text-[#1d1934] md:py-24">
+      <div className="pointer-events-none absolute -right-32 top-1/2 h-[520px] w-[520px] -translate-y-1/2 rounded-full bg-[#b49cff]/35 blur-[120px]" />
       <div className="container relative mx-auto grid max-w-6xl items-center gap-12 px-4 lg:grid-cols-[1.25fr_1fr]">
         <FadeIn>
-          <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#b49cff]">
+          <span className="inline-flex items-center gap-2 rounded-full bg-[#7c4dff]/10 px-3 py-1 text-xs font-bold text-[#5b2fd6]">
             {pick(UI.kicker)}
           </span>
           <h2 className="mt-4 text-3xl font-bold leading-tight md:text-5xl">{pick(UI.title)}</h2>
-          <p className="mt-4 text-lg text-white/75">{pick(UI.text)}</p>
+          <p className="mt-4 text-lg text-[#4a4466]">{pick(UI.text)}</p>
           <div className="mt-8 grid gap-4 sm:grid-cols-2">
             {UI.features.map(({ icon: Icon, title, text }) => (
-              <div key={title.de} className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
-                <Icon className="mb-2 h-5 w-5 text-[#b49cff]" />
+              <div key={title.de} className="rounded-2xl border border-[#7c4dff]/15 bg-white p-4 shadow-sm">
+                <Icon className="mb-2 h-5 w-5 text-[#7c4dff]" />
                 <p className="font-semibold">{pick(title)}</p>
-                <p className="mt-1 text-sm text-white/80">{pick(text)}</p>
+                <p className="mt-1 text-sm text-[#4a4466]">{pick(text)}</p>
               </div>
             ))}
           </div>
@@ -107,16 +107,16 @@ export const WebsiteNovaSection = () => {
               href={URL}
               target="_blank"
               rel="noopener"
-              className="inline-flex items-center gap-2 rounded-full border border-white/25 px-6 py-3 font-semibold text-white transition hover:bg-white/10"
+              className="inline-flex items-center gap-2 rounded-full border border-[#7c4dff]/30 px-6 py-3 font-semibold text-[#5b2fd6] transition hover:bg-[#7c4dff]/10"
             >
               {pick(UI.more)} <ArrowUpRight className="h-4 w-4" />
             </a>
           </div>
-          <p className="mt-4 text-sm text-white/75">{pick(UI.price)}</p>
+          <p className="mt-4 text-sm text-[#4a4466]">{pick(UI.price)}</p>
         </FadeIn>
 
         {/* Handy-Vorschau mit Benachrichtigungen */}
-        <FadeIn direction="left" className="flex justify-center">
+        <FadeIn direction="left" className="dark flex justify-center text-white">
           <div className="relative w-[260px] rounded-[2.6rem] border-[6px] border-[#2a2640] bg-gradient-to-b from-[#1d1934] to-[#2c1f63] p-4 pb-10 shadow-2xl">
             <div className="mx-auto mb-6 h-5 w-24 rounded-full bg-black/60" />
             <div className="mb-8 flex items-center gap-2">

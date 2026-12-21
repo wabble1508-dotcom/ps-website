@@ -40,13 +40,13 @@ export const HeroKeynote = ({ title, subtitle, ctaLabel, onCta, bookLabel, eyebr
   const textOpacity = useTransform(scrollYProgress, [0, 0.85], [1, reduce ? 1 : 0.15]);
 
   return (
-    <section ref={sectionRef} className="dark relative isolate -mt-[4.5rem] flex min-h-[88svh] items-center overflow-hidden bg-[#0a1820] pt-[4.5rem] text-white md:-mt-[5.25rem] md:pt-[5.25rem]">
+    <section ref={sectionRef} className="relative isolate -mt-[4.5rem] flex min-h-[92svh] items-center overflow-hidden bg-gradient-to-br from-[#eef8f9] via-white to-[#e6f3f5] pt-[4.5rem] text-[#0b1f2a] md:-mt-[5.25rem] md:pt-[5.25rem]">
       {/* Hintergrund: flüssige 3D-Form (zum Anfassen: ziehen dreht sie, Klick schlägt Wellen) */}
       <div aria-hidden className="absolute inset-0 -z-10">
         <LiquidCanvas variant="hero" />
         {/* Lesbarkeit: auf dem Handy gleichmäßig, am Rechner nur links hinter dem Text */}
-        <div className="absolute inset-0 bg-[#0a1820]/55 md:bg-transparent md:bg-gradient-to-r md:from-[#0a1820]/90 md:via-[#0a1820]/40 md:to-transparent" />
-        <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#0a1820] to-transparent" />
+        <div className="absolute inset-0 bg-white/60 md:bg-transparent md:bg-gradient-to-r md:from-white/90 md:via-white/30 md:to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-white to-transparent" />
       </div>
 
       <motion.div style={{ y: textY, opacity: textOpacity }} className="container mx-auto max-w-6xl px-4 py-20 md:py-28">
@@ -56,9 +56,9 @@ export const HeroKeynote = ({ title, subtitle, ctaLabel, onCta, bookLabel, eyebr
           transition={{ duration: 0.6, ease: "easeOut" }}
           className="max-w-2xl"
         >
-          <p className="text-sm font-medium text-white/75">{eyebrow}</p>
+          <p className="text-sm font-semibold text-[#0f7c86]">{eyebrow}</p>
           <h1 className="mt-4 text-balance text-4xl font-semibold leading-[1.08] sm:text-5xl lg:text-6xl">{title}</h1>
-          <p className="mt-6 max-w-xl text-pretty text-lg text-white/85">{subtitle}</p>
+          <p className="mt-6 max-w-xl text-pretty text-lg text-[#3d5560]">{subtitle}</p>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Magnetic className="[&>*]:w-full sm:[&>*]:w-auto">
@@ -66,7 +66,7 @@ export const HeroKeynote = ({ title, subtitle, ctaLabel, onCta, bookLabel, eyebr
               type="button"
               data-liquid-energy
               onClick={onCta}
-              className="inline-flex h-12 items-center justify-center rounded-md bg-white px-7 text-base font-semibold text-[#0a1820] transition-colors hover:bg-[#d9f3f5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7ee3ee] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a1820]"
+              className="inline-flex h-12 items-center justify-center rounded-md bg-[#0b1f2a] px-7 text-base font-semibold text-white shadow-lg shadow-[#0f7c86]/20 transition-colors hover:bg-[#0f7c86] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0f7c86] focus-visible:ring-offset-2"
             >
               {ctaLabel}
             </button>
@@ -75,7 +75,7 @@ export const HeroKeynote = ({ title, subtitle, ctaLabel, onCta, bookLabel, eyebr
             <Link
               to="/termin"
               data-liquid-energy
-              className="inline-flex h-12 items-center justify-center gap-2 rounded-md border border-white/35 px-6 text-base font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7ee3ee]"
+              className="inline-flex h-12 items-center justify-center gap-2 rounded-md border border-[#0b1f2a]/20 bg-white/70 px-6 text-base font-semibold text-[#0b1f2a] backdrop-blur transition-colors hover:border-[#0f7c86] hover:text-[#0f7c86] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0f7c86]"
             >
               <CalendarCheck className="h-4 w-4" aria-hidden="true" />
               {bookLabel}
@@ -83,21 +83,21 @@ export const HeroKeynote = ({ title, subtitle, ctaLabel, onCta, bookLabel, eyebr
             </Magnetic>
           </div>
 
-          <ul className="mt-8 grid gap-2 text-sm text-white/85 sm:grid-cols-1">
+          <ul className="mt-8 grid gap-2 text-sm text-[#3d5560] sm:grid-cols-1">
             {FACTS.map((f) => (
               <li key={f.de} className="flex items-center gap-2">
-                <Check className="h-4 w-4 shrink-0 text-[#7ee3ee]" aria-hidden="true" />
+                <Check className="h-4 w-4 shrink-0 text-[#0f7c86]" aria-hidden="true" />
                 {pick(f)}
               </li>
             ))}
           </ul>
 
-          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-white/15 pt-6 text-sm">
-            <span className="text-white/75">{priceNote}</span>
-            <a href="tel:+4915207595260" className="inline-flex items-center gap-2 font-semibold text-white hover:underline">
-              <Phone className="h-4 w-4 text-[#7ee3ee]" aria-hidden="true" /> +49&nbsp;152&nbsp;0759&nbsp;5260
+          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-[#0b1f2a]/10 pt-6 text-sm">
+            <span className="text-[#3d5560]">{priceNote}</span>
+            <a href="tel:+4915207595260" className="inline-flex items-center gap-2 font-semibold text-[#0b1f2a] hover:underline">
+              <Phone className="h-4 w-4 text-[#0f7c86]" aria-hidden="true" /> +49&nbsp;152&nbsp;0759&nbsp;5260
             </a>
-            <a href="#vorschau" className="font-semibold text-[#7ee3ee] hover:underline">
+            <a href="#vorschau" className="font-semibold text-[#0f7c86] hover:underline">
               {previewLabel}
             </a>
           </div>

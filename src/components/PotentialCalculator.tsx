@@ -45,10 +45,10 @@ const SliderRow = ({
   return (
     <div>
       <div className="flex items-baseline justify-between gap-4">
-        <label id={id} className="text-sm font-medium text-slate-200">
+        <label id={id} className="text-sm font-medium text-slate-700">
           {label}
         </label>
-        <span className="text-base font-semibold tabular-nums text-white">{display}</span>
+        <span className="text-base font-semibold tabular-nums text-slate-900">{display}</span>
       </div>
       <Slider
         aria-labelledby={id}
@@ -144,26 +144,26 @@ export const PotentialCalculator = () => {
   };
 
   const Kpi = ({ label, value, accent }: { label: string; value: string; accent?: boolean }) => (
-    <div className="rounded-xl border border-[#1E293B] bg-[#111a2e] p-5">
-      <p className="text-sm text-slate-400">{label}</p>
-      <p className={`mt-2 text-3xl font-semibold tabular-nums ${accent ? "text-[#10B981]" : "text-white"}`}>{value}</p>
+    <div className="rounded-xl border border-[#e2e8f0] bg-white p-5">
+      <p className="text-sm text-slate-500">{label}</p>
+      <p className={`mt-2 text-3xl font-semibold tabular-nums ${accent ? "text-[#10B981]" : "text-slate-900"}`}>{value}</p>
     </div>
   );
 
   return (
-    <section id="rechner" className="dark scroll-mt-24 bg-[#0F172A] py-20 text-white md:py-24">
+    <section id="rechner" className="scroll-mt-24 bg-white py-20 text-slate-900 md:py-24">
       <div className="container mx-auto max-w-6xl px-4">
         <div className="mb-10 max-w-3xl">
           <h2 className="text-balance text-4xl font-semibold leading-[1.08] md:text-5xl">Was bringt Ihnen eine bessere Website?</h2>
-          <p className="mt-4 text-lg text-slate-300">
+          <p className="mt-4 text-lg text-slate-600">
             Rechnen Sie in 30 Sekunden aus, wie viel zusätzlicher Umsatz und wie viel Zeit für Ihren Betrieb möglich ist.
           </p>
         </div>
 
         <div className="grid gap-6 lg:grid-cols-[1fr_1.25fr]">
           {/* Eingaben */}
-          <div className="rounded-2xl border border-[#1E293B] bg-[#0b1324] p-6 md:p-7">
-            <p id="branche-label" className="text-sm font-medium text-slate-200">
+          <div className="rounded-2xl border border-[#e2e8f0] bg-[#f8fafc] p-6 md:p-7">
+            <p id="branche-label" className="text-sm font-medium text-slate-700">
               Branche
             </p>
             <div role="radiogroup" aria-labelledby="branche-label" className="mt-3 grid grid-cols-2 gap-2">
@@ -178,7 +178,7 @@ export const PotentialCalculator = () => {
                     aria-checked={active}
                     onClick={() => setBranchId(b.id)}
                     className={`flex items-center gap-2 rounded-lg border px-3 py-2.5 text-left text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6] ${
-                      active ? "border-[#3B82F6] bg-[#3B82F6]/15 text-white" : "border-[#1E293B] text-slate-300 hover:border-slate-500"
+                      active ? "border-[#3B82F6] bg-[#3B82F6]/10 text-slate-900" : "border-[#e2e8f0] bg-white text-slate-600 hover:border-slate-400"
                     }`}
                   >
                     <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -194,18 +194,18 @@ export const PotentialCalculator = () => {
               <SliderRow label="Verpasste Anrufe oder späte Anfragen pro Woche" value={missed} display={String(missed)} min={1} max={30} step={1} onChange={setMissed} />
             </div>
 
-            <div className="mt-7 space-y-3 border-t border-[#1E293B] pt-6">
+            <div className="mt-7 space-y-3 border-t border-[#e2e8f0] pt-6">
               <label className="flex cursor-pointer items-start justify-between gap-4">
                 <span>
-                  <span className="block text-sm font-medium text-white">Conversion-starkes Webdesign</span>
-                  <span className="block text-xs text-slate-400">Annahme: +1,5 Prozentpunkte mehr Anfragen aus Ihren Besuchern</span>
+                  <span className="block text-sm font-medium text-slate-900">Conversion-starkes Webdesign</span>
+                  <span className="block text-xs text-slate-500">Annahme: +1,5 Prozentpunkte mehr Anfragen aus Ihren Besuchern</span>
                 </span>
                 <Switch checked={web} onCheckedChange={setWeb} />
               </label>
               <label className="flex cursor-pointer items-start justify-between gap-4">
                 <span>
-                  <span className="block text-sm font-medium text-white">24/7 KI-Telefon- & Chat-Assistent</span>
-                  <span className="block text-xs text-slate-400">Annahme: fängt 80 % der verpassten Anfragen auf</span>
+                  <span className="block text-sm font-medium text-slate-900">24/7 KI-Telefon- & Chat-Assistent</span>
+                  <span className="block text-xs text-slate-500">Annahme: fängt 80 % der verpassten Anfragen auf</span>
                 </span>
                 <Switch checked={ai} onCheckedChange={setAi} />
               </label>
@@ -220,19 +220,19 @@ export const PotentialCalculator = () => {
               <Kpi label="Gerettete Anfragen pro Monat" value={num1.format(r.aiLeads)} />
             </div>
 
-            <div className="rounded-2xl border border-[#1E293B] bg-[#0b1324] p-5">
-              <p className="text-sm font-medium text-slate-200">Monatsumsatz aus der Website: aktuell vs. Potenzial</p>
+            <div className="rounded-2xl border border-[#e2e8f0] bg-[#f8fafc] p-5">
+              <p className="text-sm font-medium text-slate-700">Monatsumsatz aus der Website: aktuell vs. Potenzial</p>
               <div className="mt-4 h-56" role="img" aria-label={`Aktuell ${eur.format(r.currentRevenue)}, mit Optimierung ${eur.format(r.potential)} pro Monat`}>
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={chart} margin={{ top: 8, right: 8, left: 8, bottom: 0 }}>
-                    <CartesianGrid stroke="#1E293B" vertical={false} />
-                    <XAxis dataKey="name" tick={{ fill: "#94a3b8", fontSize: 12 }} axisLine={{ stroke: "#1E293B" }} tickLine={false} />
-                    <YAxis tickFormatter={(v: number) => `${num.format(v / 1000)}k`} tick={{ fill: "#94a3b8", fontSize: 12 }} axisLine={false} tickLine={false} width={44} />
+                    <CartesianGrid stroke="#e2e8f0" vertical={false} />
+                    <XAxis dataKey="name" tick={{ fill: "#64748b", fontSize: 12 }} axisLine={{ stroke: "#e2e8f0" }} tickLine={false} />
+                    <YAxis tickFormatter={(v: number) => `${num.format(v / 1000)}k`} tick={{ fill: "#64748b", fontSize: 12 }} axisLine={false} tickLine={false} width={44} />
                     <Tooltip
                       cursor={{ fill: "rgba(59,130,246,0.08)" }}
                       formatter={(v: number) => [eur.format(v), "Monatsumsatz"]}
-                      contentStyle={{ background: "#0F172A", border: "1px solid #1E293B", borderRadius: 8, color: "#fff" }}
-                      labelStyle={{ color: "#cbd5e1" }}
+                      contentStyle={{ background: "#ffffff", border: "1px solid #e2e8f0", borderRadius: 8, color: "#0f172a" }}
+                      labelStyle={{ color: "#475569" }}
                     />
                     <Bar dataKey="value" radius={[6, 6, 0, 0]} isAnimationActive={false} maxBarSize={120}>
                       <Cell fill="#3B82F6" />
@@ -243,20 +243,20 @@ export const PotentialCalculator = () => {
               </div>
             </div>
 
-            <div className="rounded-2xl border border-[#1E293B] bg-[#0b1324] p-5 text-sm">
-              <p className="font-medium text-slate-200">Aufschlüsselung pro Monat</p>
-              <dl className="mt-3 divide-y divide-[#1E293B]">
+            <div className="rounded-2xl border border-[#e2e8f0] bg-[#f8fafc] p-5 text-sm">
+              <p className="font-medium text-slate-700">Aufschlüsselung pro Monat</p>
+              <dl className="mt-3 divide-y divide-[#e2e8f0]">
                 <div className="flex justify-between gap-4 py-2.5">
-                  <dt className="text-slate-400">Website-Optimierung ({num1.format(r.webLeads)} Anfragen mehr)</dt>
-                  <dd className="font-semibold tabular-nums text-white">{eur.format(r.webRevenue)}</dd>
+                  <dt className="text-slate-500">Website-Optimierung ({num1.format(r.webLeads)} Anfragen mehr)</dt>
+                  <dd className="font-semibold tabular-nums text-slate-900">{eur.format(r.webRevenue)}</dd>
                 </div>
                 <div className="flex justify-between gap-4 py-2.5">
-                  <dt className="text-slate-400">KI-Assistent ({num1.format(r.aiLeads)} gerettete Anfragen)</dt>
-                  <dd className="font-semibold tabular-nums text-white">{eur.format(r.aiRevenue)}</dd>
+                  <dt className="text-slate-500">KI-Assistent ({num1.format(r.aiLeads)} gerettete Anfragen)</dt>
+                  <dd className="font-semibold tabular-nums text-slate-900">{eur.format(r.aiRevenue)}</dd>
                 </div>
                 <div className="flex justify-between gap-4 py-2.5">
-                  <dt className="text-slate-400">Gesparte Telefonzeit</dt>
-                  <dd className="font-semibold tabular-nums text-white">ca. {num1.format(r.hours)} Std.</dd>
+                  <dt className="text-slate-500">Gesparte Telefonzeit</dt>
+                  <dd className="font-semibold tabular-nums text-slate-900">ca. {num1.format(r.hours)} Std.</dd>
                 </div>
               </dl>
               <p className="mt-3 text-xs leading-relaxed text-slate-500">
@@ -271,7 +271,7 @@ export const PotentialCalculator = () => {
                 setState("idle");
                 setOpen(true);
               }}
-              className="h-12 rounded-lg bg-[#3B82F6] px-6 text-base font-semibold text-white transition-colors hover:bg-[#2563eb] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0F172A] sm:self-end"
+              className="h-12 rounded-lg bg-[#3B82F6] px-6 text-base font-semibold text-white transition-colors hover:bg-[#2563eb] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6] focus-visible:ring-offset-2  sm:self-end"
             >
               Kostenlose Potenzial-Analyse anfordern
             </button>
@@ -280,29 +280,29 @@ export const PotentialCalculator = () => {
       </div>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-lg border-[#1E293B] bg-[#0F172A] text-white">
+        <DialogContent className="max-w-lg border-[#e2e8f0] bg-white text-slate-900">
           <DialogHeader>
             <DialogTitle>Ihre Potenzial-Analyse</DialogTitle>
-            <DialogDescription className="text-slate-400">
+            <DialogDescription className="text-slate-500">
               Wir prüfen Ihre Zahlen persönlich und melden uns werktags innerhalb von 24 Stunden – kostenlos und unverbindlich.
             </DialogDescription>
           </DialogHeader>
-          <div className="grid grid-cols-3 gap-2 rounded-lg border border-[#1E293B] p-3 text-center text-sm">
+          <div className="grid grid-cols-3 gap-2 rounded-lg border border-[#e2e8f0] p-3 text-center text-sm">
             <div>
-              <p className="text-xs text-slate-400">Pro Monat</p>
+              <p className="text-xs text-slate-500">Pro Monat</p>
               <p className="font-semibold tabular-nums text-[#10B981]">{eur.format(r.extra)}</p>
             </div>
             <div>
-              <p className="text-xs text-slate-400">Pro Jahr</p>
+              <p className="text-xs text-slate-500">Pro Jahr</p>
               <p className="font-semibold tabular-nums">{eur.format(r.extra * 12)}</p>
             </div>
             <div>
-              <p className="text-xs text-slate-400">Anfragen</p>
+              <p className="text-xs text-slate-500">Anfragen</p>
               <p className="font-semibold tabular-nums">+{num1.format(r.aiLeads + r.webLeads)}</p>
             </div>
           </div>
           {state === "sent" ? (
-            <p className="rounded-lg bg-[#10B981]/15 p-4 text-sm text-[#a7f3d0]" role="status">
+            <p className="rounded-lg bg-[#10B981]/15 p-4 text-sm text-[#047857]" role="status">
               Danke! Ihre Anfrage ist angekommen. Wir rufen Sie zurück.
             </p>
           ) : (
@@ -315,7 +315,7 @@ export const PotentialCalculator = () => {
                 ] as const
               ).map(([key, label, ac, type, req]) => (
                 <label key={key} className="block text-sm">
-                  <span className="text-slate-300">
+                  <span className="text-slate-600">
                     {label}
                     {req && " *"}
                   </span>
@@ -326,7 +326,7 @@ export const PotentialCalculator = () => {
                     required={req}
                     value={form[key]}
                     onChange={(e) => setForm((f) => ({ ...f, [key]: e.target.value }))}
-                    className="mt-1 h-11 w-full rounded-md border border-[#1E293B] bg-[#0b1324] px-3 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6]"
+                    className="mt-1 h-11 w-full rounded-md border border-[#e2e8f0] bg-[#f8fafc] px-3 text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6]"
                   />
                 </label>
               ))}
@@ -353,7 +353,7 @@ export const PotentialCalculator = () => {
                 <button
                   type="button"
                   onClick={copy}
-                  className="inline-flex h-11 items-center justify-center gap-2 rounded-md border border-[#1E293B] px-4 font-semibold text-slate-200 transition-colors hover:border-slate-500"
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-md border border-[#e2e8f0] px-4 font-semibold text-slate-700 transition-colors hover:border-slate-500"
                 >
                   {copied ? <Check className="h-4 w-4 text-[#10B981]" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
                   {copied ? "Kopiert" : "Ergebnis kopieren"}

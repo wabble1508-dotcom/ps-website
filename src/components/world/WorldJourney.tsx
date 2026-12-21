@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { motion, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from "framer-motion";
+import { animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from "framer-motion";
 import {
   AboutStation,
   AppStation,
+  ClientsStation,
   ContactStation,
   GoogleStation,
   ProblemStation,
@@ -27,14 +28,15 @@ const STATIONS: Station[] = [
   { key: "app", label: { de: "Ihre App", en: "Your app", tr: "Uygulamanız" }, x: 1100, y: 100, z: -3 * GAP, yaw: 22 },
   { key: "google", label: { de: "Bei Google", en: "On Google", tr: "Google'da" }, x: -200, y: -200, z: -4 * GAP, yaw: 34 },
   { key: "projekte", label: { de: "Projekte", en: "Projects", tr: "Projeler" }, x: -1300, y: 150, z: -5 * GAP, yaw: 12 },
-  { key: "ueber", label: { de: "Über mich", en: "About me", tr: "Hakkımda" }, x: -1700, y: -100, z: -6 * GAP, yaw: -18 },
-  { key: "zusagen", label: { de: "Zusagen", en: "Promises", tr: "Sözler" }, x: -700, y: 120, z: -7 * GAP, yaw: -32 },
-  { key: "kontakt", label: { de: "Kontakt", en: "Contact", tr: "İletişim" }, x: 600, y: -900, z: -8 * GAP, yaw: -10 },
+  { key: "kunden", label: { de: "Kunden & Partner", en: "Clients & partners", tr: "Müşteriler" }, x: -1900, y: -250, z: -6 * GAP, yaw: -6 },
+  { key: "ueber", label: { de: "Über mich", en: "About me", tr: "Hakkımda" }, x: -1500, y: 100, z: -7 * GAP, yaw: -22 },
+  { key: "zusagen", label: { de: "Zusagen", en: "Promises", tr: "Sözler" }, x: -500, y: 120, z: -8 * GAP, yaw: -32 },
+  { key: "kontakt", label: { de: "Kontakt", en: "Contact", tr: "İletişim" }, x: 300, y: -900, z: -9 * GAP, yaw: -10 },
 ];
 const N = STATIONS.length;
 // Jede Station hat ihre eigene Raumfarbe; unterwegs gehen die Farben ineinander über.
-const SKY = ["#eef6f7", "#1a0f12", "#f1f4fb", "#0a1218", "#ffffff", "#e6ecf0", "#f5ecdd", "#eef6f7", "#0f7c86"];
-const DARK = new Set([1, 3, 8]);
+const SKY = ["#eef6f7", "#1a0f12", "#f1f4fb", "#0a1218", "#ffffff", "#e6ecf0", "#dde9f2", "#f5ecdd", "#eef6f7", "#0f7c86"];
+const DARK = new Set([1, 3, 9]);
 const DWELL = 0.5; // Anteil je Abschnitt, in dem die Kamera an der Station stehen bleibt
 
 const ease = (u: number) => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);
@@ -207,9 +209,29 @@ export const WorldJourney = ({ title, subtitle }: Props) => {
   const smx = useSpring(mx, { stiffness: 60, damping: 18 });
   const smy = useSpring(my, { stiffness: 60, damping: 18 });
 
-  const world = useTransform([f, smx, smy] as MotionValue<number>[], ([c, ax, ay]: number[]) => {
+  // Anflug beim Öffnen: die Kamera kommt aus großer Entfernung und dreht sich ein
+  const intro = useMotionValue(window.scrollY < 50 ? 1 : 0);
+  useEffect(() => {
+    if (intro.get() === 0) return;
+    let c: ReturnType<typeof animate> | undefined;
+    const go = () => {
+      if (c) return;
+      c = animate(intro, 0, { duration: 2.8, ease: [0.16, 1, 0.3, 1], delay: 0.15 });
+    };
+    // erst starten, wenn der Ladebildschirm weg ist (sonst sieht man den Anflug nicht)
+    if ((window as unknown as { __psLoaded?: boolean }).__psLoaded) go();
+    window.addEventListener("ps:loaded", go);
+    const fallback = setTimeout(go, 5000);
+    return () => {
+      window.removeEventListener("ps:loaded", go);
+      clearTimeout(fallback);
+      c?.stop();
+    };
+  }, [intro]);
+
+  const world = useTransform([f, smx, smy, intro] as MotionValue<number>[], ([c, ax, ay, n]: number[]) => {
     const k = camAt(c);
-    return `rotateX(${k.pitch + ay * -3}deg) rotateZ(${k.roll}deg) rotateY(${-k.yaw + ax * 4}deg) translate3d(${-k.x}px, ${-k.y}px, ${-k.z}px)`;
+    return `rotateX(${k.pitch + ay * -3 + n * 18}deg) rotateZ(${k.roll + n * -28}deg) rotateY(${-k.yaw + ax * 4 + n * 30}deg) translate3d(${-k.x + n * 900}px, ${-k.y - n * 500}px, ${-k.z - n * 5200}px)`;
   });
 
   // Lokaler Fortschritt je Station (für Abläufe in der Station)
@@ -251,6 +273,8 @@ export const WorldJourney = ({ title, subtitle }: Props) => {
         return <GoogleStation t={local[i]} />;
       case "projekte":
         return <ProjectStation />;
+      case "kunden":
+        return <ClientsStation />;
       case "ueber":
         return <AboutStation />;
       case "zusagen":

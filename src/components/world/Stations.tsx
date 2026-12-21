@@ -23,6 +23,29 @@ import { HeroScene3D, AppIcon } from "@/components/three/HeroScene3D";
 import { Phone3D } from "@/components/three/Phone3D";
 import { AppScene, FlowScene, SearchScene } from "@/components/ServiceScenes";
 import { PHONE, WHATSAPP_URL } from "@/components/ContactSection";
+import { CLIENT_LOGOS } from "@/components/LogoAndReferences";
+import { activeSocialLinks } from "../../../server/socialLinks";
+
+// Runde Social-Media-Knöpfe (Instagram, TikTok …) in zwei Farbvarianten
+export const SocialRow = ({ dark = false, className = "" }: { dark?: boolean; className?: string }) => (
+  <div className={`flex flex-wrap items-center gap-2.5 ${className}`}>
+    {activeSocialLinks().map((s) => (
+      <a
+        key={s.id}
+        href={s.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={s.name}
+        title={s.name}
+        className={`flex h-11 w-11 items-center justify-center rounded-full transition-transform hover:-translate-y-0.5 ${dark ? "bg-white/15 text-white hover:bg-white hover:text-[#0f7c86]" : "bg-white text-[#0b1f2a] shadow-md ring-1 ring-[#0b1f2a]/10 hover:text-[#0f7c86]"}`}
+      >
+        <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path fillRule="evenodd" clipRule="evenodd" d={s.path} />
+        </svg>
+      </a>
+    ))}
+  </div>
+);
 
 // Inhalte der Stationen in der 3D-Welt. Jede Station bekommt ihren lokalen Fortschritt t (0…1),
 // solange die Kamera bei ihr ist – damit laufen Abläufe in der Station mit dem Scrollen.
@@ -65,7 +88,8 @@ export const StartStation = ({ title, subtitle }: { title: string; subtitle: str
             <CalendarCheck className="h-4 w-4" /> {pick({ de: "Termin buchen", en: "Book an appointment", tr: "Randevu al" })}
           </Link>
         </div>
-        <p className="mt-6 text-sm text-[#3d5560]">{pick({ de: "Scrollen Sie – wir nehmen Sie mit auf die Reise.", en: "Scroll – we'll take you on the journey.", tr: "Kaydırın – sizi yolculuğa çıkarıyoruz." })}</p>
+        <SocialRow className="mt-6" />
+        <p className="mt-5 text-sm text-[#3d5560]">{pick({ de: "Scrollen Sie – wir nehmen Sie mit auf die Reise.", en: "Scroll – we'll take you on the journey.", tr: "Kaydırın – sizi yolculuğa çıkarıyoruz." })}</p>
       </div>
       <div className="relative hidden h-[30rem] lg:block">
         <HeroScene3D scrollFx={false} />
@@ -163,9 +187,9 @@ export const ProblemStation = ({ t }: SP) => {
 export const SolutionStation = () => {
   const pick = usePick();
   const cards = [
-    { scene: <SearchScene />, title: { de: "Websites & SEO", en: "Websites & SEO", tr: "Web siteleri ve SEO" }, price: { de: "ab 49 € / Monat", en: "from €49 / month", tr: "aylık 49 €'dan" }, to: "/webseiten", tone: "from-[#2bb3bf] to-[#0f7c86]", tilt: "lg:[transform:rotateY(24deg)_translateZ(-60px)]" },
-    { scene: <AppScene />, title: { de: "App-Entwicklung", en: "App development", tr: "Uygulama geliştirme" }, price: { de: "ab 4.900 €", en: "from €4,900", tr: "4.900 €'dan" }, to: "/app-entwicklung", tone: "from-[#7b79ff] to-[#4b3fd1]", tilt: "lg:[transform:translateZ(40px)_translateY(-18px)]" },
-    { scene: <FlowScene />, title: { de: "Software & Automatisierung", en: "Software & automation", tr: "Yazılım ve otomasyon" }, price: { de: "nach Angebot", en: "on quote", tr: "teklife göre" }, to: "/software-entwicklung", tone: "from-[#ffb547] to-[#e2731c]", tilt: "lg:[transform:rotateY(-24deg)_translateZ(-60px)]" },
+    { scene: <SearchScene />, title: { de: "Websites & SEO", en: "Websites & SEO", tr: "Web siteleri ve SEO" }, price: { de: "Gefunden werden", en: "Get found", tr: "Bulunun" }, to: "/webseiten", tone: "from-[#2bb3bf] to-[#0f7c86]", tilt: "lg:[transform:rotateY(24deg)_translateZ(-60px)]" },
+    { scene: <AppScene />, title: { de: "App-Entwicklung", en: "App development", tr: "Uygulama geliştirme" }, price: { de: "Ihre App im Store", en: "Your app in the store", tr: "Uygulamanız mağazada" }, to: "/app-entwicklung", tone: "from-[#7b79ff] to-[#4b3fd1]", tilt: "lg:[transform:translateZ(40px)_translateY(-18px)]" },
+    { scene: <FlowScene />, title: { de: "Software & Automatisierung", en: "Software & automation", tr: "Yazılım ve otomasyon" }, price: { de: "Zeit sparen", en: "Save time", tr: "Zaman kazanın" }, to: "/software-entwicklung", tone: "from-[#ffb547] to-[#e2731c]", tilt: "lg:[transform:rotateY(-24deg)_translateZ(-60px)]" },
   ];
   return (
     <div className="w-[min(1180px,92vw)]">
@@ -356,91 +380,152 @@ export const GoogleStation = ({ t }: SP) => {
   );
 };
 
-/* 5 Projekte: schräg im Raum stehender Laptop, Text groß darunter */
+/* 5 Projekte: Laptop mit SkyJoin vorne, Matou dahinter – beide schräg im Raum */
+const PROJECTS = [
+  { name: "SkyJoin", url: "https://skyjoin.de/", img: "/media/portfolio/skyjoin.jpg", text: { de: "App für Mitflüge und Reisepartner – im App Store und im Browser.", en: "App for shared flights and travel buddies – on the App Store and in the browser.", tr: "Ortak uçuşlar ve seyahat arkadaşları için uygulama – App Store'da ve tarayıcıda." } },
+  { name: "Matou Kfz Schilder Express", url: "https://matou-kfz-express.de/", img: "/media/portfolio/matou.jpg", text: { de: "Online-Shop und Zulassungsplattform mit Konfigurator.", en: "Online shop and registration platform with configurator.", tr: "Yapılandırıcılı online mağaza ve tescil platformu." } },
+];
 export const ProjectStation = () => {
   const pick = usePick();
   return (
-    <div className="w-[min(1000px,92vw)]">
-      <div style={{ perspective: 1600 }}>
-        <a
-          href="https://matou-kfz-express.de/"
-          target="_blank"
-          rel="noopener"
-          data-cursor={pick({ de: "Live öffnen", en: "Open live", tr: "Canlı aç" })}
-          className="mx-auto block w-[88%] transition-transform duration-700 [transform:rotateX(10deg)_rotateY(-16deg)] hover:[transform:rotateX(4deg)_rotateY(-6deg)]"
-        >
-          <div className="rounded-t-2xl bg-[#1b2328] p-2.5 shadow-[0_60px_120px_-40px_rgba(11,31,42,0.75)]">
-            <img src="/media/portfolio/matou.jpg" alt="Matou Kfz Schilder Express" loading="lazy" decoding="async" className="aspect-[16/9] w-full rounded object-cover object-top" />
+    <div className="w-[min(1100px,92vw)]">
+      <div className="relative h-[190px] sm:h-[400px] lg:h-[480px]" style={{ perspective: 1600 }}>
+        {/* hinten: Matou */}
+        <a href={PROJECTS[1].url} target="_blank" rel="noopener" className="absolute right-0 top-0 block w-[52%] transition-transform duration-700 [transform:rotateY(-24deg)_translateZ(-120px)] hover:[transform:rotateY(-12deg)_translateZ(-60px)]">
+          <div className="rounded-t-xl bg-[#1b2328] p-1.5 shadow-[0_40px_90px_-40px_rgba(11,31,42,0.7)]">
+            <img src={PROJECTS[1].img} alt={PROJECTS[1].name} decoding="async" className="aspect-[16/10] w-full rounded-sm object-cover object-top" />
           </div>
-          <div className="mx-[-4%] h-4 rounded-b-[22px] bg-gradient-to-b from-[#dfe6ea] to-[#aeb9bf]" />
+          <div className="mx-[-4%] h-2.5 rounded-b-xl bg-gradient-to-b from-[#dfe6ea] to-[#aeb9bf]" />
+        </a>
+        {/* vorne: SkyJoin */}
+        <a href={PROJECTS[0].url} target="_blank" rel="noopener" data-cursor={pick({ de: "Live öffnen", en: "Open live", tr: "Canlı aç" })} className="absolute left-0 top-[6%] block w-[62%] transition-transform duration-700 [transform:rotateY(14deg)_rotateX(6deg)] hover:[transform:rotateY(4deg)_rotateX(2deg)_translateZ(30px)]">
+          <div className="rounded-t-2xl bg-[#1b2328] p-2 shadow-[0_60px_120px_-40px_rgba(11,31,42,0.75)]">
+            <img src={PROJECTS[0].img} alt="SkyJoin" decoding="async" className="aspect-[16/10] w-full rounded object-cover object-top" />
+          </div>
+          <div className="mx-[-4%] h-3.5 rounded-b-[18px] bg-gradient-to-b from-[#dfe6ea] to-[#aeb9bf]" />
         </a>
       </div>
-      <div className="mt-8 grid items-end gap-4 sm:grid-cols-[1.3fr_1fr]">
+      <div className="mt-6 grid items-start gap-5 sm:grid-cols-[1.1fr_1fr]">
         <h2 className="text-balance text-4xl font-semibold leading-[0.98] text-[#0b1f2a] sm:text-6xl">
           {pick({ de: "Programmiert, nicht zusammengeklickt", en: "Coded, not clicked together", tr: "Kodlandı, tıklanarak yapılmadı" })}
         </h2>
-        <div className="border-l-2 border-[#0b1f2a] pl-4">
-          <p className="text-[#3d5560]">
-            Matou Kfz Schilder Express – {pick({ de: "Online-Shop und Zulassungsplattform mit Konfigurator.", en: "online shop and registration platform with configurator.", tr: "yapılandırıcılı online mağaza ve tescil platformu." })}
-          </p>
-          <a href="https://matou-kfz-express.de/" target="_blank" rel="noopener" className="mt-2 inline-flex items-center gap-1 font-semibold text-[#0b1f2a] underline decoration-2 underline-offset-4 hover:text-[#0f7c86]">
-            {pick({ de: "Website ansehen", en: "Visit website", tr: "Siteyi ziyaret et" })} <ArrowUpRight className="h-4 w-4" />
-          </a>
+        <ul className="space-y-3">
+          {PROJECTS.map((p) => (
+            <li key={p.name} className="border-l-2 border-[#0b1f2a] pl-4">
+              <a href={p.url} target="_blank" rel="noopener" className="inline-flex items-center gap-1 font-semibold text-[#0b1f2a] underline decoration-2 underline-offset-4 hover:text-[#0f7c86]">
+                {p.name} <ArrowUpRight className="h-4 w-4" />
+              </a>
+              <p className="text-sm text-[#3d5560]">{pick(p.text)}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+};
+
+/* 5b Kunden & Partner: Logo-Wand, die schräg im Raum steht und in drei Reihen läuft */
+export const ClientsStation = () => {
+  const pick = usePick();
+  const third = Math.ceil(CLIENT_LOGOS.length / 3);
+  const rows = [CLIENT_LOGOS.slice(0, third), CLIENT_LOGOS.slice(third, 2 * third), CLIENT_LOGOS.slice(2 * third)];
+  return (
+    <div className="w-[min(1200px,94vw)]">
+      <div className="mb-6 text-center">
+        <Kicker>{pick({ de: "Kunden & Partner", en: "Clients & partners", tr: "Müşteriler ve ortaklar" })}</Kicker>
+        <H>{pick({ de: "Betriebe, die uns vertrauen", en: "Businesses that trust us", tr: "Bize güvenen işletmeler" })}</H>
+      </div>
+      <div style={{ perspective: 1200 }}>
+        <div className="space-y-3 [transform:rotateX(14deg)_rotateY(-10deg)] [mask-image:linear-gradient(90deg,transparent,#000_12%,#000_88%,transparent)]">
+          {rows.map((row, r) => (
+            <div key={r} className="flex overflow-hidden">
+              {[0, 1].map((copy) => (
+                <div
+                  key={copy}
+                  aria-hidden={copy === 1}
+                  className={`flex shrink-0 gap-3 pr-3 ${r % 2 ? "animate-[marquee-rev_38s_linear_infinite]" : "animate-[marquee_44s_linear_infinite]"} motion-reduce:animate-none`}
+                >
+                  {row.map((l) => (
+                    <div key={l.src} className="flex h-20 w-32 shrink-0 items-center justify-center rounded-2xl p-2 shadow-[0_12px_30px_-18px_rgba(11,31,42,0.5)] sm:h-24 sm:w-40" style={{ backgroundColor: "#ffffff" }}>
+                      <img src={l.src} alt={copy ? "" : l.alt} decoding="async" className="max-h-full max-w-full object-contain" />
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
+          ))}
         </div>
       </div>
     </div>
   );
 };
 
-/* 6 Über mich: Sofortbild mit Klebestreifen und Notizzettel */
+/* 6 Über mich: Sofortbild mit Klebestreifen und B.A.-Aufkleber, Notizzettel mit Schwerpunkten */
 export const AboutStation = () => {
   const pick = usePick();
+  const points: L[] = [
+    { de: "B.A. Marketing Management – strategische Markenführung und Conversion-Optimierung", en: "B.A. in Marketing Management – strategic brand growth and conversion optimization", tr: "B.A. Pazarlama Yönetimi – stratejik marka yönetimi ve dönüşüm optimizasyonu" },
+    { de: "Maßgeschneiderte Webentwicklung und SEO – auf Ihre Zielgruppe ausgerichtet", en: "Custom web development and SEO – tailored to your target audience", tr: "Özel web geliştirme ve SEO – hedef kitlenize göre" },
+    { de: "KI-Assistenten und CRM-Automation – Anfragen rund um die Uhr annehmen", en: "AI assistants and CRM automation – capture inquiries around the clock", tr: "AI asistanları ve CRM otomasyonu – talepleri 7/24 alın" },
+    { de: "Ihr persönlicher Ansprechpartner – ohne lange Agentur-Umwege", en: "Your personal contact – without long agency detours", tr: "Kişisel muhatabınız – uzun ajans dolambaçları olmadan" },
+  ];
   return (
-    <div className="grid w-[min(980px,92vw)] items-center gap-8 sm:grid-cols-[0.8fr_1.2fr]">
-      <div className="relative mx-auto w-48 -rotate-[5deg] bg-white p-3 pb-12 shadow-[0_40px_80px_-30px_rgba(60,40,10,0.55)] sm:w-full">
+    <div className="grid w-[min(1060px,92vw)] items-center gap-6 sm:grid-cols-[0.7fr_1.3fr] sm:gap-10">
+      <div className="relative mx-auto w-32 -rotate-[5deg] bg-white p-2.5 pb-10 shadow-[0_40px_80px_-30px_rgba(60,40,10,0.55)] sm:w-full sm:p-3 sm:pb-12">
         <span aria-hidden className="absolute -top-3 left-1/2 h-7 w-24 -translate-x-1/2 rotate-[3deg] bg-[#f4e3b5]/80" />
-        <img src="/media/vibe.filesafe.space/1778931020193405557/attachments/6c0b29ab-e370-4b58-8219-100f9213eee1.webp" alt="Pankaj Mondjal" loading="lazy" decoding="async" className="aspect-square w-full object-cover object-top" />
-        <span className="absolute bottom-3 left-0 right-0 text-center text-sm font-semibold text-[#5a4630]">Pankaj, Dortmund</span>
+        <img src="/media/vibe.filesafe.space/1778931020193405557/attachments/6c0b29ab-e370-4b58-8219-100f9213eee1.webp" alt="Pankaj Mondjal" decoding="async" className="aspect-square w-full object-cover object-top" />
+        <span className="absolute bottom-2.5 left-0 right-0 text-center text-sm font-semibold text-[#5a4630] sm:bottom-3">Pankaj, Dortmund</span>
+        <span className="absolute -right-6 top-6 rotate-[12deg] rounded-xl bg-[#ffd43b] px-3 py-2 text-xs font-bold text-[#3a2c00] shadow-lg sm:-right-8 sm:text-sm">B.A. Marketing Management</span>
       </div>
-      <div className="rotate-[1deg] rounded-sm bg-[#fffaf0] p-6 shadow-[0_30px_70px_-35px_rgba(60,40,10,0.55)] [background-image:repeating-linear-gradient(transparent,transparent_31px,#e9dcc0_32px)] sm:p-8">
-        <p className="text-sm font-semibold text-[#a0661d]">{pick({ de: "Ihr Ansprechpartner", en: "Your contact", tr: "Muhatabınız" })}</p>
+      <div className="rotate-[1deg] rounded-sm bg-[#fffaf0] p-5 shadow-[0_30px_70px_-35px_rgba(60,40,10,0.55)] sm:p-8">
+        <p className="text-sm font-semibold text-[#a0661d]">{pick({ de: "Ihr Wachstums-Partner", en: "Your growth partner", tr: "Büyüme ortağınız" })}</p>
         <h2 className="mt-2 text-balance text-3xl font-semibold leading-[1.06] text-[#2e2416] sm:text-5xl">
           {pick({ de: "Hallo, ich bin Pankaj Mondjal", en: "Hi, I'm Pankaj Mondjal", tr: "Merhaba, ben Pankaj Mondjal" })}
         </h2>
-        <p className="mt-4 leading-8 text-[#5a4630] sm:text-lg">
+        <p className="mt-3 hidden text-[#5a4630] sm:block sm:text-lg">
           {pick({
-            de: "Mit meinem Team entwickle ich Websites, Apps und Software für Betriebe und den Mittelstand – von der Idee bis zum Livegang, mit einem festen Ansprechpartner.",
-            en: "With my team I build websites, apps and software for local businesses and SMEs – from idea to launch, with one fixed contact person.",
-            tr: "Ekibimle işletmeler ve KOBİ'ler için web siteleri, uygulamalar ve yazılımlar geliştiriyorum – fikirden yayına, tek bir muhatapla.",
+            de: "Gemeinsam mit meinem Team entwickle ich Websites, Apps, Buchungs- und Chatsysteme für lokale Unternehmen, Dienstleister und den Mittelstand. Keine leeren Marketing-Versprechen, sondern echte Anfragen über Google, WhatsApp und moderne Web-Technik.",
+            en: "Together with my team I build websites, apps, booking and chat systems for local businesses, service providers and SMEs. No hollow marketing promises – real inquiries via Google, WhatsApp and modern web technology.",
+            tr: "Ekibimle yerel işletmeler, hizmet sağlayıcılar ve KOBİ'ler için web siteleri, uygulamalar, randevu ve sohbet sistemleri geliştiriyorum. Boş pazarlama vaatleri yok – Google, WhatsApp ve modern web teknolojisi üzerinden gerçek talepler.",
           })}
         </p>
+        <ul className="mt-4 space-y-2">
+          {points.map((pt, i) => (
+            <li key={i} className="flex gap-2.5 text-sm text-[#2e2416] sm:text-base">
+              <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#a0661d]" />
+              <span className={i === 0 ? "font-semibold" : ""}>{pick(pt)}</span>
+            </li>
+          ))}
+        </ul>
       </div>
     </div>
   );
 };
 
-/* 7 Zusagen: jede Zusage als eigenes Ding – Preisschild, Stempel, Uhr, Ausweis */
+/* 7 Zusagen: jede Zusage als eigenes Ding – Schild, Stempel, Uhr, Ausweis */
 export const PromiseStation = () => {
   const pick = usePick();
   return (
     <div className="w-[min(1100px,92vw)]">
       <div className="mb-8 text-center">
         <Kicker>{pick({ de: "Darauf können Sie sich verlassen", en: "What you can count on", tr: "Güvenebileceğiniz şeyler" })}</Kicker>
-        <H>{pick({ de: "Klare Preise, schnelle Antworten", en: "Clear prices, quick answers", tr: "Net fiyatlar, hızlı yanıtlar" })}</H>
+        <H>{pick({ de: "Persönlich, schnell und aus einer Hand", en: "Personal, fast and from one source", tr: "Kişisel, hızlı ve tek elden" })}</H>
       </div>
       <div className="grid grid-cols-2 items-center justify-items-center gap-5 lg:grid-cols-4">
-        {/* Preisschild */}
-        <motion.div animate={{ rotate: [-8, -4, -8] }} transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }} className="relative origin-top">
-          <div className="relative rounded-l-[40px] rounded-r-xl bg-[#0b1f2a] py-5 pl-10 pr-6 text-white shadow-xl">
-            <span aria-hidden className="absolute left-4 top-1/2 h-3.5 w-3.5 -translate-y-1/2 rounded-full bg-[#eef6f7]" />
-            <div className="text-4xl font-semibold sm:text-5xl">49 €</div>
-            <div className="text-xs text-white/70">{pick({ de: "im Monat für Ihre Website", en: "a month for your website", tr: "web siteniz için aylık" })}</div>
+        {/* Hängeschild */}
+        <motion.div animate={{ rotate: [-6, -2, -6] }} transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }} className="relative origin-top">
+          <span aria-hidden className="absolute -top-7 left-1/4 h-7 w-0.5 bg-[#0b1f2a]/40" />
+          <span aria-hidden className="absolute -top-7 right-1/4 h-7 w-0.5 bg-[#0b1f2a]/40" />
+          <div className="w-40 rounded-xl bg-[#0b1f2a] px-4 py-4 text-white shadow-xl sm:w-44">
+            <div className="text-xl font-semibold leading-tight sm:text-2xl">{pick({ de: "Aus einer Hand", en: "One source", tr: "Tek elden" })}</div>
+            <div className="mt-1 text-xs text-white/70">{pick({ de: "Website, App und Software", en: "Website, app and software", tr: "Web sitesi, uygulama ve yazılım" })}</div>
           </div>
         </motion.div>
         {/* Stempel */}
-        <motion.div initial={false} animate={{ scale: [1, 1.04, 1] }} transition={{ duration: 2.4, repeat: Infinity }} className="flex h-36 w-36 rotate-[10deg] flex-col items-center justify-center rounded-full border-[5px] border-double border-[#d1453b] text-center text-[#d1453b] sm:h-40 sm:w-40">
-          <div className="text-4xl font-bold">0 €</div>
-          <div className="px-4 text-[11px] font-semibold leading-tight">{pick({ de: "Einrichtung im Start-Paket", en: "setup in the Start package", tr: "Start paketinde kurulum" })}</div>
+        <motion.div animate={{ scale: [1, 1.04, 1] }} transition={{ duration: 2.4, repeat: Infinity }} className="flex h-36 w-36 rotate-[10deg] flex-col items-center justify-center rounded-full border-[5px] border-double border-[#d1453b] text-center text-[#d1453b] sm:h-40 sm:w-40">
+          <div className="text-xs font-bold">{pick({ de: "Persönlich aus", en: "Personally from", tr: "Kişisel olarak" })}</div>
+          <div className="text-2xl font-bold">Dortmund</div>
+          <div className="text-[11px] font-semibold">{pick({ de: "für ganz Deutschland", en: "for all of Germany", tr: "tüm Almanya için" })}</div>
         </motion.div>
         {/* Uhr */}
         <div className="flex flex-col items-center">
@@ -465,7 +550,6 @@ export const PromiseStation = () => {
           </div>
         </motion.div>
       </div>
-      <p className="mt-6 text-center text-xs text-[#3d5560]">{pick({ de: "Monatlich kündbar.", en: "Cancellable monthly.", tr: "Aylık iptal edilebilir." })}</p>
     </div>
   );
 };
@@ -492,6 +576,10 @@ export const ContactStation = () => {
           <a href={`tel:${PHONE}`} className="inline-flex h-14 items-center justify-center gap-2 rounded-xl border border-white/40 px-6 font-semibold text-white hover:bg-white/10">
             <Phone className="h-5 w-5" /> {pick({ de: "Anrufen", en: "Call", tr: "Ara" })}
           </a>
+        </div>
+        <div className="mt-6 flex flex-col items-center gap-2">
+          <span className="text-sm text-white/80">{pick({ de: "Folgen Sie uns", en: "Follow us", tr: "Bizi takip edin" })}</span>
+          <SocialRow dark />
         </div>
         <p className="mt-5 text-sm">
           <Link to="/termin" className="font-semibold text-white underline decoration-white/40 underline-offset-4 hover:decoration-white">{pick({ de: "Oder direkt einen Termin buchen", en: "Or book an appointment directly", tr: "Ya da doğrudan randevu alın" })}</Link>

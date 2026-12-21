@@ -2,7 +2,7 @@ import { FadeIn } from "@/components/FadeIn";
 import { useLanguage } from "@/components/LanguageContext";
 import { useContactForm } from "@/components/ContactFormDialog";
 
-const logos = [
+export const CLIENT_LOGOS: { src: string; alt: string; customClass?: string }[] = [
   {
     src: "/media/vibe.filesafe.space/1778931020193405557/attachments/443224bc-320d-45db-82d3-43c4deb617dd.webp",
     alt: "Alawy Autos Dortmund",
@@ -188,6 +188,7 @@ const logos = [
     alt: "Münster Nähstube Änderungsschneiderei",
   },
 ];
+const logos = CLIENT_LOGOS;
 
 // Name des Kunden zu einem Logo (für Bildbeschreibungen in anderen Logo-Laufbändern)
 export const logoName = (src: string) => logos.find((l) => l.src === src)?.alt || "Kundenlogo";

@@ -5,12 +5,10 @@ import { SEO } from "@/components/SEO";
 import { useLanguage } from "@/components/LanguageContext";
 import { translations } from "@/lib/translations";
 import { WorldJourney } from "@/components/world/WorldJourney";
-import { PotentialCalculator } from "@/components/PotentialCalculator";
 import { FaqAccordion } from "@/components/FaqAccordion";
 import { ScrollStage } from "@/components/ScrollStage";
 import { CursorFollower } from "@/components/CursorFollower";
 import { SectionHead } from "@/components/SectionHead";
-import { LogoSliderSection } from "@/components/LogoAndReferences";
 import { ContactSection } from "@/components/ContactSection";
 import { useSmoothScroll } from "@/hooks/useSmoothScroll";
 
@@ -61,18 +59,6 @@ const Index = () => {
       <CursorFollower />
       {/* Die Reise: Scrollen fliegt eine Kamera durch einen 3D-Raum */}
       <WorldJourney title={heroTitle} subtitle={t("home", "heroSubtitle")} />
-
-      {/* Umsatz- & Zeitersparnis-Rechner */}
-      <ScrollStage variant="tilt">
-      <PotentialCalculator />
-      </ScrollStage>
-
-      <ScrollStage variant="rise">
-      <LogoSliderSection />
-      </ScrollStage>
-
-
-
 
       {/* Kontakt direkt auf der Seite */}
       <ScrollStage variant="zoom">

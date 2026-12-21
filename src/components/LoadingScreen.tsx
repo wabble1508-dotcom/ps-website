@@ -194,7 +194,12 @@ export const LoadingScreen = () => {
   // Fertig: kurz aufleuchten lassen, dann ausblenden
   useEffect(() => {
     if (percent < 100 || fade) return;
-    const t1 = setTimeout(() => setFade(true), 600);
+    const t1 = setTimeout(() => {
+      setFade(true);
+      // Startsignal z. B. für den Kamera-Anflug der Startseite
+      (window as unknown as { __psLoaded?: boolean }).__psLoaded = true;
+      window.dispatchEvent(new Event("ps:loaded"));
+    }, 600);
     const t2 = setTimeout(() => setVisible(false), 1300);
     return () => {
       clearTimeout(t1);

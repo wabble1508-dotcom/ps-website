@@ -209,6 +209,36 @@ const SkyLayer = ({ i, color, f }: { i: number; color: string; f: MotionValue<nu
   return <motion.div aria-hidden className="absolute inset-0 [will-change:opacity]" style={{ backgroundColor: color, opacity, visibility }} />;
 };
 
+// Handy/iPad: dieselben Stationen, aber flach (ohne 3D-Kamera und Raumtiefe). Nur Deckkraft und eine kleine
+// Verschiebung/Skalierung – das läuft komplett auf der Grafikkarte und bleibt auch auf älteren Geräten flüssig.
+const FlatSlot = ({ idx, f, children }: { idx: number; f: MotionValue<number>; children: ReactNode }) => {
+  const opacity = useTransform(f, (v) => {
+    const a = Math.abs(v - idx);
+    return a < 0.4 ? 1 : a < 0.8 ? 1 - (a - 0.4) / 0.4 : 0;
+  });
+  const y = useTransform(f, (v) => Math.max(-1, Math.min(1, idx - v)) * 90);
+  const scale = useTransform(f, (v) => 1 - Math.min(1, Math.abs(v - idx)) * 0.08);
+  const visibility = useTransform(f, (v) => (Math.abs(v - idx) >= 0.8 ? "hidden" : "visible"));
+  const [active, setActive] = useState(idx === 0);
+  const [near, setNear] = useState(idx <= 1);
+  useMotionValueEvent(f, "change", (v) => {
+    const d = Math.abs(v - idx);
+    if (d < 0.5 !== active) setActive(d < 0.5);
+    // nur Stationen in der Nähe sind eingehängt – weit entfernte laufen nicht im Hintergrund mit
+    const n = near ? d < 2.2 : d < 1.4;
+    if (n !== near) setNear(n);
+  });
+  return (
+    <motion.div
+      className="absolute left-1/2 top-1/2 h-0 w-0 [will-change:transform,opacity]"
+      style={{ opacity, y, scale, visibility, zIndex: active ? 10 : 1, pointerEvents: active ? "auto" : "none" }}
+      aria-hidden={!active}
+    >
+      <div className="absolute left-0 top-0">{near && <FitBox>{children}</FitBox>}</div>
+    </motion.div>
+  );
+};
+
 const StationSlot = ({ s, idx, f, cam, children }: { s: Station; idx: number; f: MotionValue<number>; cam: MotionValue<string>; children: ReactNode }) => {
   const opacity = useTransform(f, (v) => {
     const d = v - idx;
@@ -253,10 +283,11 @@ export const WorldJourney = ({ title, subtitle }: Props) => {
   const reduce = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
-  const smooth = useSpring(scrollYProgress, { stiffness: 90, damping: 24, mass: 0.4 });
+  const springy = useSpring(scrollYProgress, { stiffness: 90, damping: 24, mass: 0.4 });
+  const [touch, setTouch] = useState(false); // Handy/iPad: flacher, leichter Modus, damit das Scrollen flüssig bleibt
+  const smooth = touch ? scrollYProgress : springy;
   const f = useTransform(smooth, (v) => camPos(Math.max(0, Math.min(1, v)) * (N - 1)));
   const [mobile, setMobile] = useState(false);
-  const [touch, setTouch] = useState(false); // Handy/iPad: weniger Effekte, damit das Scrollen flüssig bleibt
   useEffect(() => {
     setTouch(window.matchMedia("(hover: none), (pointer: coarse)").matches);
     const m = window.matchMedia("(max-width: 767px)");
@@ -362,7 +393,7 @@ export const WorldJourney = ({ title, subtitle }: Props) => {
   return (
     <section ref={ref} id="reise" className="relative bg-[#eef6f7]" style={{ height: `${N * 125}vh` }}>
       <div
-        className="sticky top-0 h-[100svh] overflow-hidden"
+        className="sticky top-0 h-[100svh] overflow-hidden [will-change:transform]"
         onMouseMove={(e) => {
           const r = e.currentTarget.getBoundingClientRect();
           mx.set((e.clientX - r.left) / r.width - 0.5);
@@ -377,28 +408,41 @@ export const WorldJourney = ({ title, subtitle }: Props) => {
         ))}
         <motion.div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_35%,#ffffff_0%,transparent_65%)] [will-change:opacity]" style={{ opacity: glow }} />
         <motion.div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_45%,rgba(22,135,139,0.45)_0%,transparent_60%)] [will-change:opacity]" style={{ opacity: tealGlow }} />
-        <div aria-hidden className="absolute inset-x-[-20%] bottom-[-10%] h-[60%] origin-bottom overflow-hidden opacity-60" style={{ transform: "perspective(600px) rotateX(70deg)" }}>
-          <motion.div
-            className="absolute inset-x-0 -top-20 bottom-0 [will-change:transform] [background-image:linear-gradient(#0f7c8622_1px,transparent_1px),linear-gradient(90deg,#0f7c8622_1px,transparent_1px)] [background-size:80px_80px]"
-            style={{ y: gridY }}
-          />
-        </div>
-
-        {/* 3D-Welt */}
-        <div className="absolute inset-0" style={{ perspective: mobile ? 900 : 1100, perspectiveOrigin: "50% 45%" }}>
-          {/* Teilchen und Route: eine gemeinsame 3D-Ebene hinter den Stationen */}
-          <div className="absolute left-1/2 top-1/2 z-0 h-0 w-0 [transform-style:preserve-3d]">
-            <motion.div className="absolute left-0 top-0 h-0 w-0 [transform-style:preserve-3d]" style={{ transform: world }}>
-              <Track glow={!touch} />
-              <Particles count={mobile ? 22 : touch ? 50 : 130} />
-            </motion.div>
+        {touch ? (
+          /* Handy/iPad: flacher Modus ohne 3D-Raum */
+          <div className="absolute inset-0">
+            {STATIONS.map((s, i) => (
+              <FlatSlot key={s.key} idx={i} f={f}>
+                {content(i)}
+              </FlatSlot>
+            ))}
           </div>
-          {STATIONS.map((s, i) => (
-            <StationSlot key={s.key} s={s} idx={i} f={f} cam={world}>
-              {content(i)}
-            </StationSlot>
-          ))}
-        </div>
+        ) : (
+          <>
+          <div aria-hidden className="absolute inset-x-[-20%] bottom-[-10%] h-[60%] origin-bottom overflow-hidden opacity-60" style={{ transform: "perspective(600px) rotateX(70deg)" }}>
+            <motion.div
+              className="absolute inset-x-0 -top-20 bottom-0 [will-change:transform] [background-image:linear-gradient(#0f7c8622_1px,transparent_1px),linear-gradient(90deg,#0f7c8622_1px,transparent_1px)] [background-size:80px_80px]"
+              style={{ y: gridY }}
+            />
+          </div>
+
+          {/* 3D-Welt */}
+          <div className="absolute inset-0" style={{ perspective: mobile ? 900 : 1100, perspectiveOrigin: "50% 45%" }}>
+            {/* Teilchen und Route: eine gemeinsame 3D-Ebene hinter den Stationen */}
+            <div className="absolute left-1/2 top-1/2 z-0 h-0 w-0 [transform-style:preserve-3d]">
+              <motion.div className="absolute left-0 top-0 h-0 w-0 [transform-style:preserve-3d]" style={{ transform: world }}>
+                <Track glow />
+                <Particles count={130} />
+              </motion.div>
+            </div>
+            {STATIONS.map((s, i) => (
+              <StationSlot key={s.key} s={s} idx={i} f={f} cam={world}>
+                {content(i)}
+              </StationSlot>
+            ))}
+          </div>
+          </>
+        )}
 
         {/* Routen-Anzeige: schmale, feste Leiste mit Punkten – nur die aktuelle Station steht als Schild daneben,
             die anderen erscheinen beim Darüberfahren. So überdeckt sie keine Inhalte und bleibt immer lesbar. */}
@@ -421,7 +465,7 @@ export const WorldJourney = ({ title, subtitle }: Props) => {
         <div className="absolute inset-x-0 bottom-0 z-20 flex items-center gap-3 px-4 pb-4 sm:px-8">
           <span className={`min-w-[7.5rem] text-sm font-semibold transition-colors ${dark ? "text-white" : "text-[#0b1f2a]"}`}>{pick(STATIONS[cur].label)}</span>
           <div className={`h-1 flex-1 overflow-hidden rounded-full ${dark ? "bg-white/15" : "bg-[#0b1f2a]/10"}`}>
-            <motion.div className={`h-full origin-left rounded-full rtl:origin-right ${dark ? "bg-[#7ee0e8]" : "bg-[#0f7c86]"}`} style={{ scaleX: bar }} />
+            <motion.div className={`h-full origin-left rounded-full rtl:origin-right [will-change:transform] ${dark ? "bg-[#7ee0e8]" : "bg-[#0f7c86]"}`} style={{ scaleX: bar }} />
           </div>
           <span className={`text-xs tabular-nums ${dark ? "text-white/60" : "text-[#3d5560]"}`}>
             {cur + 1}/{N}

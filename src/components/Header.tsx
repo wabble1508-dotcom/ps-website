@@ -13,7 +13,7 @@ import {
   Monitor,
   Phone,
 } from "lucide-react";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useContactForm } from "./ContactFormDialog";
 import {
   CommandDialog,
@@ -47,7 +47,8 @@ export const Header = () => {
   const { language, setLanguage, t } = useLanguage();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [scrollProgress, setScrollProgress] = useState(0);
+  // Fortschrittslinie oben: direkt per transform gesetzt (kein Neu-Rendern des Kopfes und kein Neuzeichnen der Seite beim Scrollen)
+  const progressRef = useRef<HTMLDivElement>(null);
   const [isScrolled, setIsScrolled] = useState(false);
   const { openForm } = useContactForm();
   const navigate = useNavigate();
@@ -71,8 +72,7 @@ export const Header = () => {
       const windowHeight =
         document.documentElement.scrollHeight -
         document.documentElement.clientHeight;
-      const scroll = `${totalScroll / windowHeight}`;
-      setScrollProgress(Number(scroll));
+      if (progressRef.current) progressRef.current.style.transform = `scaleX(${windowHeight > 0 ? totalScroll / windowHeight : 0})`;
       setIsScrolled(totalScroll > 20);
     };
     window.addEventListener("scroll", handleScroll, { passive: true });
@@ -122,8 +122,9 @@ export const Header = () => {
   return (
     <>
       <div
-        className="fixed top-0 left-0 h-0.5 bg-[#7ee3ee] z-[100] transition-all duration-150"
-        style={{ width: `${scrollProgress * 100}%` }}
+        ref={progressRef}
+        className="fixed top-0 left-0 z-[100] h-0.5 w-full origin-left bg-[#7ee3ee] [will-change:transform] rtl:origin-right"
+        style={{ transform: "scaleX(0)" }}
       />
       <header
         className="sticky top-0 z-50 w-full px-2 pt-2 md:px-4 md:pt-3"

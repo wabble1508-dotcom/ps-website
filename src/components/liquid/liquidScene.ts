@@ -189,10 +189,37 @@ export function createLiquidScene(canvas: HTMLCanvasElement, variant: LiquidVari
   const onPointer = (e: PointerEvent) => {
     mouseTarget.set((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
   };
+  // Ziehen dreht die Form, nach dem Loslassen läuft sie mit Schwung aus
+  let dragging = false;
+  let lastX = 0;
+  let lastY = 0;
+  let spinX = 0;
+  let spinY = 0;
+  let tiltX = 0;
+  const onDrag = (e: PointerEvent) => {
+    if (!dragging) return;
+    spinY = (e.clientX - lastX) * 0.006;
+    spinX = (e.clientY - lastY) * 0.004;
+    lastX = e.clientX;
+    lastY = e.clientY;
+  };
+  const onUp = () => {
+    if (dragging) document.documentElement.style.userSelect = "";
+    dragging = false;
+  };
   // Klick oder Antippen irgendwo im Kopfbereich: Welle vom angetippten Punkt aus
   const onDown = (e: PointerEvent) => {
     const r = canvas.getBoundingClientRect();
     if (e.clientY < r.top || e.clientY > r.bottom) return;
+    // Ziehen nur im Bereich der Form (am Rechner rechte Hälfte), nicht auf Text oder Knöpfen
+    const wide = r.width / r.height > 1.1;
+    const onShape = !wide || e.clientX > r.left + r.width * 0.5;
+    if (onShape && !(e.target as Element | null)?.closest?.("a,button,input,label,select,textarea,p,h1,h2,li")) {
+      dragging = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      document.documentElement.style.userSelect = "none";
+    }
     onPointer(e);
     const x = ((e.clientX - r.left) / r.width) * 2 - 1;
     const y = -(((e.clientY - r.top) / r.height) * 2 - 1);
@@ -222,8 +249,17 @@ export function createLiquidScene(canvas: HTMLCanvasElement, variant: LiquidVari
     scrollKick *= Math.pow(0.1, dt);
     uniforms.uEnergy.value += (Math.max(energyTarget, scrollKick) - uniforms.uEnergy.value) * 0.06;
     uniforms.uScroll.value += (scroll - uniforms.uScroll.value) * 0.08;
-    mesh.rotation.y += dt * 0.08 + uniforms.uMouse.value.x * dt * 0.25;
-    mesh.rotation.x = uniforms.uMouse.value.y * 0.25 + uniforms.uScroll.value * 0.6;
+    mesh.rotation.y += dt * 0.08 + uniforms.uMouse.value.x * dt * 0.25 + spinY;
+    tiltX = Math.max(-1.2, Math.min(1.2, tiltX + spinX));
+    if (!dragging) {
+      spinY *= Math.pow(0.04, dt); // Schwung klingt aus
+      spinX *= Math.pow(0.04, dt);
+      tiltX *= Math.pow(0.5, dt);
+    } else {
+      spinY *= 0.6;
+      spinX *= 0.6;
+    }
+    mesh.rotation.x = uniforms.uMouse.value.y * 0.25 + uniforms.uScroll.value * 0.6 + tiltX;
     if (isHero) mesh.position.y += ((canvas.clientWidth / canvas.clientHeight > 1.1 ? 0 : 0.6) + uniforms.uScroll.value * 0.9 - mesh.position.y) * 0.1;
     renderer.render(scene, camera);
   };
@@ -233,6 +269,9 @@ export function createLiquidScene(canvas: HTMLCanvasElement, variant: LiquidVari
   resize();
   window.addEventListener("pointermove", onPointer, { passive: true });
   window.addEventListener("pointerdown", onDown, { passive: true });
+  window.addEventListener("pointermove", onDrag, { passive: true });
+  window.addEventListener("pointerup", onUp, { passive: true });
+  window.addEventListener("pointercancel", onUp, { passive: true });
   window.addEventListener("pointerover", onOver, { passive: true });
   window.addEventListener("scroll", onScrollKick, { passive: true });
   tick();
@@ -250,6 +289,9 @@ export function createLiquidScene(canvas: HTMLCanvasElement, variant: LiquidVari
       ro.disconnect();
       window.removeEventListener("pointermove", onPointer);
       window.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("pointermove", onDrag);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
       window.removeEventListener("pointerover", onOver);
       window.removeEventListener("scroll", onScrollKick);
       geometry.dispose();

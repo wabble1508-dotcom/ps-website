@@ -10,6 +10,7 @@ import { PromiseSection } from "@/components/PromiseSection";
 import { LivePreviewSection } from "@/components/HeroDemo";
 import { HeroKeynote } from "@/components/HeroKeynote";
 import { PotentialCalculator } from "@/components/PotentialCalculator";
+import { FaqAccordion } from "@/components/FaqAccordion";
 import { SectionHead } from "@/components/SectionHead";
 import { ServicesSection } from "@/components/ServicesSection";
 import { LogoSliderSection } from "@/components/LogoAndReferences";
@@ -254,14 +255,7 @@ const Index = () => {
       <section id="faqs" className="py-20 bg-background">
         <div className="container mx-auto max-w-6xl px-4">
           <SectionHead index="06" kicker="FAQ" title={t("home", "faqTitle")} sub={t("home", "faqDesc")} />
-          <div className="border-t border-border">
-            {faqs.map((faq, i) => (
-              <div key={i} className="grid gap-2 border-b border-border py-7 md:grid-cols-[1fr_1.4fr] md:gap-10">
-                <h3 className="text-lg font-semibold text-foreground">{faq.question}</h3>
-                <p className="text-base leading-relaxed text-muted-foreground">{faq.answer}</p>
-              </div>
-            ))}
-          </div>
+          <FaqAccordion items={faqs} />
           <div className="mt-12 text-center">
             <h3 className="mb-6 text-2xl font-bold">
               {t("home", "faqFooterTitle")}

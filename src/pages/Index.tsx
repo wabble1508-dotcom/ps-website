@@ -11,6 +11,7 @@ import { LivePreviewSection } from "@/components/HeroDemo";
 import { HeroKeynote } from "@/components/HeroKeynote";
 import { PotentialCalculator } from "@/components/PotentialCalculator";
 import { FaqAccordion } from "@/components/FaqAccordion";
+import { ScrollJourney } from "@/components/ScrollJourney";
 import { SectionHead } from "@/components/SectionHead";
 import { ServicesSection } from "@/components/ServicesSection";
 import { LogoSliderSection } from "@/components/LogoAndReferences";
@@ -181,6 +182,9 @@ const Index = () => {
         priceNote={pick("Website ab 49 € im Monat, 0 € Einrichtung, monatlich kündbar.", "Website from €49 a month, €0 setup, cancellable monthly.")}
         previewLabel={language === "tr" ? "Sitenizin önizlemesi" : pick("Vorschau Ihrer Website", "Preview your website")}
       />
+
+      {/* Scroll-Reise: so entsteht eine Website */}
+      <ScrollJourney />
 
       <LivePreviewSection
         title={language === "tr" ? "Siteniz böyle görünebilir" : pick("So könnte Ihre Website aussehen", "This is what your website could look like")}

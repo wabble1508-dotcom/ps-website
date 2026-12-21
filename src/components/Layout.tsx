@@ -16,7 +16,7 @@ export const Layout = () => {
   return (
     <div className="min-h-screen flex flex-col w-full relative">
       <Header />
-      <main className="flex-1 pb-20 lg:pb-0 overflow-x-hidden">
+      <main className="flex-1 pb-20 lg:pb-0 overflow-x-clip">
         <AnimatePresence mode="wait">
           <motion.div
             key={location.pathname}

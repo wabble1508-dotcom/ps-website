@@ -1,0 +1,304 @@
+import { useRef, useState } from "react";
+import { motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform, type MotionValue } from "framer-motion";
+import { Bell, Search, Star } from "lucide-react";
+import { useLanguage } from "@/components/LanguageContext";
+
+// Scroll-Reise „Vom ersten Strich bis zur fertigen App“: Der Bildschirm bleibt stehen, während
+// beim Scrollen eine Beispiel-Website entsteht – Skizze, Design, Code, Handy/App, online & gefunden.
+// Das sind echte Arbeitsschritte, deshalb sind sie nummeriert. Bei „Bewegung reduzieren“: ruhige Liste.
+
+type L = { de: string; en: string; tr: string };
+
+const STEPS: { title: L; text: L }[] = [
+  {
+    title: { de: "Idee & Skizze", en: "Idea & sketch", tr: "Fikir ve eskiz" },
+    text: {
+      de: "Wir hören zu und skizzieren den Aufbau. Was Ihre Kunden suchen, kommt nach oben.",
+      en: "We listen and sketch the structure. What your customers look for goes to the top.",
+      tr: "Dinliyor ve yapıyı çiziyoruz. Müşterilerinizin aradığı şey en üste gelir.",
+    },
+  },
+  {
+    title: { de: "Design", en: "Design", tr: "Tasarım" },
+    text: {
+      de: "Farben, Schrift und Bilder in Ihrem Stil – entworfen für Ihren Betrieb, nicht aus dem Baukasten.",
+      en: "Colours, type and images in your style – designed for your business, not from a site builder.",
+      tr: "Sizin tarzınızda renkler, yazı ve görseller – site oluşturucudan değil, işletmeniz için tasarlandı.",
+    },
+  },
+  {
+    title: { de: "Programmierung", en: "Development", tr: "Programlama" },
+    text: {
+      de: "Sauberer Code: schnell geladen, sicher und für Google und KI-Suchen gut lesbar.",
+      en: "Clean code: fast to load, secure and easy to read for Google and AI search.",
+      tr: "Temiz kod: hızlı yüklenir, güvenlidir, Google ve AI aramaları için kolay okunur.",
+    },
+  },
+  {
+    title: { de: "Handy & App", en: "Mobile & app", tr: "Mobil ve uygulama" },
+    text: {
+      de: "Jede Seite passt sich dem Handy an – auf Wunsch auch als App für iOS und Android.",
+      en: "Every page adapts to phones – and on request as an app for iOS and Android.",
+      tr: "Her sayfa telefona uyum sağlar – isterseniz iOS ve Android uygulaması olarak da.",
+    },
+  },
+  {
+    title: { de: "Online & gefunden", en: "Live & found", tr: "Yayında ve bulunur" },
+    text: {
+      de: "Live geschaltet, bei Google eingetragen – und die ersten Anfragen kommen direkt bei Ihnen an.",
+      en: "Launched, listed on Google – and the first enquiries land straight with you.",
+      tr: "Yayında, Google'a kayıtlı – ve ilk talepler doğrudan size ulaşır.",
+    },
+  },
+];
+
+const UI = {
+  title: { de: "Vom ersten Strich bis zur fertigen App", en: "From the first sketch to the finished app", tr: "İlk çizgiden bitmiş uygulamaya" },
+  sub: {
+    de: "Scrollen Sie durch ein Projekt – so entsteht Ihre Website bei uns.",
+    en: "Scroll through a project – this is how your website comes together.",
+    tr: "Bir projeyi kaydırarak gezin – siteniz bizde böyle oluşur.",
+  },
+  example: { de: "Beispielprojekt", en: "Sample project", tr: "Örnek proje" },
+  notif: { de: "Neue Terminanfrage über die Website", en: "New booking request via the website", tr: "Web sitesinden yeni randevu talebi" },
+  notifSub: { de: "Damenschnitt · Do 10:30", en: "Women's cut · Thu 10:30", tr: "Kadın kesimi · Per 10:30" },
+  tagline: { de: "Schnitt, Farbe und Pflege in Dortmund", en: "Cuts, colour and care in Dortmund", tr: "Dortmund'da kesim, boya ve bakım" },
+  cta: { de: "Termin buchen", en: "Book appointment", tr: "Randevu al" },
+  services: [
+    { de: "Damenschnitt", en: "Women's cut", tr: "Kadın kesimi" },
+    { de: "Balayage", en: "Balayage", tr: "Balyaj" },
+    { de: "Herrenschnitt", en: "Men's cut", tr: "Erkek kesimi" },
+  ] as L[],
+};
+
+const CODE = `<header class="nav">Salon Aylin</header>
+<main>
+  <h1>Salon Aylin</h1>
+  <p>Schnitt, Farbe und Pflege</p>
+  <a href="/termin" class="btn">
+    Termin buchen
+  </a>
+</main>
+<script>
+  bookings.connect("google")
+</script>`;
+
+// Bereich 0…1 des Scrollfortschritts auf 0…1 abbilden
+const useRange = (p: MotionValue<number>, from: number, to: number) => useTransform(p, [from, to], [0, 1], { clamp: true });
+
+export const ScrollJourney = () => {
+  const { language } = useLanguage();
+  const pick = (t: L) => (language === "en" ? t.en : language === "tr" ? t.tr : t.de);
+  const reduce = useReducedMotion();
+  const ref = useRef<HTMLElement>(null);
+  const { scrollYProgress: p } = useScroll({ target: ref, offset: ["start start", "end end"] });
+  const [step, setStep] = useState(0);
+  const [chars, setChars] = useState(0);
+  const [phone, setPhone] = useState(false);
+
+  useMotionValueEvent(p, "change", (v) => {
+    setStep(Math.min(STEPS.length - 1, Math.floor(v * STEPS.length * 0.999)));
+    setChars(Math.round(Math.min(Math.max((v - 0.42) / 0.16, 0), 1) * CODE.length));
+    setPhone(v > 0.62);
+  });
+
+  // 1 Skizze: Umrisse zeichnen sich (von links nach rechts)
+  const sketch = useRange(p, 0.02, 0.17);
+  const sketchClip = useTransform(sketch, (v) => `inset(0 ${100 - v * 100}% 0 0)`);
+  const sketchOpacity = useTransform(p, [0.28, 0.36], [1, 0]);
+  // 2 Design: Farben und Inhalte erscheinen
+  const design = useRange(p, 0.22, 0.36);
+  // 3 Code: Fenster schiebt sich herein und wieder hinaus
+  const codeX = useTransform(p, [0.4, 0.46, 0.6, 0.64], ["110%", "0%", "0%", "110%"]);
+  // 4 Handy: Rahmen wird schmal und runder
+  const narrow = typeof window !== "undefined" && window.innerWidth < 640;
+  const frameW = useTransform(p, [0.6, 0.72], [100, narrow ? 68 : 46]);
+  const frameWidth = useTransform(frameW, (v) => `${v}%`);
+  const frameRadius = useTransform(p, [0.6, 0.72], [14, 36]);
+  // 5 Online: Google-Treffer und Anfrage
+  const google = useRange(p, 0.8, 0.88);
+  const googleY = useTransform(google, [0, 1], [40, 0]);
+  const notif = useRange(p, 0.9, 0.96);
+  const notifY = useTransform(notif, [0, 1], [-30, 0]);
+  const bar = useTransform(p, [0, 1], ["0%", "100%"]);
+
+  if (reduce) {
+    return (
+      <section className="dark bg-[#0a1820] py-20 text-white md:py-24">
+        <div className="container mx-auto max-w-6xl px-4">
+          <h2 className="text-balance text-4xl font-semibold leading-[1.08] md:text-5xl">{pick(UI.title)}</h2>
+          <ol className="mt-10 grid gap-6 md:grid-cols-5">
+            {STEPS.map((s, i) => (
+              <li key={s.title.de}>
+                <span className="text-sm text-[#7ee3ee]">{i + 1}</span>
+                <h3 className="mt-1 font-semibold">{pick(s.title)}</h3>
+                <p className="mt-1 text-sm text-white/70">{pick(s.text)}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+    );
+  }
+
+  const ink = "#3b2328";
+  const accent = "#b4637a";
+
+  return (
+    <section ref={ref} className="dark relative bg-[#0a1820] text-white" style={{ height: "520vh" }}>
+      <div className="sticky top-0 flex h-[100svh] flex-col overflow-hidden pt-20 md:pt-24">
+        <div className="container mx-auto grid h-full max-w-7xl gap-6 px-4 pb-6 lg:grid-cols-[0.8fr_1.2fr] lg:items-center lg:gap-12">
+          {/* Text: aktueller Schritt */}
+          <div className="order-2 lg:order-1">
+            <h2 className="hidden text-balance text-4xl font-semibold leading-[1.08] lg:block lg:text-5xl">{pick(UI.title)}</h2>
+            <p className="mt-4 hidden text-lg text-white/70 lg:block">{pick(UI.sub)}</p>
+            <ol className="mt-2 space-y-1 lg:mt-10">
+              {STEPS.map((s, i) => {
+                const active = i === step;
+                return (
+                  <li key={s.title.de} className={`transition-all duration-500 ${active ? "opacity-100" : "hidden opacity-40 lg:block"}`}>
+                    <div className="flex items-baseline gap-3">
+                      <span className={`text-sm tabular-nums ${active ? "text-[#7ee3ee]" : "text-white/50"}`}>{i + 1}</span>
+                      <h3 className={`font-semibold transition-all duration-500 ${active ? "text-2xl lg:text-3xl" : "text-lg"}`}>{pick(s.title)}</h3>
+                    </div>
+                    <div className={`grid transition-[grid-template-rows] duration-500 ${active ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
+                      <p className="overflow-hidden pl-7 pt-1 text-base text-white/75">{pick(s.text)}</p>
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+            <div className="mt-6 h-1 w-full overflow-hidden rounded-full bg-white/10" aria-hidden="true">
+              <motion.div className="h-full bg-[#7ee3ee]" style={{ width: bar }} />
+            </div>
+          </div>
+
+          {/* Bühne: die entstehende Website */}
+          <div className="relative order-1 flex min-h-0 items-center justify-center lg:order-2" aria-hidden="true">
+            <motion.div
+              className="relative w-full overflow-hidden border border-white/15 bg-[#11222b] shadow-[0_40px_120px_-40px_rgba(126,227,238,0.35)]"
+              style={{ width: frameWidth, borderRadius: frameRadius, maxWidth: 760, aspectRatio: phone ? "9 / 16" : "16 / 10", maxHeight: "62svh" }}
+              layout
+              transition={{ type: "spring", stiffness: 120, damping: 20 }}
+            >
+              {/* Browser-Leiste bzw. Handy-Kerbe */}
+              {phone ? (
+                <div className="mx-auto mt-2 h-4 w-20 rounded-full bg-black/60" />
+              ) : (
+                <div className="flex items-center gap-1.5 border-b border-white/10 px-3 py-2">
+                  <span className="h-2.5 w-2.5 rounded-full bg-white/25" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-white/25" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-white/25" />
+                  <span className="ml-2 rounded bg-white/10 px-2 py-0.5 text-[10px] text-white/60">salon-aylin.de</span>
+                </div>
+              )}
+
+              {/* Seite: Skizze (Umrisse) und Design (Farbe) übereinander */}
+              <div className="relative h-full p-3">
+                <motion.div className="absolute inset-3 rounded-lg" style={{ background: "#f7efea", opacity: design }} />
+                <div className={`relative flex h-full flex-col gap-3 ${phone ? "px-3 pt-3" : "px-4 pt-3"}`}>
+                  {/* Navigation */}
+                  <Block sketchClip={sketchClip} sketchOpacity={sketchOpacity} design={design} className="h-8">
+                    <div className="flex h-full items-center justify-between px-3 text-[11px]" style={{ color: ink }}>
+                      <span style={{ fontFamily: "'Instrument Serif', Georgia, serif", fontSize: 15 }}>Salon Aylin</span>
+                      {!phone && <span className="opacity-60">{UI.services.slice(0, 2).map(pick).join("   ")}</span>}
+                    </div>
+                  </Block>
+                  {/* Hero */}
+                  <Block sketchClip={sketchClip} sketchOpacity={sketchOpacity} design={design} className={phone ? "h-40" : "h-32"}>
+                    <div className="flex h-full flex-col justify-center px-4" style={{ color: ink }}>
+                      <span style={{ fontFamily: "'Instrument Serif', Georgia, serif", fontSize: phone ? 28 : 34, lineHeight: 1 }}>Salon Aylin</span>
+                      <span className="mt-1 text-[11px] opacity-70">{pick(UI.tagline)}</span>
+                      <span className="mt-2 w-fit rounded px-2.5 py-1 text-[11px] font-semibold text-white" style={{ background: accent }}>
+                        {pick(UI.cta)}
+                      </span>
+                    </div>
+                  </Block>
+                  {/* Karten: am Laptop nebeneinander, am Handy untereinander */}
+                  <div className={`grid gap-2 ${phone ? "grid-cols-1" : "grid-cols-3"}`}>
+                    {UI.services.map((s) => (
+                      <motion.div key={s.de} layout transition={{ type: "spring", stiffness: 140, damping: 20 }}>
+                        <Block sketchClip={sketchClip} sketchOpacity={sketchOpacity} design={design} className="h-12" soft>
+                          <div className="flex h-full items-center px-3 text-[11px] font-medium" style={{ color: ink }}>
+                            {pick(s)}
+                          </div>
+                        </Block>
+                      </motion.div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Code-Fenster */}
+              <motion.div
+                className="absolute bottom-3 right-3 top-12 w-[62%] overflow-hidden rounded-lg border border-white/15 bg-[#0b141a]/95 p-3 font-mono text-[10px] leading-relaxed text-[#9fe7ee] shadow-2xl md:text-[11px]"
+                style={{ x: codeX }}
+                translate="no"
+              >
+                <pre className="whitespace-pre-wrap">
+                  {CODE.slice(0, chars)}
+                  <span className="animate-pulse">▍</span>
+                </pre>
+              </motion.div>
+            </motion.div>
+
+            {/* Google-Treffer */}
+            <motion.div
+              className="glass absolute bottom-[4%] left-0 w-[min(320px,80%)] rounded-xl p-3 text-left text-xs sm:left-[2%]"
+              style={{ opacity: google, y: googleY }}
+            >
+              <div className="flex items-center gap-2 text-white/70">
+                <Search className="h-3.5 w-3.5" /> friseur dortmund
+              </div>
+              <p className="mt-2 text-[11px] text-white/60">salon-aylin.de</p>
+              <p className="font-semibold text-[#9ec9ff]">Salon Aylin – Friseur in Dortmund-Mitte</p>
+              <p className="mt-0.5 flex items-center gap-1 text-white/70">
+                <Star className="h-3 w-3 fill-amber-400 text-amber-400" /> {pick(UI.example)}
+              </p>
+            </motion.div>
+            {/* Neue Anfrage */}
+            <motion.div
+              className="glass absolute right-0 top-[2%] flex w-[min(300px,78%)] items-center gap-3 rounded-xl p-3 text-xs sm:right-[2%]"
+              style={{ opacity: notif, y: notifY }}
+            >
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#10B981]">
+                <Bell className="h-4 w-4 text-white" />
+              </span>
+              <span>
+                <span className="block font-semibold text-white">{pick(UI.notif)}</span>
+                <span className="block text-white/60">{pick(UI.notifSub)}</span>
+              </span>
+            </motion.div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+// Ein Seiten-Baustein: gestrichelter Umriss (Skizze) und gefüllte Fläche (Design) übereinander
+const Block = ({
+  children,
+  className = "",
+  sketchClip,
+  sketchOpacity,
+  design,
+  soft = false,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  sketchClip: MotionValue<string>;
+  sketchOpacity: MotionValue<number>;
+  design: MotionValue<number>;
+  soft?: boolean;
+}) => (
+  <div className={`relative ${className}`}>
+    <motion.div
+      className="absolute inset-0 rounded-md border-2 border-dashed border-[#7ee3ee]/80"
+      style={{ clipPath: sketchClip, opacity: sketchOpacity }}
+    />
+    <motion.div className="absolute inset-0 rounded-md" style={{ opacity: design, background: soft ? "#ecdcd5" : "transparent" }}>
+      {children}
+    </motion.div>
+  </div>
+);

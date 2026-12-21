@@ -8,6 +8,8 @@ import {
   Check,
 
   FileSpreadsheet,
+  Mail,
+  MapPin,
   MessageCircle,
   Phone,
   PhoneMissed,
@@ -22,7 +24,7 @@ import { useContactForm } from "@/components/ContactFormDialog";
 import { AppIcon } from "@/components/three/HeroScene3D";
 import { Phone3D } from "@/components/three/Phone3D";
 import { AppScene, FlowScene, SearchScene } from "@/components/ServiceScenes";
-import { PHONE, WHATSAPP_URL } from "@/components/ContactSection";
+import { EMAIL, PHONE, PHONE_LABEL, WHATSAPP_URL } from "@/components/ContactSection";
 import { CLIENT_LOGOS } from "@/components/LogoAndReferences";
 import { activeSocialLinks } from "../../../server/socialLinks";
 import { BRAND } from "./Brand";
@@ -68,7 +70,7 @@ const Kicker = ({ children, tone = "teal" }: { children: ReactNode; tone?: "teal
 );
 
 const H = ({ children, className = "text-[#0b1f2a]" }: { children: ReactNode; className?: string }) => (
-  <h2 className={`mt-3 text-balance text-3xl font-bold leading-[1.04] sm:text-4xl lg:text-5xl ${className}`}>{children}</h2>
+  <h2 className={`mt-3 text-balance text-[2rem] font-bold leading-[1.03] tracking-tight sm:text-5xl lg:text-6xl ${className}`}>{children}</h2>
 );
 
 const useStep = (t: MotionValue<number>, steps: number) => {
@@ -209,11 +211,12 @@ export const StartStation = ({ title, subtitle }: { title: string; subtitle: str
 
 /* 1 Problem */
 const CHAOS = [
-  { k: "missed", x: -8, y: 4, r: -8, z: 120 },
-  { k: "note", x: 58, y: -6, r: 7, z: -160 },
-  { k: "noSite", x: 2, y: 58, r: 5, z: -60 },
-  { k: "notFound", x: 54, y: 52, r: -6, z: 180 },
-  { k: "excel", x: 26, y: 28, r: 3, z: -260 },
+  { k: "missed", x: -4, y: 2, r: -7, z: 140 },
+  { k: "note", x: 60, y: -4, r: 8, z: -140 },
+  { k: "wa", x: 30, y: 24, r: -3, z: 40 },
+  { k: "noSite", x: 0, y: 66, r: 5, z: -40 },
+  { k: "notFound", x: 50, y: 58, r: -6, z: 200 },
+  { k: "excel", x: 8, y: 40, r: 3, z: -280 },
 ];
 export const ProblemStation = ({ t }: SP) => {
   const pick = usePick();
@@ -221,62 +224,68 @@ export const ProblemStation = ({ t }: SP) => {
   const spinY = useTransform(t, [0, 1], [-28, 28]);
   const items: Record<string, ReactNode> = {
     missed: (
-      <div className="flex items-center gap-2.5 rounded-2xl border border-[#ff3b30]/25 bg-white px-4 py-3 shadow-xl">
-        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#ff3b30] text-white"><PhoneMissed className="h-4 w-4" /></span>
-        <span className="text-sm font-semibold">7× {pick({ de: "Verpasster Anruf", en: "Missed call", tr: "Cevapsız arama" })}</span>
+      <div className="flex items-center gap-3 rounded-2xl bg-white px-5 py-4 text-[#0b1f2a] shadow-2xl ring-2 ring-[#ff3b30]">
+        <motion.span animate={{ rotate: [0, -14, 14, -10, 0] }} transition={{ duration: 0.6, repeat: Infinity, repeatDelay: 0.6 }} className="flex h-11 w-11 items-center justify-center rounded-full bg-[#ff3b30] text-white"><PhoneMissed className="h-5 w-5" /></motion.span>
+        <span className="text-base font-bold sm:text-lg">7× {pick({ de: "Verpasster Anruf", en: "Missed call", tr: "Cevapsız arama" })}</span>
       </div>
     ),
     note: (
-      <div className="w-44 bg-[#ffe066] p-4 text-sm font-semibold text-[#5c4400] shadow-xl" style={{ fontFamily: "'Bricolage Grotesque', system-ui" }}>
+      <div className="w-48 bg-[#ffe066] p-4 text-base font-bold text-[#5c4400] shadow-2xl sm:w-52" style={{ fontFamily: "'Bricolage Grotesque', system-ui" }}>
         <StickyNote className="mb-1 h-4 w-4 opacity-60" />
         {pick({ de: "Termin Do?? zurückrufen!", en: "Appt Thu?? call back!", tr: "Per randevu?? geri ara!" })}
       </div>
     ),
     noSite: (
-      <div className="rounded-2xl bg-white px-4 py-3 text-sm font-semibold shadow-xl">
+      <div className="rounded-2xl bg-white px-5 py-4 text-base font-bold text-[#0b1f2a] shadow-2xl">
         <span className="text-[#ff3b30]">404</span> {pick({ de: "Keine eigene Website", en: "No website of your own", tr: "Kendi web siteniz yok" })}
       </div>
     ),
     notFound: (
-      <div className="flex items-center gap-2 rounded-2xl bg-white px-4 py-3 text-sm font-semibold shadow-xl">
-        <SearchX className="h-5 w-5 text-[#ff3b30]" /> {pick({ de: "Bei Google nicht gefunden", en: "Not found on Google", tr: "Google'da bulunamadı" })}
+      <div className="flex items-center gap-2.5 rounded-2xl bg-white px-5 py-4 text-base font-bold text-[#0b1f2a] shadow-2xl">
+        <SearchX className="h-6 w-6 text-[#ff3b30]" /> {pick({ de: "Bei Google nicht gefunden", en: "Not found on Google", tr: "Google'da bulunamadı" })}
+      </div>
+    ),
+    wa: (
+      <div className="flex items-center gap-3 rounded-2xl bg-[#25d366] px-5 py-3.5 text-white shadow-2xl">
+        <MessageCircle className="h-6 w-6" />
+        <span className="text-base font-bold">{pick({ de: "23 ungelesene Nachrichten", en: "23 unread messages", tr: "23 okunmamış mesaj" })}</span>
       </div>
     ),
     excel: (
-      <div className="flex items-center gap-2 rounded-2xl bg-white px-4 py-3 shadow-xl">
+      <div className="flex items-center gap-2 rounded-2xl bg-white px-4 py-3 shadow-2xl">
         <FileSpreadsheet className="h-5 w-5 text-[#1d6f42]" />
-        <span className="font-mono text-xs text-[#3d5560]">{pick({ de: "Kundenliste_alt_final2.xlsx", en: "customers_old_final2.xlsx", tr: "musteriler_eski_son2.xlsx" })}</span>
+        <span className="font-mono text-sm text-[#1f3440]">{pick({ de: "Kundenliste_alt_final2.xlsx", en: "customers_old_final2.xlsx", tr: "musteriler_eski_son2.xlsx" })}</span>
       </div>
     ),
   };
   const missed = useTransform(t, [0, 0.5], [1, 7]);
   const missedTxt = useTransform(missed, (v) => `${Math.round(v)}×`);
   return (
-    <div className="grid w-[min(1100px,92vw)] items-center gap-6 lg:grid-cols-[0.9fr_1.1fr]">
+    <div className="grid w-[min(1240px,94vw)] items-center gap-6 lg:grid-cols-[0.95fr_1.05fr] lg:gap-10">
       <div className="relative">
         <motion.span
           aria-hidden
-          className="absolute -left-10 -top-10 h-40 w-40 rounded-full bg-[#ff3b30]/30 blur-3xl"
+          className="absolute -left-10 -top-10 h-52 w-52 rounded-full bg-[#ff3b30]/35 blur-3xl"
           animate={{ scale: [1, 1.25, 1], opacity: [0.5, 0.9, 0.5] }}
           transition={{ duration: 1.6, repeat: Infinity }}
         />
         <div className="relative">
           <Kicker tone="red">{pick({ de: "Kennen Sie das?", en: "Sound familiar?", tr: "Tanıdık geliyor mu?" })}</Kicker>
           <H className="text-white">{pick({ de: "Anrufe gehen verloren, Kunden finden Sie nicht", en: "Calls get lost, customers can't find you", tr: "Aramalar kayboluyor, müşteriler sizi bulamıyor" })}</H>
-          <p className="mt-4 text-white/70 sm:text-lg">
+          <p className="mt-4 text-base font-medium text-[#d7e3e8] sm:mt-5 sm:text-xl">
             {pick({
               de: "Termine auf Zetteln, Listen in alten Dateien, keine Website – und bei Google steht die Konkurrenz oben.",
               en: "Appointments on paper, lists in old files, no website – and competitors rank first on Google.",
               tr: "Kâğıtta randevular, eski dosyalarda listeler, web sitesi yok – ve Google'da rakipler üstte.",
             })}
           </p>
-          <div className="mt-5 inline-flex items-baseline gap-2 rounded-full border border-[#ff3b30]/40 px-4 py-1.5 text-white">
-            <motion.span className="font-mono text-2xl font-bold text-[#ff6b5e]">{missedTxt}</motion.span>
-            <span className="text-sm text-white/70">{pick({ de: "verpasst – allein heute (Beispiel)", en: "missed – today alone (example)", tr: "kaçırıldı – sadece bugün (örnek)" })}</span>
+          <div className="mt-5 inline-flex items-baseline gap-3 rounded-2xl bg-[#ff3b30] px-4 py-2.5 sm:mt-6 sm:px-5 sm:py-3 text-white shadow-[0_20px_50px_-20px_rgba(255,59,48,0.8)]">
+            <motion.span className="font-mono text-3xl font-bold sm:text-4xl">{missedTxt}</motion.span>
+            <span className="text-base font-semibold">{pick({ de: "verpasst – allein heute (Beispiel)", en: "missed – today alone (example)", tr: "kaçırıldı – sadece bugün (örnek)" })}</span>
           </div>
         </div>
       </div>
-      <motion.div className="relative h-64 sm:h-80" style={{ opacity: calm, perspective: 900 }}>
+      <motion.div className="relative h-44 origin-top-left scale-[0.72] sm:h-[440px] sm:scale-100" style={{ opacity: calm, perspective: 900 }}>
         <motion.div className="absolute inset-0 [transform-style:preserve-3d]" style={{ rotateY: spinY, rotateX: 10 }}>
           {CHAOS.map((c, i) => (
             <motion.div
@@ -299,28 +308,29 @@ export const ProblemStation = ({ t }: SP) => {
 export const SolutionStation = ({ t }: SP) => {
   const pick = usePick();
   const cards = [
-    { scene: <SearchScene />, title: { de: "Websites & SEO", en: "Websites & SEO", tr: "Web siteleri ve SEO" }, price: { de: "Gefunden werden", en: "Get found", tr: "Bulunun" }, to: "/webseiten", tone: "from-[#2bb3bf] to-[#0f7c86]", tilt: "lg:[transform:rotateY(24deg)_translateZ(-60px)]" },
-    { scene: <AppScene />, title: { de: "App-Entwicklung", en: "App development", tr: "Uygulama geliştirme" }, price: { de: "Ihre App im Store", en: "Your app in the store", tr: "Uygulamanız mağazada" }, to: "/app-entwicklung", tone: "from-[#16878b] to-[#0a5261]", tilt: "lg:[transform:translateZ(40px)_translateY(-18px)]" },
-    { scene: <FlowScene />, title: { de: "Software & Automatisierung", en: "Software & automation", tr: "Yazılım ve otomasyon" }, price: { de: "Zeit sparen", en: "Save time", tr: "Zaman kazanın" }, to: "/software-entwicklung", tone: "from-[#3d5468] to-[#283442]", tilt: "lg:[transform:rotateY(-24deg)_translateZ(-60px)]" },
+    { scene: <SearchScene />, title: { de: "Websites & SEO", en: "Websites & SEO", tr: "Web siteleri ve SEO" }, price: { de: "Gefunden werden", en: "Get found", tr: "Bulunun" }, text: { de: "Schnelle Website, die bei Google und in KI-Suchen auftaucht.", en: "A fast website that shows up on Google and in AI search.", tr: "Google ve yapay zekâ aramalarında çıkan hızlı web sitesi." }, to: "/webseiten", tone: "from-[#2bb3bf] to-[#0f7c86]", tilt: "lg:[transform:rotateY(24deg)_translateZ(-60px)]" },
+    { scene: <AppScene />, title: { de: "App-Entwicklung", en: "App development", tr: "Uygulama geliştirme" }, price: { de: "Ihre App im Store", en: "Your app in the store", tr: "Uygulamanız mağazada" }, text: { de: "Eigene App für iPhone und Android, mit Buchung und Nachrichten.", en: "Your own app for iPhone and Android, with booking and messages.", tr: "Randevu ve mesajlaşmalı, iPhone ve Android için kendi uygulamanız." }, to: "/app-entwicklung", tone: "from-[#16878b] to-[#0a5261]", tilt: "lg:[transform:translateZ(40px)_translateY(-18px)]" },
+    { scene: <FlowScene />, title: { de: "Software & Automatisierung", en: "Software & automation", tr: "Yazılım ve otomasyon" }, price: { de: "Zeit sparen", en: "Save time", tr: "Zaman kazanın" }, text: { de: "Anfragen, Termine und Kundendaten laufen automatisch zusammen.", en: "Inquiries, appointments and customer data flow together automatically.", tr: "Talepler, randevular ve müşteri verileri otomatik olarak bir araya gelir." }, to: "/software-entwicklung", tone: "from-[#3d5468] to-[#283442]", tilt: "lg:[transform:rotateY(-24deg)_translateZ(-60px)]" },
   ];
   return (
-    <div className="w-[min(1180px,92vw)]">
-      <div className="mb-6 text-center">
+    <div className="w-[min(1280px,94vw)]">
+      <div className="mb-8 text-center">
         <Kicker>{pick({ de: "Die Lösung", en: "The solution", tr: "Çözüm" })}</Kicker>
         <H>{pick({ de: "Website, App und Software – aus einer Hand", en: "Website, app and software – from one source", tr: "Web sitesi, uygulama ve yazılım – tek elden" })}</H>
       </div>
-      <div className="grid gap-4 sm:grid-cols-3 [transform-style:preserve-3d]" style={{ perspective: 1400 }}>
+      <div className="grid gap-5 sm:grid-cols-3 [transform-style:preserve-3d]" style={{ perspective: 1400 }}>
         {cards.map((c, i) => (
           <FanCard key={c.to} i={i} t={t} className={i > 0 ? "hidden sm:block" : ""}>
             <Link to={c.to} className="group block">
-              <div className={`rounded-[26px] bg-gradient-to-br ${c.tone} p-[3px] shadow-[0_40px_90px_-40px_rgba(11,31,42,0.6)]`}>
-                <div className="rounded-[23px] bg-white p-4 sm:p-5">
-                  <div className="flex h-40 items-center justify-center">{c.scene}</div>
+              <div className={`rounded-[28px] bg-gradient-to-br ${c.tone} p-[4px] shadow-[0_40px_90px_-40px_rgba(11,31,42,0.6)]`}>
+                <div className="rounded-[24px] bg-white p-5 sm:p-6">
+                  <div className={`flex h-44 items-center justify-center rounded-2xl bg-gradient-to-br ${c.tone} sm:h-52`}><div className="scale-110 rounded-2xl bg-white/95 p-2 shadow-lg">{c.scene}</div></div>
                   <div className="mt-3 flex items-center justify-between">
-                    <h3 className="text-xl font-semibold text-[#0b1f2a]">{pick(c.title)}</h3>
-                    <ArrowUpRight className="h-5 w-5 text-[#3d5560] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                    <h3 className="text-2xl font-bold text-[#0b1f2a]">{pick(c.title)}</h3>
+                    <ArrowUpRight className="h-6 w-6 text-[#0f7c86] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                   </div>
-                  <span className={`mt-2 inline-block rounded-full bg-gradient-to-r ${c.tone} px-3 py-1 text-sm font-semibold text-white`}>{pick(c.price)}</span>
+                  <p className="mt-2 text-base font-medium text-[#1f3440]">{pick(c.text)}</p>
+                  <span className={`mt-4 inline-block rounded-full bg-gradient-to-r ${c.tone} px-4 py-1.5 text-sm font-bold text-white`}>{pick(c.price)}</span>
                 </div>
               </div>
             </Link>
@@ -372,23 +382,23 @@ export const AppStation = ({ t }: SP) => {
     { de: "Und die Buchungen kommen", en: "And the bookings arrive", tr: "Ve rezervasyonlar gelir" },
   ];
   return (
-    <div className="grid w-[min(1100px,92vw)] items-center gap-4 lg:grid-cols-[1fr_auto]">
-      <div className="order-2 rounded-[28px] border border-white/10 bg-[#101c23] p-5 shadow-[0_0_80px_-20px_rgba(43,179,191,0.45)] sm:p-8 lg:order-1">
+    <div className="grid w-[min(1180px,94vw)] items-center gap-4 lg:grid-cols-[1fr_auto] lg:gap-10">
+      <div className="order-2 rounded-[28px] border-2 border-[#2bb3bf]/40 bg-[#101c23] p-5 shadow-[0_0_80px_-20px_rgba(43,179,191,0.45)] sm:p-8 lg:order-1">
         <Kicker tone="mint">{pick({ de: "App-Entwicklung", en: "App development", tr: "Uygulama geliştirme" })}</Kicker>
         <H className="text-white">{pick({ de: "So kommt Ihre App in den App Store", en: "How your app gets into the App Store", tr: "Uygulamanız App Store'a böyle girer" })}</H>
-        <ol className="mt-5 space-y-2">
+        <ol className="mt-6 space-y-2.5 sm:space-y-3">
           {labels.map((l, i) => (
-            <li key={l.de} className={`flex items-center gap-3 transition-all duration-300 ${i === step ? "text-white" : i < step ? "text-white/70" : "text-white/30"}`}>
-              <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold transition-colors ${i < step ? "bg-[#30d158] text-white" : i === step ? "bg-[#2bb3bf] text-[#0b141a]" : "bg-white/10"}`}>
+            <li key={l.de} className={`flex items-center gap-3 transition-all duration-300 ${i === step ? "text-white" : i < step ? "text-[#bff3f6]" : "text-[#7d97a3]"}`}>
+              <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold transition-colors ${i < step ? "bg-[#30d158] text-white" : i === step ? "bg-[#2bb3bf] text-[#0b141a]" : "bg-white/15 text-white"}`}>
                 {i < step ? <Check className="h-4 w-4" /> : i + 1}
               </span>
-              <span className={`font-semibold ${i === step ? "text-lg" : "text-sm"}`}>{pick(l)}</span>
+              <span className={`font-semibold ${i === step ? "text-xl sm:text-2xl" : "text-base sm:text-lg"}`}>{pick(l)}</span>
             </li>
           ))}
         </ol>
-        <p className="mt-4 text-xs text-white/50">{pick({ de: "Auf Wunsch auch für Android.", en: "Android too, on request.", tr: "İsterseniz Android için de." })}</p>
+        <p className="mt-5 text-sm font-medium text-[#bff3f6]">{pick({ de: "Auf Wunsch auch für Android.", en: "Android too, on request.", tr: "İsterseniz Android için de." })}</p>
       </div>
-      <div className="order-1 flex h-[250px] justify-center sm:h-[400px] lg:order-2 lg:h-auto">
+      <div className="order-1 hidden h-[400px] justify-center sm:flex lg:order-2 lg:h-auto">
       <div className="origin-top scale-[0.47] sm:scale-75 lg:scale-100" style={{ perspective: 1200 }}>
         <Phone3D width={250} rotateY={rotY} rotateX={6}>
           <AnimatePresence mode="popLayout" initial={false}>
@@ -644,90 +654,114 @@ export const AboutStation = () => {
   );
 };
 
-/* 7 Zusagen: jede Zusage als eigenes Ding – Schild, Stempel, Uhr, Ausweis */
+/* 7 Zusagen: vier große, kräftige Dinge – Schild, Stempel, Uhr, Ausweis */
 export const PromiseStation = () => {
   const pick = usePick();
+  const cap = "mt-2 text-center text-sm font-semibold text-[#0b1f2a] sm:mt-4 sm:text-lg";
   return (
-    <div className="w-[min(1100px,92vw)]">
-      <div className="mb-8 text-center">
+    <div className="w-[min(1240px,94vw)]">
+      <div className="mb-6 text-center sm:mb-14">
         <Kicker>{pick({ de: "Darauf können Sie sich verlassen", en: "What you can count on", tr: "Güvenebileceğiniz şeyler" })}</Kicker>
         <H>{pick({ de: "Persönlich, schnell und aus einer Hand", en: "Personal, fast and from one source", tr: "Kişisel, hızlı ve tek elden" })}</H>
       </div>
-      <div className="grid grid-cols-2 items-center justify-items-center gap-5 lg:grid-cols-4">
+      <div className="grid grid-cols-2 items-start justify-items-center gap-x-4 gap-y-5 sm:gap-y-10 lg:grid-cols-4 lg:gap-8">
         {/* Hängeschild */}
-        <motion.div animate={{ rotate: [-6, -2, -6] }} transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }} className="relative origin-top">
-          <span aria-hidden className="absolute -top-7 left-1/4 h-7 w-0.5 bg-[#0b1f2a]/40" />
-          <span aria-hidden className="absolute -top-7 right-1/4 h-7 w-0.5 bg-[#0b1f2a]/40" />
-          <div className="w-40 rounded-xl bg-[#0b1f2a] px-4 py-4 text-white shadow-xl sm:w-44">
-            <div className="text-xl font-semibold leading-tight sm:text-2xl">{pick({ de: "Aus einer Hand", en: "One source", tr: "Tek elden" })}</div>
-            <div className="mt-1 text-xs text-white/70">{pick({ de: "Website, App und Software", en: "Website, app and software", tr: "Web sitesi, uygulama ve yazılım" })}</div>
-          </div>
-        </motion.div>
+        <div className="flex flex-col items-center">
+          <motion.div animate={{ rotate: [-5, -1, -5] }} transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }} className="relative mt-6 origin-top sm:mt-8">
+            <span aria-hidden className="absolute -top-8 left-1/4 h-8 w-1 rounded bg-[#0b1f2a]" />
+            <span aria-hidden className="absolute -top-8 right-1/4 h-8 w-1 rounded bg-[#0b1f2a]" />
+            <div className="flex h-24 w-36 flex-col justify-center rounded-2xl bg-[#0b1f2a] px-4 sm:h-40 sm:w-52 sm:px-5 text-white shadow-[0_30px_60px_-25px_rgba(11,31,42,0.8)]">
+              <div className="text-xl font-bold leading-tight sm:text-3xl">{pick({ de: "Aus einer Hand", en: "One source", tr: "Tek elden" })}</div>
+              <div className="mt-2 h-1 w-10 rounded bg-[#2bb3bf]" />
+            </div>
+          </motion.div>
+          <p className={cap}>{pick({ de: "Website, App und Software", en: "Website, app and software", tr: "Web sitesi, uygulama ve yazılım" })}</p>
+        </div>
         {/* Stempel */}
-        <motion.div animate={{ scale: [1, 1.04, 1] }} transition={{ duration: 2.4, repeat: Infinity }} className="flex h-36 w-36 rotate-[10deg] flex-col items-center justify-center rounded-full border-[5px] border-double border-[#0a5261] text-center text-[#0a5261] sm:h-40 sm:w-40">
-          <div className="text-xs font-bold">{pick({ de: "Persönlich aus", en: "Personally from", tr: "Kişisel olarak" })}</div>
-          <div className="text-2xl font-bold">Dortmund</div>
-          <div className="text-[11px] font-semibold">{pick({ de: "für ganz Deutschland", en: "for all of Germany", tr: "tüm Almanya için" })}</div>
-        </motion.div>
+        <div className="flex flex-col items-center">
+          <motion.div animate={{ scale: [1, 1.05, 1] }} transition={{ duration: 2.4, repeat: Infinity }} className="flex h-28 w-28 rotate-[-8deg] items-center justify-center rounded-full bg-[#0f7c86] shadow-[0_30px_60px_-25px_rgba(15,124,134,0.9)] sm:h-48 sm:w-48">
+            <div className="flex h-[86%] w-[86%] flex-col items-center justify-center rounded-full border-[3px] border-dashed border-white/80 text-center text-white">
+              <div className="text-[11px] font-bold sm:text-sm">{pick({ de: "Persönlich aus", en: "Personally from", tr: "Kişisel olarak" })}</div>
+              <div className="text-xl font-bold sm:text-3xl">Dortmund</div>
+            </div>
+          </motion.div>
+          <p className={cap}>{pick({ de: "für ganz Deutschland", en: "for all of Germany", tr: "tüm Almanya için" })}</p>
+        </div>
         {/* Uhr */}
         <div className="flex flex-col items-center">
-          <div className="relative h-32 w-32 rounded-full border-[6px] border-[#0f7c86] bg-white shadow-lg sm:h-36 sm:w-36">
+          <div className="relative h-28 w-28 rounded-full border-[6px] sm:border-[8px] border-[#0f7c86] bg-white shadow-[0_30px_60px_-25px_rgba(11,31,42,0.6)] sm:h-48 sm:w-48">
             {Array.from({ length: 12 }, (_, i) => (
-              <span key={i} className="absolute left-1/2 top-1/2 h-full w-0.5" style={{ transform: `translate(-50%,-50%) rotate(${i * 30}deg)` }}>
-                <span className="block h-2 w-0.5 bg-[#0b1f2a]/40" />
+              <span key={i} className="absolute left-1/2 top-1/2 h-full w-1" style={{ transform: `translate(-50%,-50%) rotate(${i * 30}deg)` }}>
+                <span className={`mx-auto block w-1 rounded bg-[#0b1f2a] ${i % 3 === 0 ? "h-3.5" : "h-2"}`} />
               </span>
             ))}
-            <motion.span className="absolute bottom-1/2 left-1/2 h-[38%] w-1 origin-bottom -translate-x-1/2 rounded bg-[#0b1f2a]" animate={{ rotate: 360 }} transition={{ duration: 6, repeat: Infinity, ease: "linear" }} />
-            <span className="absolute left-1/2 top-1/2 flex -translate-x-1/2 translate-y-3 text-xl font-bold text-[#0f7c86]">24 h</span>
+            <motion.span className="absolute bottom-1/2 left-1/2 h-[36%] w-1.5 origin-bottom -translate-x-1/2 rounded bg-[#0b1f2a]" animate={{ rotate: 360 }} transition={{ duration: 6, repeat: Infinity, ease: "linear" }} />
+            <span className="absolute left-1/2 top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#0f7c86]" />
+            <span className="absolute left-1/2 top-[62%] -translate-x-1/2 text-lg font-bold text-[#0f7c86] sm:text-3xl">24 h</span>
           </div>
-          <div className="mt-2 text-center text-xs text-[#3d5560]">{pick({ de: "Antwort an Werktagen", en: "reply on working days", tr: "iş günlerinde yanıt" })}</div>
+          <p className={cap}>{pick({ de: "Antwort an Werktagen", en: "reply on working days", tr: "iş günlerinde yanıt" })}</p>
         </div>
         {/* Ausweis */}
-        <motion.div animate={{ rotate: [6, 2, 6] }} transition={{ duration: 3.4, repeat: Infinity, ease: "easeInOut" }} className="relative origin-top">
-          <span aria-hidden className="absolute -top-8 left-1/2 h-8 w-1 -translate-x-1/2 bg-[#0f7c86]" />
-          <div className="w-36 rounded-2xl bg-white p-4 text-center shadow-xl ring-1 ring-[#0b1f2a]/10 sm:w-40">
-            <div className="mx-auto h-2 w-10 rounded-full bg-[#0b1f2a]/15" />
-            <div className="mt-3 text-5xl font-semibold text-[#0b1f2a]">1</div>
-            <div className="mt-1 text-xs text-[#3d5560]">{pick({ de: "fester Ansprechpartner", en: "fixed contact person", tr: "sabit muhatap" })}</div>
-          </div>
-        </motion.div>
+        <div className="flex flex-col items-center">
+          <motion.div animate={{ rotate: [5, 1, 5] }} transition={{ duration: 3.4, repeat: Infinity, ease: "easeInOut" }} className="relative mt-6 origin-top sm:mt-8">
+            <span aria-hidden className="absolute -top-8 left-1/2 h-8 w-2 -translate-x-1/2 rounded bg-[#0f7c86]" />
+            <div className="w-28 overflow-hidden rounded-2xl bg-white text-center shadow-[0_30px_60px_-25px_rgba(11,31,42,0.6)] ring-2 ring-[#0b1f2a] sm:w-44">
+              <div className="bg-[#0f7c86] py-2 text-sm font-bold text-white">PS</div>
+              <div className="py-2 text-5xl font-bold text-[#0b1f2a] sm:py-3 sm:text-7xl">1</div>
+            </div>
+          </motion.div>
+          <p className={cap}>{pick({ de: "fester Ansprechpartner", en: "fixed contact person", tr: "sabit muhatap" })}</p>
+        </div>
       </div>
     </div>
   );
 };
 
-/* 8 Kontakt: Ziel der Reise, auf Petrol, mit Lichtring */
+/* 8 Kontakt: Ziel der Reise, auf Petrol – links die Aufforderung, rechts eine Visitenkarte */
 export const ContactStation = () => {
   const pick = usePick();
   const { openForm } = useContactForm();
   return (
-    <div className="relative w-[min(900px,92vw)] text-center">
-      <motion.span aria-hidden className="absolute left-1/2 top-1/2 h-[130%] w-[130%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/25" animate={{ scale: [0.9, 1.05, 0.9], opacity: [0.3, 0.7, 0.3] }} transition={{ duration: 4, repeat: Infinity }} />
-      <div className="relative">
-        <img src={BRAND.mark} alt="PS Professional Solutions" decoding="async" className="mx-auto mb-5 h-16 w-auto [filter:brightness(0)_invert(1)] sm:h-20" />
-        <p className="text-sm font-semibold text-[#bff3f6]">{pick({ de: "Ihr nächster Schritt", en: "Your next step", tr: "Bir sonraki adımınız" })}</p>
-        <h2 className="mt-2 text-balance text-4xl font-semibold leading-[1.02] text-white sm:text-7xl">
+    <div className="grid w-[min(1180px,94vw)] items-center gap-5 sm:gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12">
+      <div className="text-center lg:text-left">
+        <p className="inline-flex items-center rounded-full bg-white px-3 py-1 text-sm font-bold text-[#0a5261]">{pick({ de: "Ihr nächster Schritt", en: "Your next step", tr: "Bir sonraki adımınız" })}</p>
+        <h2 className="mt-3 text-balance text-[2.1rem] font-bold leading-[1] tracking-tight text-white sm:mt-4 sm:text-7xl">
           {pick({ de: "Lassen Sie uns Ihr Projekt starten", en: "Let's start your project", tr: "Projenizi başlatalım" })}
         </h2>
-        <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-          <button type="button" data-cursor={pick({ de: "Los geht's", en: "Let's go", tr: "Başlayalım" })} onClick={() => openForm("contact", "Welt – Kontakt")} className="h-14 rounded-xl bg-white px-8 text-lg font-semibold text-[#0b1f2a] transition-colors hover:bg-[#bff3f6]">
+        <div className="mt-5 flex flex-col gap-2.5 sm:mt-8 sm:flex-row sm:justify-center sm:gap-3 lg:justify-start">
+          <button type="button" data-cursor={pick({ de: "Los geht's", en: "Let's go", tr: "Başlayalım" })} onClick={() => openForm("contact", "Welt – Kontakt")} className="h-12 rounded-xl bg-white px-8 text-lg font-bold sm:h-14 text-[#0b1f2a] shadow-[0_20px_40px_-20px_rgba(0,0,0,0.5)] transition-colors hover:bg-[#bff3f6]">
             {pick({ de: "Angebot anfragen", en: "Request a quote", tr: "Teklif iste" })}
           </button>
-          <a href={WHATSAPP_URL} target="_blank" rel="noopener" className="inline-flex h-14 items-center justify-center gap-2 rounded-xl bg-[#25d366] px-6 font-semibold text-white">
+          <a href={WHATSAPP_URL} target="_blank" rel="noopener" className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[#25d366] px-6 text-lg font-bold sm:h-14 text-white">
             <MessageCircle className="h-5 w-5" /> WhatsApp
           </a>
-          <a href={`tel:${PHONE}`} className="inline-flex h-14 items-center justify-center gap-2 rounded-xl border border-white/40 px-6 font-semibold text-white hover:bg-white/10">
-            <Phone className="h-5 w-5" /> {pick({ de: "Anrufen", en: "Call", tr: "Ara" })}
-          </a>
         </div>
-        <div className="mt-6 flex flex-col items-center gap-2">
-          <span className="text-sm text-white/80">{pick({ de: "Folgen Sie uns", en: "Follow us", tr: "Bizi takip edin" })}</span>
-          <SocialRow dark />
-        </div>
-        <p className="mt-5 text-sm">
-          <Link to="/termin" className="font-semibold text-white underline decoration-white/40 underline-offset-4 hover:decoration-white">{pick({ de: "Oder direkt einen Termin buchen", en: "Or book an appointment directly", tr: "Ya da doğrudan randevu alın" })}</Link>
+        <p className="mt-4 text-base sm:mt-5">
+          <Link to="/termin" className="font-semibold text-white underline decoration-white/60 underline-offset-4 hover:decoration-white">{pick({ de: "Oder direkt einen Termin buchen", en: "Or book an appointment directly", tr: "Ya da doğrudan randevu alın" })}</Link>
         </p>
       </div>
+      {/* Visitenkarte */}
+      <motion.div
+        animate={{ rotateY: [-8, -3, -8], rotateX: [4, 1, 4] }}
+        transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+        style={{ transformPerspective: 1000 }}
+        className="mx-auto w-full max-w-md rounded-[24px] bg-white p-4 text-left sm:rounded-[28px] sm:p-7 text-[#0b1f2a] shadow-[0_50px_90px_-40px_rgba(0,0,0,0.6)]"
+      >
+        <div className="flex items-center gap-4">
+          <img src="/media/vibe.filesafe.space/1778931020193405557/attachments/6c0b29ab-e370-4b58-8219-100f9213eee1.webp" alt="Pankaj Mondjal" loading="lazy" decoding="async" className="h-16 w-16 rounded-full object-cover object-top ring-4 ring-[#2bb3bf]" />
+          <div>
+            <div className="text-xl font-bold">Pankaj Mondjal</div>
+            <div className="text-sm font-medium text-[#1f3440]">{pick({ de: "Ihr Ansprechpartner", en: "Your contact person", tr: "Muhatabınız" })}</div>
+          </div>
+          <img src={BRAND.mark} alt="" aria-hidden className="ml-auto h-9 w-auto" />
+        </div>
+        <div className="mt-3 space-y-2 border-t-2 border-[#0b1f2a]/10 pt-3 text-sm font-semibold sm:pt-5 sm:text-base">
+          <a href={`tel:${PHONE}`} className="flex items-center gap-3 hover:text-[#0f7c86]"><span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#0f7c86] text-white"><Phone className="h-4 w-4" /></span><span dir="ltr">{PHONE_LABEL}</span></a>
+          <a href={`mailto:${EMAIL}`} className="flex items-center gap-3 break-all hover:text-[#0f7c86]"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#0f7c86] text-white"><Mail className="h-4 w-4" /></span><span dir="ltr">{EMAIL}</span></a>
+          <div className="hidden items-center gap-3 sm:flex"><span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#0f7c86] text-white"><MapPin className="h-4 w-4" /></span>Dortmund</div>
+        </div>
+        <SocialRow className="mt-5 hidden sm:flex" />
+      </motion.div>
     </div>
   );
 };

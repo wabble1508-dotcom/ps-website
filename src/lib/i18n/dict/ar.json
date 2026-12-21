@@ -1905,5 +1905,10 @@
  "struct App": "struct App",
  "struct BookingView: View": "struct BookingView: View",
  "verpasst – allein heute (Beispiel)": "فائتة – اليوم فقط (مثال)",
- "Über mich": "عنّي"
+ "Über mich": "عنّي",
+ "23 ungelesene Nachrichten": "23 رسالة غير مقروءة",
+ "Schnelle Website, die bei Google und in KI-Suchen auftaucht.": "موقع سريع يظهر في Google وفي البحث بالذكاء الاصطناعي.",
+ "Eigene App für iPhone und Android, mit Buchung und Nachrichten.": "تطبيقك الخاص لـ iPhone وAndroid، مع الحجز والرسائل.",
+ "Anfragen, Termine und Kundendaten laufen automatisch zusammen.": "تتجمع الطلبات والمواعيد وبيانات العملاء تلقائيًا.",
+ "Ihr Ansprechpartner": "مسؤول التواصل معك"
 }

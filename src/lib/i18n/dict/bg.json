@@ -1906,5 +1906,10 @@
  "struct App": "struct App",
  "struct BookingView: View": "struct BookingView: View",
  "verpasst – allein heute (Beispiel)": "пропуснати – само днес (пример)",
- "Über mich": "За мен"
+ "Über mich": "За мен",
+ "23 ungelesene Nachrichten": "23 непрочетени съобщения",
+ "Schnelle Website, die bei Google und in KI-Suchen auftaucht.": "Бърз сайт, който се показва в Google и в AI търсенето.",
+ "Eigene App für iPhone und Android, mit Buchung und Nachrichten.": "Собствено приложение за iPhone и Android – със записване и съобщения.",
+ "Anfragen, Termine und Kundendaten laufen automatisch zusammen.": "Запитвания, часове и клиентски данни се събират автоматично.",
+ "Ihr Ansprechpartner": "Вашият контакт"
 }

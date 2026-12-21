@@ -1915,5 +1915,10 @@
  "struct App": "struct App",
  "struct BookingView: View": "struct BookingView: View",
  "verpasst – allein heute (Beispiel)": "manqués, rien qu'aujourd'hui (exemple)",
- "Über mich": "À propos de moi"
+ "Über mich": "À propos de moi",
+ "23 ungelesene Nachrichten": "23 messages non lus",
+ "Schnelle Website, die bei Google und in KI-Suchen auftaucht.": "Un site rapide qui apparaît sur Google et dans les recherches IA.",
+ "Eigene App für iPhone und Android, mit Buchung und Nachrichten.": "Votre propre app pour iPhone et Android, avec réservation et messages.",
+ "Anfragen, Termine und Kundendaten laufen automatisch zusammen.": "Demandes, rendez-vous et données clients se regroupent automatiquement.",
+ "Ihr Ansprechpartner": "Votre interlocuteur"
 }

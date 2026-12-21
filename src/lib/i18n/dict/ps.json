@@ -1904,5 +1904,10 @@
  "struct App": "struct App",
  "struct BookingView: View": "struct BookingView: View",
  "verpasst – allein heute (Beispiel)": "له لاسه وتلي – یوازې نن (بېلګه)",
- "Über mich": "زما په اړه"
+ "Über mich": "زما په اړه",
+ "23 ungelesene Nachrichten": "23 نالوستل شوي پیغامونه",
+ "Schnelle Website, die bei Google und in KI-Suchen auftaucht.": "چټکه وېبپاڼه چې په Google او د AI په لټون کې ښکاري.",
+ "Eigene App für iPhone und Android, mit Buchung und Nachrichten.": "د iPhone او Android لپاره خپل اپ، له وخت نیولو او پیغامونو سره.",
+ "Anfragen, Termine und Kundendaten laufen automatisch zusammen.": "غوښتنې، وختونه او د پېرودونکو معلومات په اتومات ډول یوځای کېږي.",
+ "Ihr Ansprechpartner": "ستاسو اړیکه نیوونکی"
 }

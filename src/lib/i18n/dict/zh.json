@@ -1905,5 +1905,10 @@
  "struct App": "struct App",
  "struct BookingView: View": "struct BookingView: View",
  "verpasst – allein heute (Beispiel)": "未接——仅今天（示例）",
- "Über mich": "关于我"
+ "Über mich": "关于我",
+ "23 ungelesene Nachrichten": "23 条未读消息",
+ "Schnelle Website, die bei Google und in KI-Suchen auftaucht.": "快速的网站，能在 Google 和 AI 搜索中被找到。",
+ "Eigene App für iPhone und Android, mit Buchung und Nachrichten.": "专属的 iPhone 和 Android 应用，支持预约和消息。",
+ "Anfragen, Termine und Kundendaten laufen automatisch zusammen.": "咨询、预约和客户数据自动汇总。",
+ "Ihr Ansprechpartner": "您的联系人"
 }

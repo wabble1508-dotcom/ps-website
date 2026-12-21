@@ -1918,5 +1918,10 @@
  "struct App": "struct App",
  "struct BookingView: View": "struct BookingView: View",
  "verpasst – allein heute (Beispiel)": "pierdute, doar azi (exemplu)",
- "Über mich": "Despre mine"
+ "Über mich": "Despre mine",
+ "23 ungelesene Nachrichten": "23 de mesaje necitite",
+ "Schnelle Website, die bei Google und in KI-Suchen auftaucht.": "Site rapid care apare pe Google și în căutările AI.",
+ "Eigene App für iPhone und Android, mit Buchung und Nachrichten.": "Aplicație proprie pentru iPhone și Android, cu rezervări și mesaje.",
+ "Anfragen, Termine und Kundendaten laufen automatisch zusammen.": "Cererile, programările și datele clienților se adună automat.",
+ "Ihr Ansprechpartner": "Persoana dvs. de contact"
 }

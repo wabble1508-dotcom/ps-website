@@ -209,36 +209,6 @@ const SkyLayer = ({ i, color, f }: { i: number; color: string; f: MotionValue<nu
   return <motion.div aria-hidden className="absolute inset-0 [will-change:opacity]" style={{ backgroundColor: color, opacity, visibility }} />;
 };
 
-// Handy/iPad: dieselben Stationen, aber flach (ohne 3D-Kamera und Raumtiefe). Nur Deckkraft und eine kleine
-// Verschiebung/Skalierung – das läuft komplett auf der Grafikkarte und bleibt auch auf älteren Geräten flüssig.
-const FlatSlot = ({ idx, f, children }: { idx: number; f: MotionValue<number>; children: ReactNode }) => {
-  const opacity = useTransform(f, (v) => {
-    const a = Math.abs(v - idx);
-    return a < 0.4 ? 1 : a < 0.8 ? 1 - (a - 0.4) / 0.4 : 0;
-  });
-  const y = useTransform(f, (v) => Math.max(-1, Math.min(1, idx - v)) * 90);
-  const scale = useTransform(f, (v) => 1 - Math.min(1, Math.abs(v - idx)) * 0.08);
-  const visibility = useTransform(f, (v) => (Math.abs(v - idx) >= 0.8 ? "hidden" : "visible"));
-  const [active, setActive] = useState(idx === 0);
-  const [near, setNear] = useState(idx <= 1);
-  useMotionValueEvent(f, "change", (v) => {
-    const d = Math.abs(v - idx);
-    if (d < 0.5 !== active) setActive(d < 0.5);
-    // nur Stationen in der Nähe sind eingehängt – weit entfernte laufen nicht im Hintergrund mit
-    const n = near ? d < 2.2 : d < 1.4;
-    if (n !== near) setNear(n);
-  });
-  return (
-    <motion.div
-      className="absolute left-1/2 top-1/2 h-0 w-0 [will-change:transform,opacity]"
-      style={{ opacity, y, scale, visibility, zIndex: active ? 10 : 1, pointerEvents: active ? "auto" : "none" }}
-      aria-hidden={!active}
-    >
-      <div className="absolute left-0 top-0">{near && <FitBox>{children}</FitBox>}</div>
-    </motion.div>
-  );
-};
-
 const StationSlot = ({ s, idx, f, cam, children }: { s: Station; idx: number; f: MotionValue<number>; cam: MotionValue<string>; children: ReactNode }) => {
   const opacity = useTransform(f, (v) => {
     const d = v - idx;
@@ -259,9 +229,11 @@ const StationSlot = ({ s, idx, f, cam, children }: { s: Station; idx: number; f:
   // danach eingehängt lassen, damit es beim Zurückscrollen nicht ruckelt
   const [near, setNear] = useState(idx <= 1);
   useMotionValueEvent(f, "change", (v) => {
-    const a = Math.abs(v - idx) < 0.5;
-    if (a !== active) setActive(a);
-    if (!near && Math.abs(v - idx) < 1.6) setNear(true);
+    const d = Math.abs(v - idx);
+    if (d < 0.5 !== active) setActive(d < 0.5);
+    // nur Stationen in der Nähe sind eingehängt – weit entfernte laufen nicht im Hintergrund mit (wichtig für Handy/iPad)
+    const n = near ? d < 2.2 : d < 1.6;
+    if (n !== near) setNear(n);
   });
   return (
     <motion.div
@@ -284,8 +256,8 @@ export const WorldJourney = ({ title, subtitle }: Props) => {
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
   const springy = useSpring(scrollYProgress, { stiffness: 90, damping: 24, mass: 0.4 });
-  const [touch, setTouch] = useState(false); // Handy/iPad: flacher, leichter Modus, damit das Scrollen flüssig bleibt
-  const smooth = touch ? scrollYProgress : springy;
+  const [touch, setTouch] = useState(false); // Handy/iPad: gleicher 3D-Flug, aber weniger Teilchen und ohne Leuchtschatten
+  const smooth = springy;
   const f = useTransform(smooth, (v) => camPos(Math.max(0, Math.min(1, v)) * (N - 1)));
   const [mobile, setMobile] = useState(false);
   useEffect(() => {
@@ -408,17 +380,6 @@ export const WorldJourney = ({ title, subtitle }: Props) => {
         ))}
         <motion.div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_35%,#ffffff_0%,transparent_65%)] [will-change:opacity]" style={{ opacity: glow }} />
         <motion.div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_45%,rgba(22,135,139,0.45)_0%,transparent_60%)] [will-change:opacity]" style={{ opacity: tealGlow }} />
-        {touch ? (
-          /* Handy/iPad: flacher Modus ohne 3D-Raum */
-          <div className="absolute inset-0">
-            {STATIONS.map((s, i) => (
-              <FlatSlot key={s.key} idx={i} f={f}>
-                {content(i)}
-              </FlatSlot>
-            ))}
-          </div>
-        ) : (
-          <>
           <div aria-hidden className="absolute inset-x-[-20%] bottom-[-10%] h-[60%] origin-bottom overflow-hidden opacity-60" style={{ transform: "perspective(600px) rotateX(70deg)" }}>
             <motion.div
               className="absolute inset-x-0 -top-20 bottom-0 [will-change:transform] [background-image:linear-gradient(#0f7c8622_1px,transparent_1px),linear-gradient(90deg,#0f7c8622_1px,transparent_1px)] [background-size:80px_80px]"
@@ -431,8 +392,8 @@ export const WorldJourney = ({ title, subtitle }: Props) => {
             {/* Teilchen und Route: eine gemeinsame 3D-Ebene hinter den Stationen */}
             <div className="absolute left-1/2 top-1/2 z-0 h-0 w-0 [transform-style:preserve-3d]">
               <motion.div className="absolute left-0 top-0 h-0 w-0 [transform-style:preserve-3d]" style={{ transform: world }}>
-                <Track glow />
-                <Particles count={130} />
+                <Track glow={!touch} />
+                <Particles count={mobile ? 18 : touch ? 36 : 130} />
               </motion.div>
             </div>
             {STATIONS.map((s, i) => (
@@ -441,8 +402,6 @@ export const WorldJourney = ({ title, subtitle }: Props) => {
               </StationSlot>
             ))}
           </div>
-          </>
-        )}
 
         {/* Routen-Anzeige: schmale, feste Leiste mit Punkten – nur die aktuelle Station steht als Schild daneben,
             die anderen erscheinen beim Darüberfahren. So überdeckt sie keine Inhalte und bleibt immer lesbar. */}

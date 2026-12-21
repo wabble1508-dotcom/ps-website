@@ -380,45 +380,52 @@ export const GoogleStation = ({ t }: SP) => {
   );
 };
 
-/* 5 Projekte: Laptop mit SkyJoin vorne, Matou dahinter – beide schräg im Raum */
-const PROJECTS = [
-  { name: "SkyJoin", url: "https://skyjoin.de/", img: "/media/portfolio/skyjoin.jpg", text: { de: "App für Mitflüge und Reisepartner – im App Store und im Browser.", en: "App for shared flights and travel buddies – on the App Store and in the browser.", tr: "Ortak uçuşlar ve seyahat arkadaşları için uygulama – App Store'da ve tarayıcıda." } },
-  { name: "Matou Kfz Schilder Express", url: "https://matou-kfz-express.de/", img: "/media/portfolio/matou.jpg", text: { de: "Online-Shop und Zulassungsplattform mit Konfigurator.", en: "Online shop and registration platform with configurator.", tr: "Yapılandırıcılı online mağaza ve tescil platformu." } },
-];
+/* 5 Projekte: SkyJoin auf Laptop und Handy, schräg im Raum */
 export const ProjectStation = () => {
   const pick = usePick();
+  const url = "https://skyjoin.de/";
   return (
     <div className="w-[min(1100px,92vw)]">
-      <div className="relative h-[190px] sm:h-[400px] lg:h-[480px]" style={{ perspective: 1600 }}>
-        {/* hinten: Matou */}
-        <a href={PROJECTS[1].url} target="_blank" rel="noopener" className="absolute right-0 top-0 block w-[52%] transition-transform duration-700 [transform:rotateY(-24deg)_translateZ(-120px)] hover:[transform:rotateY(-12deg)_translateZ(-60px)]">
-          <div className="rounded-t-xl bg-[#1b2328] p-1.5 shadow-[0_40px_90px_-40px_rgba(11,31,42,0.7)]">
-            <img src={PROJECTS[1].img} alt={PROJECTS[1].name} decoding="async" className="aspect-[16/10] w-full rounded-sm object-cover object-top" />
-          </div>
-          <div className="mx-[-4%] h-2.5 rounded-b-xl bg-gradient-to-b from-[#dfe6ea] to-[#aeb9bf]" />
-        </a>
-        {/* vorne: SkyJoin */}
-        <a href={PROJECTS[0].url} target="_blank" rel="noopener" data-cursor={pick({ de: "Live öffnen", en: "Open live", tr: "Canlı aç" })} className="absolute left-0 top-[6%] block w-[62%] transition-transform duration-700 [transform:rotateY(14deg)_rotateX(6deg)] hover:[transform:rotateY(4deg)_rotateX(2deg)_translateZ(30px)]">
+      <div className="relative h-[210px] sm:h-[400px] lg:h-[470px]" style={{ perspective: 1600 }}>
+        <a href={url} target="_blank" rel="noopener" data-cursor={pick({ de: "Live öffnen", en: "Open live", tr: "Canlı aç" })} className="absolute left-0 top-[4%] block w-[78%] transition-transform duration-700 [transform:rotateY(16deg)_rotateX(6deg)] hover:[transform:rotateY(6deg)_rotateX(2deg)_translateZ(30px)] sm:w-[66%] lg:w-[58%]">
           <div className="rounded-t-2xl bg-[#1b2328] p-2 shadow-[0_60px_120px_-40px_rgba(11,31,42,0.75)]">
-            <img src={PROJECTS[0].img} alt="SkyJoin" decoding="async" className="aspect-[16/10] w-full rounded object-cover object-top" />
+            <img src="/media/portfolio/skyjoin.jpg" alt="SkyJoin Website" decoding="async" className="aspect-[16/10] w-full rounded object-cover object-top" />
           </div>
           <div className="mx-[-4%] h-3.5 rounded-b-[18px] bg-gradient-to-b from-[#dfe6ea] to-[#aeb9bf]" />
         </a>
+        <motion.a
+          href={url}
+          target="_blank"
+          rel="noopener"
+          aria-label="SkyJoin App"
+          animate={{ y: [0, -10, 0] }}
+          transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
+          className="absolute right-[2%] top-[10%] block w-[24%] max-w-[230px] sm:right-[6%] sm:w-[22%]"
+        >
+          <div className="rotate-[-8deg] rounded-[22%/11%] bg-[#111] p-[3.5%] shadow-[0_50px_90px_-30px_rgba(11,31,42,0.7)]">
+            <img src="/media/portfolio/skyjoin-mobil.jpg" alt="SkyJoin App" decoding="async" className="aspect-[9/19] w-full rounded-[19%/9%] object-cover object-top" />
+          </div>
+        </motion.a>
+        <span className="absolute bottom-[4%] right-[4%] hidden rotate-[4deg] items-center gap-2 rounded-full bg-[#0b1f2a] px-4 py-2 text-sm font-semibold text-white shadow-xl sm:inline-flex">
+          {pick({ de: "Im App Store", en: "On the App Store", tr: "App Store'da" })}
+        </span>
       </div>
       <div className="mt-6 grid items-start gap-5 sm:grid-cols-[1.1fr_1fr]">
         <h2 className="text-balance text-4xl font-semibold leading-[0.98] text-[#0b1f2a] sm:text-6xl">
           {pick({ de: "Programmiert, nicht zusammengeklickt", en: "Coded, not clicked together", tr: "Kodlandı, tıklanarak yapılmadı" })}
         </h2>
-        <ul className="space-y-3">
-          {PROJECTS.map((p) => (
-            <li key={p.name} className="border-l-2 border-[#0b1f2a] pl-4">
-              <a href={p.url} target="_blank" rel="noopener" className="inline-flex items-center gap-1 font-semibold text-[#0b1f2a] underline decoration-2 underline-offset-4 hover:text-[#0f7c86]">
-                {p.name} <ArrowUpRight className="h-4 w-4" />
-              </a>
-              <p className="text-sm text-[#3d5560]">{pick(p.text)}</p>
-            </li>
-          ))}
-        </ul>
+        <div className="border-l-2 border-[#0b1f2a] pl-4">
+          <a href={url} target="_blank" rel="noopener" className="inline-flex items-center gap-1 font-semibold text-[#0b1f2a] underline decoration-2 underline-offset-4 hover:text-[#0f7c86]">
+            SkyJoin <ArrowUpRight className="h-4 w-4" />
+          </a>
+          <p className="text-sm text-[#3d5560] sm:text-base">
+            {pick({
+              de: "App für Mitflüge, Mitfahrgelegenheiten und Reisepartner – mit Website, iPhone-App im App Store und Web-App im Browser.",
+              en: "App for shared flights, ride shares and travel buddies – with website, iPhone app on the App Store and web app in the browser.",
+              tr: "Ortak uçuşlar, yolculuk paylaşımı ve seyahat arkadaşları için uygulama – web sitesi, App Store'da iPhone uygulaması ve tarayıcıda web uygulaması.",
+            })}
+          </p>
+        </div>
       </div>
     </div>
   );
@@ -427,8 +434,9 @@ export const ProjectStation = () => {
 /* 5b Kunden & Partner: Logo-Wand, die schräg im Raum steht und in drei Reihen läuft */
 export const ClientsStation = () => {
   const pick = usePick();
-  const third = Math.ceil(CLIENT_LOGOS.length / 3);
-  const rows = [CLIENT_LOGOS.slice(0, third), CLIENT_LOGOS.slice(third, 2 * third), CLIENT_LOGOS.slice(2 * third)];
+  const list = CLIENT_LOGOS.filter((l) => !/matou/i.test(l.alt));
+  const third = Math.ceil(list.length / 3);
+  const rows = [list.slice(0, third), list.slice(third, 2 * third), list.slice(2 * third)];
   return (
     <div className="w-[min(1200px,94vw)]">
       <div className="mb-6 text-center">

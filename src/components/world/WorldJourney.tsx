@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from "framer-motion";
+import { BrandGear } from "./Brand";
 import {
   AboutStation,
   AppStation,
@@ -35,7 +36,7 @@ const STATIONS: Station[] = [
 ];
 const N = STATIONS.length;
 // Jede Station hat ihre eigene Raumfarbe; unterwegs gehen die Farben ineinander über.
-const SKY = ["#eef6f7", "#1a0f12", "#f1f4fb", "#0a1218", "#ffffff", "#e6ecf0", "#dde9f2", "#f5ecdd", "#eef6f7", "#0f7c86"];
+const SKY = ["#eef6f7", "#111a26", "#f2f8f9", "#0a1c24", "#ffffff", "#e8f1f3", "#e1eef1", "#f3f8f9", "#eaf4f5", "#0a5261"];
 const DARK = new Set([1, 3, 9]);
 const DWELL = 0.5; // Anteil je Abschnitt, in dem die Kamera an der Station stehen bleibt
 
@@ -92,8 +93,8 @@ const Particles = ({ count }: { count: number }) => {
         y: Math.sin(ang) * ring * 0.6,
         z,
         size: 4 + r() * 14,
-        kind: kind < 0.6 ? "dot" : kind < 0.85 ? "ring" : "code",
-        hue: r() < 0.5 ? "#2bb3bf" : r() < 0.5 ? "#0b1f2a" : "#5e5ce6",
+        kind: kind < 0.5 ? "dot" : kind < 0.72 ? "node" : kind < 0.9 ? "gear" : "code",
+        hue: r() < 0.5 ? "#2bb3bf" : r() < 0.5 ? "#283442" : "#0a5261",
         txt: ["</>", "{ }", "SEO", "App", "UX", "✓", "★", "API"][Math.floor(r() * 8)],
       };
     });
@@ -108,7 +109,14 @@ const Particles = ({ count }: { count: number }) => {
           style={{ transform: `translate3d(${p.x}px, ${p.y}px, ${p.z}px)` }}
         >
           {p.kind === "dot" && <span className="block rounded-full" style={{ width: p.size, height: p.size, background: p.hue, opacity: 0.35 }} />}
-          {p.kind === "ring" && <span className="block rounded-full border-2" style={{ width: p.size * 3, height: p.size * 3, borderColor: p.hue, opacity: 0.3 }} />}
+          {p.kind === "node" && (
+            <span className="flex items-center" style={{ opacity: 0.4 }}>
+              <span className="block rounded-full" style={{ width: p.size * 0.7, height: p.size * 0.7, background: p.hue }} />
+              <span className="block h-0.5" style={{ width: p.size * 4, background: p.hue }} />
+              <span className="block h-0.5 origin-left rotate-45" style={{ width: p.size * 2.2, background: p.hue }} />
+            </span>
+          )}
+          {p.kind === "gear" && <BrandGear size={p.size * 5} stroke={p.hue} opacity={0.28} id={`p${p.i}`} />}
           {p.kind === "code" && (
             <span className="block whitespace-nowrap font-mono font-semibold" style={{ fontSize: 18 + p.size * 2, color: p.hue, opacity: 0.25 }}>
               {p.txt}
@@ -147,7 +155,7 @@ const Track = () => (
             width: 10,
             height: len,
             transform: `translate3d(${mx - 5}px, ${520 - len / 2}px, ${mz}px) rotateY(${-ang}deg) rotateX(90deg)`,
-            background: "linear-gradient(to bottom, transparent, rgba(43,179,191,0.55) 12%, rgba(43,179,191,0.55) 88%, transparent)",
+            background: "linear-gradient(to bottom, transparent, rgba(22,135,139,0.6) 12%, rgba(43,179,191,0.6) 88%, transparent)",
             borderRadius: 6,
             boxShadow: "0 0 24px rgba(43,179,191,0.5)",
           }}
@@ -321,6 +329,17 @@ export const WorldJourney = ({ title, subtitle }: Props) => {
           <div className="absolute left-1/2 top-1/2 z-0 h-0 w-0 [transform-style:preserve-3d]">
             <motion.div className="absolute left-0 top-0 h-0 w-0 [transform-style:preserve-3d]" style={{ transform: world }}>
               <Track />
+              {[
+                { x: 520, y: -60, z: -900, size: 1300, o: 0.13, d: 70 },
+                { x: 2500, y: -300, z: -2 * GAP - 1400, size: 1600, o: 0.08, d: 90 },
+                { x: -2300, y: 300, z: -6 * GAP - 1200, size: 1500, o: 0.08, d: 80 },
+              ].map((g, i) => (
+                <div key={i} aria-hidden className="pointer-events-none absolute left-0 top-0" style={{ transform: `translate3d(${g.x - g.size / 2}px, ${g.y - g.size / 2}px, ${g.z}px)` }}>
+                  <div style={{ animation: `spin ${g.d}s linear infinite` }}>
+                    <BrandGear size={g.size} stroke="grad" opacity={g.o} id={`big${i}`} />
+                  </div>
+                </div>
+              ))}
               <Particles count={mobile ? 50 : 130} />
             </motion.div>
           </div>

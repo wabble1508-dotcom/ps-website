@@ -25,6 +25,7 @@ import { AppScene, FlowScene, SearchScene } from "@/components/ServiceScenes";
 import { PHONE, WHATSAPP_URL } from "@/components/ContactSection";
 import { CLIENT_LOGOS } from "@/components/LogoAndReferences";
 import { activeSocialLinks } from "../../../server/socialLinks";
+import { BRAND, BrandGear, MiniGear } from "./Brand";
 
 // Runde Social-Media-Knöpfe (Instagram, TikTok …) in zwei Farbvarianten
 export const SocialRow = ({ dark = false, className = "" }: { dark?: boolean; className?: string }) => (
@@ -57,7 +58,10 @@ export const usePick = () => {
 type SP = { t: MotionValue<number> };
 
 const Kicker = ({ children, tone = "teal" }: { children: ReactNode; tone?: "teal" | "red" | "mint" }) => (
-  <p className={`text-sm font-semibold ${tone === "red" ? "text-[#ff6b5e]" : tone === "mint" ? "text-[#7ee0e8]" : "text-[#0f7c86]"}`}>{children}</p>
+  <p className={`inline-flex items-center gap-1.5 text-sm font-semibold ${tone === "red" ? "text-[#ff6b5e]" : tone === "mint" ? "text-[#7ee0e8]" : "text-[#0f7c86]"}`}>
+    <MiniGear />
+    {children}
+  </p>
 );
 
 const H = ({ children, className = "text-[#0b1f2a]" }: { children: ReactNode; className?: string }) => (
@@ -188,8 +192,8 @@ export const SolutionStation = () => {
   const pick = usePick();
   const cards = [
     { scene: <SearchScene />, title: { de: "Websites & SEO", en: "Websites & SEO", tr: "Web siteleri ve SEO" }, price: { de: "Gefunden werden", en: "Get found", tr: "Bulunun" }, to: "/webseiten", tone: "from-[#2bb3bf] to-[#0f7c86]", tilt: "lg:[transform:rotateY(24deg)_translateZ(-60px)]" },
-    { scene: <AppScene />, title: { de: "App-Entwicklung", en: "App development", tr: "Uygulama geliştirme" }, price: { de: "Ihre App im Store", en: "Your app in the store", tr: "Uygulamanız mağazada" }, to: "/app-entwicklung", tone: "from-[#7b79ff] to-[#4b3fd1]", tilt: "lg:[transform:translateZ(40px)_translateY(-18px)]" },
-    { scene: <FlowScene />, title: { de: "Software & Automatisierung", en: "Software & automation", tr: "Yazılım ve otomasyon" }, price: { de: "Zeit sparen", en: "Save time", tr: "Zaman kazanın" }, to: "/software-entwicklung", tone: "from-[#ffb547] to-[#e2731c]", tilt: "lg:[transform:rotateY(-24deg)_translateZ(-60px)]" },
+    { scene: <AppScene />, title: { de: "App-Entwicklung", en: "App development", tr: "Uygulama geliştirme" }, price: { de: "Ihre App im Store", en: "Your app in the store", tr: "Uygulamanız mağazada" }, to: "/app-entwicklung", tone: "from-[#16878b] to-[#0a5261]", tilt: "lg:[transform:translateZ(40px)_translateY(-18px)]" },
+    { scene: <FlowScene />, title: { de: "Software & Automatisierung", en: "Software & automation", tr: "Yazılım ve otomasyon" }, price: { de: "Zeit sparen", en: "Save time", tr: "Zaman kazanın" }, to: "/software-entwicklung", tone: "from-[#3d5468] to-[#283442]", tilt: "lg:[transform:rotateY(-24deg)_translateZ(-60px)]" },
   ];
   return (
     <div className="w-[min(1180px,92vw)]">
@@ -434,7 +438,7 @@ export const ProjectStation = () => {
 /* 5b Kunden & Partner: Logo-Wand, die schräg im Raum steht und in drei Reihen läuft */
 export const ClientsStation = () => {
   const pick = usePick();
-  const list = CLIENT_LOGOS.filter((l) => !/matou/i.test(l.alt));
+  const list = CLIENT_LOGOS;
   const third = Math.ceil(list.length / 3);
   const rows = [list.slice(0, third), list.slice(third, 2 * third), list.slice(2 * third)];
   return (
@@ -479,18 +483,19 @@ export const AboutStation = () => {
   ];
   return (
     <div className="grid w-[min(1060px,92vw)] items-center gap-6 sm:grid-cols-[0.7fr_1.3fr] sm:gap-10">
-      <div className="relative mx-auto w-32 -rotate-[5deg] bg-white p-2.5 pb-10 shadow-[0_40px_80px_-30px_rgba(60,40,10,0.55)] sm:w-full sm:p-3 sm:pb-12">
-        <span aria-hidden className="absolute -top-3 left-1/2 h-7 w-24 -translate-x-1/2 rotate-[3deg] bg-[#f4e3b5]/80" />
+      <div className="relative mx-auto w-32 -rotate-[5deg] bg-white p-2.5 pb-10 shadow-[0_40px_80px_-30px_rgba(10,82,97,0.55)] sm:w-full sm:p-3 sm:pb-12">
+        <span aria-hidden className="absolute -top-3 left-1/2 h-7 w-24 -translate-x-1/2 rotate-[3deg] bg-[#bfe6ea]/80" />
         <img src="/media/vibe.filesafe.space/1778931020193405557/attachments/6c0b29ab-e370-4b58-8219-100f9213eee1.webp" alt="Pankaj Mondjal" decoding="async" className="aspect-square w-full object-cover object-top" />
-        <span className="absolute bottom-2.5 left-0 right-0 text-center text-sm font-semibold text-[#5a4630] sm:bottom-3">Pankaj, Dortmund</span>
-        <span className="absolute -right-6 top-6 rotate-[12deg] rounded-xl bg-[#ffd43b] px-3 py-2 text-xs font-bold text-[#3a2c00] shadow-lg sm:-right-8 sm:text-sm">B.A. Marketing Management</span>
+        <span className="absolute bottom-2.5 left-0 right-0 text-center text-sm font-semibold text-[#283442] sm:bottom-3">Pankaj, Dortmund</span>
+        <span className="absolute -right-6 top-6 rotate-[12deg] rounded-xl bg-gradient-to-br from-[#2bb3bf] to-[#0a5261] px-3 py-2 text-xs font-bold text-white shadow-lg sm:-right-8 sm:text-sm">B.A. Marketing Management</span>
       </div>
-      <div className="rotate-[1deg] rounded-sm bg-[#fffaf0] p-5 shadow-[0_30px_70px_-35px_rgba(60,40,10,0.55)] sm:p-8">
-        <p className="text-sm font-semibold text-[#a0661d]">{pick({ de: "Ihr Wachstums-Partner", en: "Your growth partner", tr: "Büyüme ortağınız" })}</p>
-        <h2 className="mt-2 text-balance text-3xl font-semibold leading-[1.06] text-[#2e2416] sm:text-5xl">
+      <div className="relative overflow-hidden rounded-[28px] bg-white p-5 shadow-[0_30px_70px_-35px_rgba(10,82,97,0.55)] sm:p-8">
+        <BrandGear size={260} stroke="grad" opacity={0.08} id="about" className="pointer-events-none absolute -right-16 -top-16 animate-[spin_40s_linear_infinite] motion-reduce:animate-none" />
+        <p className="relative inline-flex items-center gap-1.5 text-sm font-semibold text-[#0f7c86]"><MiniGear />{pick({ de: "Ihr Wachstums-Partner", en: "Your growth partner", tr: "Büyüme ortağınız" })}</p>
+        <h2 className="mt-2 text-balance text-3xl font-semibold leading-[1.06] text-[#283442] sm:text-5xl">
           {pick({ de: "Hallo, ich bin Pankaj Mondjal", en: "Hi, I'm Pankaj Mondjal", tr: "Merhaba, ben Pankaj Mondjal" })}
         </h2>
-        <p className="mt-3 hidden text-[#5a4630] sm:block sm:text-lg">
+        <p className="mt-3 hidden text-[#3d5560] sm:block sm:text-lg">
           {pick({
             de: "Gemeinsam mit meinem Team entwickle ich Websites, Apps, Buchungs- und Chatsysteme für lokale Unternehmen, Dienstleister und den Mittelstand. Keine leeren Marketing-Versprechen, sondern echte Anfragen über Google, WhatsApp und moderne Web-Technik.",
             en: "Together with my team I build websites, apps, booking and chat systems for local businesses, service providers and SMEs. No hollow marketing promises – real inquiries via Google, WhatsApp and modern web technology.",
@@ -499,8 +504,8 @@ export const AboutStation = () => {
         </p>
         <ul className="mt-4 space-y-2">
           {points.map((pt, i) => (
-            <li key={i} className="flex gap-2.5 text-sm text-[#2e2416] sm:text-base">
-              <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#a0661d]" />
+            <li key={i} className="flex gap-2.5 text-sm text-[#283442] sm:text-base">
+              <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#16878b]" />
               <span className={i === 0 ? "font-semibold" : ""}>{pick(pt)}</span>
             </li>
           ))}
@@ -530,7 +535,7 @@ export const PromiseStation = () => {
           </div>
         </motion.div>
         {/* Stempel */}
-        <motion.div animate={{ scale: [1, 1.04, 1] }} transition={{ duration: 2.4, repeat: Infinity }} className="flex h-36 w-36 rotate-[10deg] flex-col items-center justify-center rounded-full border-[5px] border-double border-[#d1453b] text-center text-[#d1453b] sm:h-40 sm:w-40">
+        <motion.div animate={{ scale: [1, 1.04, 1] }} transition={{ duration: 2.4, repeat: Infinity }} className="flex h-36 w-36 rotate-[10deg] flex-col items-center justify-center rounded-full border-[5px] border-double border-[#0a5261] text-center text-[#0a5261] sm:h-40 sm:w-40">
           <div className="text-xs font-bold">{pick({ de: "Persönlich aus", en: "Personally from", tr: "Kişisel olarak" })}</div>
           <div className="text-2xl font-bold">Dortmund</div>
           <div className="text-[11px] font-semibold">{pick({ de: "für ganz Deutschland", en: "for all of Germany", tr: "tüm Almanya için" })}</div>
@@ -569,7 +574,9 @@ export const ContactStation = () => {
   return (
     <div className="relative w-[min(900px,92vw)] text-center">
       <motion.span aria-hidden className="absolute left-1/2 top-1/2 h-[130%] w-[130%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/25" animate={{ scale: [0.9, 1.05, 0.9], opacity: [0.3, 0.7, 0.3] }} transition={{ duration: 4, repeat: Infinity }} />
+      <BrandGear size={620} stroke="#ffffff" opacity={0.08} id="contact" className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 animate-[spin_60s_linear_infinite] motion-reduce:animate-none" />
       <div className="relative">
+        <img src={BRAND.mark} alt="PS Professional Solutions" decoding="async" className="mx-auto mb-5 h-16 w-auto [filter:brightness(0)_invert(1)] sm:h-20" />
         <p className="text-sm font-semibold text-[#bff3f6]">{pick({ de: "Ihr nächster Schritt", en: "Your next step", tr: "Bir sonraki adımınız" })}</p>
         <h2 className="mt-2 text-balance text-4xl font-semibold leading-[1.02] text-white sm:text-7xl">
           {pick({ de: "Lassen Sie uns Ihr Projekt starten", en: "Let's start your project", tr: "Projenizi başlatalım" })}

@@ -1,4 +1,5 @@
-import { Outlet, useLocation, useOutlet } from "react-router-dom";
+import { Suspense } from "react";
+import { useLocation, useOutlet } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { QuickContactWidget } from "./QuickContactWidget";
 import { MobileStickyCTA } from "./MobileStickyCTA";
@@ -26,7 +27,7 @@ export const Layout = () => {
             transition={{ duration: 0.3, ease: "easeOut" }}
             className="flex-1 flex flex-col h-full"
           >
-            {outlet}
+            <Suspense fallback={<div className="min-h-[70vh]" />}>{outlet}</Suspense>
           </motion.div>
         </AnimatePresence>
       </main>

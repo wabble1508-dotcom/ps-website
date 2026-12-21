@@ -81,7 +81,7 @@ export const Footer = () => {
           <div className="space-y-6 md:col-span-2">
             <Link to="/" className="inline-block">
               <img loading="lazy" decoding="async"
-                src="/media/vibe.filesafe.space/1778931020193405557/attachments/98e2f944-6284-4364-828f-058da15e3823.png"
+                src="/media/vibe.filesafe.space/1778931020193405557/attachments/98e2f944-6284-4364-828f-058da15e3823.webp"
                 alt="PS Professional Solutions Logo"
                 className="h-24 w-auto"
               />

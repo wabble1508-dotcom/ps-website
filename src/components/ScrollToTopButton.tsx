@@ -31,7 +31,7 @@ export const ScrollToTopButton = () => {
     <Button
       variant="outline"
       size="icon"
-      className="fixed bottom-[160px] right-4 z-[55] h-10 w-10 rounded-full bg-background/90 dark:bg-slate-800/90 backdrop-blur-md shadow-xl border-border md:bottom-[180px] md:right-6 lg:bottom-28 lg:right-8 lg:h-12 lg:w-12 hover:scale-110 transition-all duration-300 animate-in fade-in slide-in-from-bottom-4"
+      className="fixed bottom-[160px] right-4 z-[55] h-10 w-10 rounded-full bg-background/95 dark:bg-slate-800/95 [@media(hover:hover)]:backdrop-blur-md shadow-xl border-border md:bottom-[180px] md:right-6 lg:bottom-28 lg:right-8 lg:h-12 lg:w-12 hover:scale-110 transition-all duration-300 animate-in fade-in slide-in-from-bottom-4"
       onClick={scrollToTop}
       aria-label="Nach oben scrollen"
     >

@@ -4,7 +4,7 @@ export const BRAND = {
   deep: "#0a5261",
   teal: "#16878b",
   light: "#2bb3bf",
-  mark: "/media/brand/ps-mark.png",
+  mark: "/media/brand/ps-mark.webp",
 };
 
 // Zahnrad-Umriss als SVG-Pfad (Zähne gleichmäßig verteilt)

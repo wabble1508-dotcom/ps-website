@@ -137,7 +137,7 @@ export const Header = () => {
               className="flex items-center shrink-0 transition-transform hover:scale-105"
             >
               <img
-                src="/media/vibe.filesafe.space/1778931020193405557/attachments/98e2f944-6284-4364-828f-058da15e3823.png"
+                src="/media/vibe.filesafe.space/1778931020193405557/attachments/98e2f944-6284-4364-828f-058da15e3823.webp"
                 alt="PS Professional Solutions Logo"
                 className={`w-auto object-contain transition-all duration-300 ${isScrolled ? "h-9 md:h-11" : "h-11 md:h-14"}`}
               />

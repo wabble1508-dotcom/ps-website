@@ -1,53 +1,54 @@
+import { lazy, Suspense } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
-import ProzessPage from "./pages/ProzessPage";
-import PreisePage from "./pages/PreisePage";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, MemoryRouter, Routes, Route } from "react-router-dom";
 // Nur für Vorschau-Builds (z. B. Split-Screen-Ansicht): Router ohne echte Adressen
 const Router = import.meta.env.VITE_MEMORY_ROUTER ? MemoryRouter : BrowserRouter;
 import Index from "./pages/Index";
-import NotFound from "./pages/NotFound";
-import { AdminPage } from "./pages/AdminPage";
-import { HandyMeldungenPage } from "./pages/HandyMeldungenPage";
 import { Layout } from "./components/Layout";
-import HandwerkerPage from "./pages/HandwerkerPage";
-import BeautysalonPage from "./pages/BeautysalonPage";
-import GesundheitswesenPage from "./pages/GesundheitswesenPage";
-import KiTelefonAssistentPage from "./pages/KiTelefonAssistentPage";
-import TerminAutomationPage from "./pages/TerminAutomationPage";
-import GoogleBusinessPage from "./pages/GoogleBusinessPage";
-import WebseitenPage from "./pages/WebseitenPage";
 import { ContactFormProvider } from "./components/ContactFormDialog";
-import { VielenDankPage } from "./pages/VielenDankPage";
-import ImpressumPage from "./pages/ImpressumPage";
-import DatenschutzPage from "./pages/DatenschutzPage";
-import AgbPage from "./pages/AgbPage";
-import AppEntwicklungPage from "./pages/AppEntwicklungPage";
-import BlogPage from "./pages/BlogPage";
-import ArticlePage from "./pages/ArticlePage";
 import { LanguageProvider } from "./components/LanguageContext";
 import { LoadingScreen } from "./components/LoadingScreen";
-import UeberUnsPage from "./pages/UeberUnsPage";
-import { AnimatedLogo } from "./components/AnimatedLogo";
-import KiLiveChatPage from "./pages/KiLiveChatPage";
-import FallstudienPage from "./pages/FallstudienPage";
-import GlossarPage from "./pages/GlossarPage";
-import IntegrationenPage from "./pages/IntegrationenPage";
-import DashboardPage from "./pages/DashboardPage";
-import KarrierePage from "./pages/KarrierePage";
-import NfcShopPage from "./pages/NfcShopPage";
-import DesignPrintPage from "./pages/DesignPrintPage";
-import KfzZulassungPage from "./pages/KfzZulassungPage";
-import FestivalsPage from "./pages/FestivalsPage";
-import VereinePage from "./pages/VereinePage";
-import TextilPage from "./pages/TextilPage";
-import GastronomiePage from "./pages/GastronomiePage";
-import BildungPage from "./pages/BildungPage";
-import SchneidereiPage from "./pages/SchneidereiPage";
-import { SeoLandingPage } from "./components/SeoLandingPage";
-import { LANDING_PAGES } from "./lib/landingPages";
+
+// Nur die Startseite steckt im Haupt-Paket; alle anderen Seiten (und der Admin) laden erst, wenn sie aufgerufen werden
+const ProzessPage = lazy(() => import("./pages/ProzessPage"));
+const PreisePage = lazy(() => import("./pages/PreisePage"));
+const NotFound = lazy(() => import("./pages/NotFound"));
+const AdminPage = lazy(() => import("./pages/AdminPage").then((m) => ({ default: m.AdminPage })));
+const HandyMeldungenPage = lazy(() => import("./pages/HandyMeldungenPage").then((m) => ({ default: m.HandyMeldungenPage })));
+const HandwerkerPage = lazy(() => import("./pages/HandwerkerPage"));
+const BeautysalonPage = lazy(() => import("./pages/BeautysalonPage"));
+const GesundheitswesenPage = lazy(() => import("./pages/GesundheitswesenPage"));
+const KiTelefonAssistentPage = lazy(() => import("./pages/KiTelefonAssistentPage"));
+const TerminAutomationPage = lazy(() => import("./pages/TerminAutomationPage"));
+const GoogleBusinessPage = lazy(() => import("./pages/GoogleBusinessPage"));
+const WebseitenPage = lazy(() => import("./pages/WebseitenPage"));
+const VielenDankPage = lazy(() => import("./pages/VielenDankPage").then((m) => ({ default: m.VielenDankPage })));
+const ImpressumPage = lazy(() => import("./pages/ImpressumPage"));
+const DatenschutzPage = lazy(() => import("./pages/DatenschutzPage"));
+const AgbPage = lazy(() => import("./pages/AgbPage"));
+const AppEntwicklungPage = lazy(() => import("./pages/AppEntwicklungPage"));
+const BlogPage = lazy(() => import("./pages/BlogPage"));
+const ArticlePage = lazy(() => import("./pages/ArticlePage"));
+const UeberUnsPage = lazy(() => import("./pages/UeberUnsPage"));
+const KiLiveChatPage = lazy(() => import("./pages/KiLiveChatPage"));
+const FallstudienPage = lazy(() => import("./pages/FallstudienPage"));
+const GlossarPage = lazy(() => import("./pages/GlossarPage"));
+const IntegrationenPage = lazy(() => import("./pages/IntegrationenPage"));
+const DashboardPage = lazy(() => import("./pages/DashboardPage"));
+const KarrierePage = lazy(() => import("./pages/KarrierePage"));
+const NfcShopPage = lazy(() => import("./pages/NfcShopPage"));
+const DesignPrintPage = lazy(() => import("./pages/DesignPrintPage"));
+const KfzZulassungPage = lazy(() => import("./pages/KfzZulassungPage"));
+const FestivalsPage = lazy(() => import("./pages/FestivalsPage"));
+const VereinePage = lazy(() => import("./pages/VereinePage"));
+const TextilPage = lazy(() => import("./pages/TextilPage"));
+const GastronomiePage = lazy(() => import("./pages/GastronomiePage"));
+const BildungPage = lazy(() => import("./pages/BildungPage"));
+const SchneidereiPage = lazy(() => import("./pages/SchneidereiPage"));
+const LandingRoute = lazy(() => import("./pages/LandingRoute"));
 
 const queryClient = new QueryClient();
 
@@ -60,6 +61,7 @@ const App = () => (
             <LoadingScreen />
             <Toaster />
             <Sonner />
+            <Suspense fallback={<div className="min-h-screen" />}>
             <Routes>
               <Route path="/admin" element={<AdminPage />} />
               <Route path="/handy" element={<HandyMeldungenPage />} />
@@ -85,11 +87,11 @@ const App = () => (
                 />
                 <Route path="/webseiten" element={<WebseitenPage />} />
                 <Route path="/app-entwicklung" element={<AppEntwicklungPage />} />
-                <Route path="/guenstige-website" element={<SeoLandingPage data={LANDING_PAGES["/guenstige-website"]} />} />
-                <Route path="/kostenlose-website" element={<SeoLandingPage data={LANDING_PAGES["/kostenlose-website"]} />} />
-                <Route path="/webdesign-dortmund" element={<SeoLandingPage data={LANDING_PAGES["/webdesign-dortmund"]} />} />
-                <Route path="/webdesign-ruhrgebiet" element={<SeoLandingPage data={LANDING_PAGES["/webdesign-ruhrgebiet"]} />} />
-                <Route path="/software-entwicklung" element={<SeoLandingPage data={LANDING_PAGES["/software-entwicklung"]} />} />
+                <Route path="/guenstige-website" element={<LandingRoute path="/guenstige-website" />} />
+                <Route path="/kostenlose-website" element={<LandingRoute path="/kostenlose-website" />} />
+                <Route path="/webdesign-dortmund" element={<LandingRoute path="/webdesign-dortmund" />} />
+                <Route path="/webdesign-ruhrgebiet" element={<LandingRoute path="/webdesign-ruhrgebiet" />} />
+                <Route path="/software-entwicklung" element={<LandingRoute path="/software-entwicklung" />} />
                 <Route path="/ki-live-chat" element={<KiLiveChatPage />} />
                 <Route path="/magazin" element={<BlogPage />} />
                 <Route path="/magazin/:slug" element={<ArticlePage />} />
@@ -127,6 +129,7 @@ const App = () => (
                 <Route path="*" element={<NotFound />} />
               </Route>
             </Routes>
+            </Suspense>
           </ContactFormProvider>
         </Router>
       </TooltipProvider>
@@ -135,4 +138,3 @@ const App = () => (
 );
 
 export default App;
-// Trigger HMR

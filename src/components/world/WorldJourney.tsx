@@ -135,7 +135,7 @@ function lerpX(z: number) {
 }
 
 // Leuchtende Route am Boden zwischen den Stationen
-const Track = () => (
+const Track = ({ glow }: { glow: boolean }) => (
   <>
     {STATIONS.slice(0, -1).map((a, i) => {
       const b = STATIONS[i + 1];
@@ -156,7 +156,7 @@ const Track = () => (
             transform: `translate3d(${mx - 5}px, ${520 - len / 2}px, ${mz}px) rotateY(${-ang}deg) rotateX(90deg)`,
             background: "linear-gradient(to bottom, transparent, rgba(22,135,139,0.6) 12%, rgba(43,179,191,0.6) 88%, transparent)",
             borderRadius: 6,
-            boxShadow: "0 0 24px rgba(43,179,191,0.5)",
+            boxShadow: glow ? "0 0 24px rgba(43,179,191,0.5)" : undefined,
           }}
         />
       );
@@ -201,6 +201,14 @@ const FitBox = ({ children }: { children: ReactNode }) => {
   );
 };
 
+// Raumfarbe einer Station: liegt über der vorherigen und blendet beim Hinfliegen ein (ergibt genau den Farbverlauf)
+const SkyLayer = ({ i, color, f }: { i: number; color: string; f: MotionValue<number> }) => {
+  const opacity = useTransform(f, (v) => (i === 0 ? 1 : Math.max(0, Math.min(1, v - (i - 1)))));
+  // ganz verdeckte (darunterliegende) und noch unsichtbare Flächen gar nicht zeichnen
+  const visibility = useTransform(f, (v) => ((i === 0 || v > i - 1) && v < i + 1.01 ? "visible" : "hidden"));
+  return <motion.div aria-hidden className="absolute inset-0 [will-change:opacity]" style={{ backgroundColor: color, opacity, visibility }} />;
+};
+
 const StationSlot = ({ s, idx, f, cam, children }: { s: Station; idx: number; f: MotionValue<number>; cam: MotionValue<string>; children: ReactNode }) => {
   const opacity = useTransform(f, (v) => {
     const d = v - idx;
@@ -214,11 +222,16 @@ const StationSlot = ({ s, idx, f, cam, children }: { s: Station; idx: number; f:
   const swingY = useTransform(f, (v) => Math.max(-1, Math.min(1, v - idx)) * -26);
   const swingX = useTransform(f, (v) => Math.max(-1, Math.min(1, v - idx)) * 8);
   const swingZ = useTransform(f, (v) => -Math.abs(Math.max(-1, Math.min(1, v - idx))) * 220);
-  const visibility = useTransform(f, (v) => (v - idx > 0.95 || idx - v > 3.2 ? "hidden" : "visible"));
+  // unsichtbare Stationen (Deckkraft 0) gar nicht erst zeichnen – spart auf Handy und iPad viel Rechenarbeit
+  const visibility = useTransform(f, (v) => (Math.abs(v - idx) >= 0.9 ? "hidden" : "visible"));
   const [active, setActive] = useState(idx === 0);
+  // Inhalt erst einhängen, wenn die Station in die Nähe kommt (Bilder und Animationen laden nicht alle auf einmal),
+  // danach eingehängt lassen, damit es beim Zurückscrollen nicht ruckelt
+  const [near, setNear] = useState(idx <= 1);
   useMotionValueEvent(f, "change", (v) => {
     const a = Math.abs(v - idx) < 0.5;
     if (a !== active) setActive(a);
+    if (!near && Math.abs(v - idx) < 1.6) setNear(true);
   });
   return (
     <motion.div
@@ -227,7 +240,7 @@ const StationSlot = ({ s, idx, f, cam, children }: { s: Station; idx: number; f:
       aria-hidden={!active}
     >
       <motion.div className="absolute left-0 top-0" style={{ rotateY: swingY, rotateX: swingX, z: swingZ }}>
-        <FitBox>{children}</FitBox>
+        {near && <FitBox>{children}</FitBox>}
       </motion.div>
     </motion.div>
   );
@@ -243,7 +256,9 @@ export const WorldJourney = ({ title, subtitle }: Props) => {
   const smooth = useSpring(scrollYProgress, { stiffness: 90, damping: 24, mass: 0.4 });
   const f = useTransform(smooth, (v) => camPos(Math.max(0, Math.min(1, v)) * (N - 1)));
   const [mobile, setMobile] = useState(false);
+  const [touch, setTouch] = useState(false); // Handy/iPad: weniger Effekte, damit das Scrollen flüssig bleibt
   useEffect(() => {
+    setTouch(window.matchMedia("(hover: none), (pointer: coarse)").matches);
     const m = window.matchMedia("(max-width: 767px)");
     const on = () => setMobile(m.matches);
     on();
@@ -293,12 +308,11 @@ export const WorldJourney = ({ title, subtitle }: Props) => {
 
   const [cur, setCur] = useState(0);
   useMotionValueEvent(f, "change", (v) => setCur(Math.round(v)));
-  const bar = useTransform(smooth, [0, 1], ["0%", "100%"]);
-  const sky = useTransform(f, STATIONS.map((_, i) => i), SKY);
+  const bar = useTransform(smooth, (v) => Math.max(0, Math.min(1, v)));
   const glow = useTransform(f, STATIONS.map((_, i) => i), SKY.map((_, i) => (DARK.has(i) ? 0.06 : 0.9)));
   const tealGlow = useTransform(f, STATIONS.map((_, i) => i), SKY.map((_, i) => (DARK.has(i) ? 1 : 0)));
   const dark = DARK.has(cur);
-  const gridY = useTransform(smooth, [0, 1], ["0px", "-4000px"]);
+  const gridY = useTransform(smooth, (v) => -((v * 4000) % 80));
 
   const goTo = (i: number) => {
     const el = ref.current;
@@ -356,22 +370,27 @@ export const WorldJourney = ({ title, subtitle }: Props) => {
         }}
       >
         {/* Himmel: heller Verlauf mit feinem Raster, das sich mitbewegt */}
-        <motion.div aria-hidden className="absolute inset-0" style={{ backgroundColor: sky }} />
-        <motion.div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_35%,#ffffff_0%,transparent_65%)]" style={{ opacity: glow }} />
-        <motion.div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_45%,rgba(22,135,139,0.45)_0%,transparent_60%)]" style={{ opacity: tealGlow }} />
-        <motion.div
-          aria-hidden
-          className="absolute inset-x-[-20%] bottom-[-10%] h-[60%] origin-bottom opacity-60 [background-image:linear-gradient(#0f7c8622_1px,transparent_1px),linear-gradient(90deg,#0f7c8622_1px,transparent_1px)] [background-size:80px_80px]"
-          style={{ transform: "perspective(600px) rotateX(70deg)", backgroundPositionY: gridY }}
-        />
+        {/* Raumfarben als übereinanderliegende Flächen, die nur ein-/ausgeblendet werden (Deckkraft läuft auf der Grafikkarte,
+            ein Farbwechsel des Hintergrunds müsste dagegen bei jedem Bild den ganzen Bildschirm neu malen) */}
+        {SKY.map((c, i) => (
+          <SkyLayer key={i} i={i} color={c} f={f} />
+        ))}
+        <motion.div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_35%,#ffffff_0%,transparent_65%)] [will-change:opacity]" style={{ opacity: glow }} />
+        <motion.div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_45%,rgba(22,135,139,0.45)_0%,transparent_60%)] [will-change:opacity]" style={{ opacity: tealGlow }} />
+        <div aria-hidden className="absolute inset-x-[-20%] bottom-[-10%] h-[60%] origin-bottom overflow-hidden opacity-60" style={{ transform: "perspective(600px) rotateX(70deg)" }}>
+          <motion.div
+            className="absolute inset-x-0 -top-20 bottom-0 [will-change:transform] [background-image:linear-gradient(#0f7c8622_1px,transparent_1px),linear-gradient(90deg,#0f7c8622_1px,transparent_1px)] [background-size:80px_80px]"
+            style={{ y: gridY }}
+          />
+        </div>
 
         {/* 3D-Welt */}
         <div className="absolute inset-0" style={{ perspective: mobile ? 900 : 1100, perspectiveOrigin: "50% 45%" }}>
           {/* Teilchen und Route: eine gemeinsame 3D-Ebene hinter den Stationen */}
           <div className="absolute left-1/2 top-1/2 z-0 h-0 w-0 [transform-style:preserve-3d]">
             <motion.div className="absolute left-0 top-0 h-0 w-0 [transform-style:preserve-3d]" style={{ transform: world }}>
-              <Track />
-              <Particles count={mobile ? 50 : 130} />
+              <Track glow={!touch} />
+              <Particles count={mobile ? 22 : touch ? 50 : 130} />
             </motion.div>
           </div>
           {STATIONS.map((s, i) => (
@@ -402,7 +421,7 @@ export const WorldJourney = ({ title, subtitle }: Props) => {
         <div className="absolute inset-x-0 bottom-0 z-20 flex items-center gap-3 px-4 pb-4 sm:px-8">
           <span className={`min-w-[7.5rem] text-sm font-semibold transition-colors ${dark ? "text-white" : "text-[#0b1f2a]"}`}>{pick(STATIONS[cur].label)}</span>
           <div className={`h-1 flex-1 overflow-hidden rounded-full ${dark ? "bg-white/15" : "bg-[#0b1f2a]/10"}`}>
-            <motion.div className={`h-full rounded-full ${dark ? "bg-[#7ee0e8]" : "bg-[#0f7c86]"}`} style={{ width: bar }} />
+            <motion.div className={`h-full origin-left rounded-full rtl:origin-right ${dark ? "bg-[#7ee0e8]" : "bg-[#0f7c86]"}`} style={{ scaleX: bar }} />
           </div>
           <span className={`text-xs tabular-nums ${dark ? "text-white/60" : "text-[#3d5560]"}`}>
             {cur + 1}/{N}

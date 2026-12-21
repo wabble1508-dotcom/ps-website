@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 
 const LOGO =
-  "/media/vibe.filesafe.space/1778931020193405557/attachments/98e2f944-6284-4364-828f-058da15e3823.png";
+  "/media/vibe.filesafe.space/1778931020193405557/attachments/98e2f944-6284-4364-828f-058da15e3823.webp";
 
-const MIN_MS = 2200; // mindestens so lange sichtbar, damit die Animation wirken kann
-const MAX_MS = 4500; // spätestens dann ausblenden, auch wenn die Seite noch lädt
+const MIN_MS = 1100; // mindestens so lange sichtbar, damit die Animation wirken kann (kurz halten: Seite soll schnell da sein)
+const MAX_MS = 2800; // spätestens dann ausblenden, auch wenn die Seite noch lädt
 const STEP = 3; // Abstand der Punkte im Logo (in Logo-Pixeln) – kleiner = mehr Punkte
 const PUSH_RADIUS = 70; // so weit weichen die Punkte vor Maus/Finger aus
 
@@ -78,7 +78,7 @@ export const LoadingScreen = () => {
       const elapsed = now - start;
       const ready = elapsed >= MIN_MS && (pageLoaded.current || elapsed >= MAX_MS);
       const target = 90 * ease(Math.min(elapsed / MIN_MS, 1));
-      progress.current = ready ? Math.min(100, progress.current + 2.5) : Math.max(progress.current, target);
+      progress.current = ready ? Math.min(100, progress.current + 5) : Math.max(progress.current, target);
       setPercent(Math.round(progress.current));
       if (progress.current < 100) frame = requestAnimationFrame(tick);
     };
@@ -199,8 +199,8 @@ export const LoadingScreen = () => {
       // Startsignal z. B. für den Kamera-Anflug der Startseite
       (window as unknown as { __psLoaded?: boolean }).__psLoaded = true;
       window.dispatchEvent(new Event("ps:loaded"));
-    }, 600);
-    const t2 = setTimeout(() => setVisible(false), 1300);
+    }, 250);
+    const t2 = setTimeout(() => setVisible(false), 900);
     return () => {
       clearTimeout(t1);
       clearTimeout(t2);

@@ -120,7 +120,7 @@ export const AppScene = () => {
 
 const Icon = () => (
   <span className="flex h-10 w-10 items-center justify-center rounded-[22%] bg-gradient-to-br from-[#2bb3bf] to-[#0b5d66] shadow-md">
-    <img src="/media/brand/ps-mark.png" alt="" aria-hidden decoding="async" className="w-[72%] [filter:brightness(0)_invert(1)]" />
+    <img src="/media/brand/ps-mark.webp" alt="" aria-hidden decoding="async" className="w-[72%] [filter:brightness(0)_invert(1)]" />
   </span>
 );
 

@@ -26,7 +26,7 @@ export const AppIcon = ({ size = 44 }: { size?: number }) => (
     style={{ width: size, height: size, borderRadius: size * 0.24, background: "linear-gradient(140deg,#2bb3bf,#0b5d66)" }}
   >
     {/* App-Symbol = Logo-Zeichen von PS Professional Solutions, weiß auf Petrol */}
-    <img src="/media/brand/ps-mark.png" alt="" aria-hidden decoding="async" className="w-[72%] [filter:brightness(0)_invert(1)]" />
+    <img src="/media/brand/ps-mark.webp" alt="" aria-hidden decoding="async" className="w-[72%] [filter:brightness(0)_invert(1)]" />
   </span>
 );
 

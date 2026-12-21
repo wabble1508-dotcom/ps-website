@@ -276,7 +276,7 @@ export const ProblemStation = ({ t }: SP) => {
       <div className="relative">
         <motion.span
           aria-hidden
-          className="absolute -left-10 -top-10 h-52 w-52 rounded-full bg-[#ff3b30]/35 blur-3xl"
+          className="absolute -left-16 -top-16 h-72 w-72 rounded-full bg-[radial-gradient(circle,rgba(255,59,48,0.45)_0%,transparent_65%)]"
           animate={{ scale: [1, 1.25, 1], opacity: [0.5, 0.9, 0.5] }}
           transition={{ duration: 1.6, repeat: Infinity }}
         />
@@ -593,6 +593,9 @@ export const ProjectStation = () => {
 };
 
 /* 5b Kunden & Partner: Logo-Wand, die schräg im Raum steht und in drei Reihen läuft */
+// kleine WebP-Fassung des Logos (erzeugt mit tools/logo-thumbs.py) – lädt viel schneller als das Original
+const smallLogo = (src: string) => `/media/logos-klein/${src.split("/").pop()!.replace(/\.[a-z]+$/i, "")}.webp`;
+
 export const ClientsStation = () => {
   const pick = usePick();
   const list = CLIENT_LOGOS;
@@ -616,7 +619,7 @@ export const ClientsStation = () => {
                 >
                   {row.map((l) => (
                     <div key={l.src} className="flex h-20 w-32 shrink-0 items-center justify-center rounded-2xl p-2 shadow-[0_12px_30px_-18px_rgba(11,31,42,0.5)] sm:h-24 sm:w-40" style={{ backgroundColor: "#ffffff" }}>
-                      <img src={l.src} alt={copy ? "" : l.alt} decoding="async" className="max-h-full max-w-full object-contain" />
+                      <img src={smallLogo(l.src)} alt={copy ? "" : l.alt} decoding="async" className="max-h-full max-w-full object-contain" />
                     </div>
                   ))}
                 </div>

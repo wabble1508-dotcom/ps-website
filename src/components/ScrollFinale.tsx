@@ -22,12 +22,20 @@ const PARTS: { icon: typeof Code2; label: L; x: number; y: number }[] = [
 
 const CAPTIONS: { title: L; text: L }[] = [
   {
-    title: { de: "Alles fließt in ein Produkt", en: "Everything flows into one product", tr: "Her şey tek bir üründe birleşir" },
+    title: { de: "Alles fließt in Ihre App", en: "Everything flows into your app", tr: "Her şey uygulamanıza akar" },
     text: { de: "Design, Google, Software und Marketing – aus einer Hand.", en: "Design, Google, software and marketing – from one source.", tr: "Tasarım, Google, yazılım ve pazarlama – tek elden." },
   },
   {
-    title: { de: "Ab in den App Store", en: "Into the App Store", tr: "App Store'a" },
-    text: { de: "Ihre App wird veröffentlicht – für iPhone und Android.", en: "Your app gets published – for iPhone and Android.", tr: "Uygulamanız yayınlanır – iPhone ve Android için." },
+    title: { de: "Programmiert und getestet", en: "Coded and tested", tr: "Kodlandı ve test edildi" },
+    text: { de: "Wir bauen Ihre App und testen sie auf echten Geräten.", en: "We build your app and test it on real devices.", tr: "Uygulamanızı yapar ve gerçek cihazlarda test ederiz." },
+  },
+  {
+    title: { de: "Prüfung durch Apple", en: "Apple review", tr: "Apple incelemesi" },
+    text: { de: "Wir reichen die App ein und begleiten die Prüfung bis zur Freigabe.", en: "We submit the app and guide it through review until approval.", tr: "Uygulamayı gönderir ve onaya kadar incelemeyi takip ederiz." },
+  },
+  {
+    title: { de: "Live im App Store", en: "Live on the App Store", tr: "App Store'da yayında" },
+    text: { de: "Für iPhone – und auf Wunsch auch für Android.", en: "For iPhone – and on request for Android too.", tr: "iPhone için – isterseniz Android için de." },
   },
   {
     title: { de: "Auf dem Handy Ihrer Kunden", en: "On your customers' phones", tr: "Müşterilerinizin telefonunda" },
@@ -40,13 +48,19 @@ const CAPTIONS: { title: L; text: L }[] = [
 ];
 
 const UI = {
-  title: { de: "Ihr Projekt als Nächstes", en: "Your project next", tr: "Sıradaki proje sizin" },
+  title: { de: "Ihre App als Nächstes", en: "Your app next", tr: "Sıradaki uygulama sizin" },
   sub: {
     de: "Website, App oder Software – mit einem festen Ansprechpartner aus Dortmund.",
     en: "Website, app or software – with one fixed contact in Dortmund.",
     tr: "Web sitesi, uygulama veya yazılım – Dortmund'dan tek bir sabit muhatapla.",
   },
-  cta: { de: "Projekt anfragen", en: "Request a project", tr: "Proje talep et" },
+  cta: { de: "App-Projekt anfragen", en: "Request an app project", tr: "Uygulama projesi talep et" },
+  build: { de: "App wird gebaut", en: "Building app", tr: "Uygulama derleniyor" },
+  tests: { de: "Tests bestanden", en: "Tests passed", tr: "Testler geçti" },
+  review: { de: "App-Prüfung", en: "App review", tr: "Uygulama incelemesi" },
+  waiting: { de: "In Prüfung", en: "In review", tr: "İnceleniyor" },
+  approved: { de: "Freigegeben", en: "Approved", tr: "Onaylandı" },
+  android: { de: "Auch für Android", en: "Also for Android", tr: "Android için de" },
   app: { de: "Ihre App", en: "Your app", tr: "Uygulamanız" },
   maker: { de: "Ihr Betrieb", en: "Your business", tr: "İşletmeniz" },
   get: { de: "Laden", en: "Get", tr: "Al" },
@@ -57,7 +71,7 @@ const UI = {
 
 const FlyPart = ({ p, part, label, i }: { p: MotionValue<number>; part: (typeof PARTS)[number]; label: string; i: number }) => {
   const start = i * 0.025;
-  const t = useTransform(p, [start, 0.24 + start * 0.5], [0, 1]);
+  const t = useTransform(p, [start * 0.6, 0.15 + start * 0.3], [0, 1]);
   const left = useTransform(t, (v) => `${50 + part.x * (1 - v)}%`);
   const top = useTransform(t, (v) => `${50 + part.y * (1 - v)}%`);
   const z = useTransform(t, [0, 1], [-900 + i * 80, 60]);
@@ -81,6 +95,23 @@ const FlyPart = ({ p, part, label, i }: { p: MotionValue<number>; part: (typeof 
 
 const HOME_ICONS = ["#ff9f0a", "#30d158", "#0a84ff", "#ff375f", "#bf5af2", "#64d2ff", "#ffd60a", "#8e8e93", "#ff453a", "#5e5ce6", "#32ade6"];
 
+// Status wechselt von „In Prüfung“ zu „Freigegeben“, sobald der Balken voll ist
+const ReviewBadge = ({ p, waiting, approved }: { p: MotionValue<number>; waiting: string; approved: string }) => {
+  const [ok, setOk] = useState(false);
+  useMotionValueEvent(p, "change", (v) => setOk(v > 0.48));
+  return (
+    <motion.span
+      key={ok ? "ok" : "wait"}
+      initial={{ scale: 0.6, opacity: 0 }}
+      animate={{ scale: 1, opacity: 1 }}
+      transition={{ type: "spring", stiffness: 400, damping: 18 }}
+      className={`mt-4 rounded-full px-4 py-1.5 text-xs font-bold ${ok ? "bg-[#30d158] text-white" : "bg-[#ff9f0a]/15 text-[#c26a00]"}`}
+    >
+      {ok ? `✓ ${approved}` : waiting}
+    </motion.span>
+  );
+};
+
 export const ScrollFinale = () => {
   const { language } = useLanguage();
   const pick = (t: L) => (language === "en" ? t.en : language === "tr" ? t.tr : t.de);
@@ -89,22 +120,29 @@ export const ScrollFinale = () => {
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress: p } = useScroll({ target: ref, offset: ["start start", "end end"] });
   const [phase, setPhase] = useState(0);
-  useMotionValueEvent(p, "change", (v) => setPhase(v < 0.3 ? 0 : v < 0.55 ? 1 : v < 0.75 ? 2 : 3));
+  useMotionValueEvent(p, "change", (v) => setPhase(v < 0.18 ? 0 : v < 0.36 ? 1 : v < 0.52 ? 2 : v < 0.68 ? 3 : v < 0.82 ? 4 : 5));
 
   // Handy dreht sich von der Seite nach vorn, kippt am Ende leicht
-  const rotY = useTransform(p, [0, 0.26, 0.75, 0.9], [62, 0, 0, -16]);
-  const rotX = useTransform(p, [0, 0.26, 0.75, 0.9], [14, 4, 4, 8]);
-  const glow = useTransform(p, [0.18, 0.28, 0.4], [0, 1, 0]);
+  // zwischen den Schritten dreht sich das Handy jeweils kurz weg und wieder her
+  const rotY = useTransform(p, [0, 0.16, 0.18, 0.2, 0.34, 0.36, 0.38, 0.5, 0.52, 0.54, 0.66, 0.68, 0.7, 0.86, 0.95], [62, 0, -25, 0, 0, 25, 0, 0, -25, -8, -8, 20, 0, 0, -16]);
+  const rotX = useTransform(p, [0, 0.16, 0.86, 0.95], [14, 4, 4, 8]);
+  const phoneX = useTransform(p, [0.52, 0.56, 0.66, 0.7], [0, -70, -70, 0]);
+  const glow = useTransform(p, [0.1, 0.17, 0.24], [0, 1, 0]);
+  const buildBar = useTransform(p, [0.2, 0.32], ["0%", "100%"]);
+  const testsOk = useTransform(p, [0.31, 0.33], [0, 1]);
+  const reviewBar = useTransform(p, [0.38, 0.48], ["0%", "100%"]);
+  const androidX = useTransform(p, [0.53, 0.58, 0.66, 0.69], [400, 120, 120, 400]);
+  const androidO = useTransform(p, [0.53, 0.57, 0.66, 0.69], [0, 1, 1, 0]);
   // Download-Ring
-  const ring = useTransform(p, [0.38, 0.52], [0, 1]);
+  const ring = useTransform(p, [0.56, 0.66], [0, 1]);
   const dash = useTransform(ring, (v) => `${v * 88} 88`);
   // App-Symbol landet auf dem Startbildschirm
-  const land = useTransform(p, [0.57, 0.68], [0, 1]);
+  const land = useTransform(p, [0.7, 0.8], [0, 1]);
   const landY = useTransform(land, [0, 1], [-260, 0]);
   const landScale = useTransform(land, [0, 0.8, 0.9, 1], [2.4, 1, 1.15, 1]);
   const landRot = useTransform(land, [0, 1], [-40, 0]);
-  const ctaOpacity = useTransform(p, [0.82, 0.92], [0, 1]);
-  const ctaY = useTransform(p, [0.82, 0.92], [30, 0]);
+  const ctaOpacity = useTransform(p, [0.84, 0.93], [0, 1]);
+  const ctaY = useTransform(p, [0.84, 0.93], [30, 0]);
   const bg = useTransform(p, [0, 1], ["#ffffff", "#dff1f3"]);
 
   if (reduce) {
@@ -124,7 +162,7 @@ export const ScrollFinale = () => {
   const cap = CAPTIONS[phase];
 
   return (
-    <motion.section ref={ref} className="relative text-[#0b1f2a]" style={{ height: "460vh", backgroundColor: bg }}>
+    <motion.section ref={ref} className="relative text-[#0b1f2a]" style={{ height: "640vh", backgroundColor: bg }}>
       <div className="sticky top-0 flex h-[100svh] flex-col overflow-hidden pt-20">
         <div
           aria-hidden
@@ -150,10 +188,51 @@ export const ScrollFinale = () => {
           </div>
           <div className="absolute inset-0 flex items-center justify-center [transform-style:preserve-3d]">
             <motion.div className="absolute h-72 w-72 rounded-full bg-[#2bb3bf]/40 blur-3xl" style={{ opacity: glow }} />
-            <div className="origin-center scale-[0.78] md:scale-100">
+            {/* zweites Handy: Android */}
+            <motion.div className="absolute" style={{ x: androidX, opacity: androidO, z: -160 }}>
+              <div className="origin-center scale-[0.5] sm:scale-[0.65] md:scale-[0.8]">
+              <Phone3D width={190} rotateY={-28} rotateX={6}>
+                <div className="flex h-full flex-col items-center justify-center gap-3 bg-[#f1f8e9] px-3 text-center">
+                  <AppIcon size={56} />
+                  <span className="text-sm font-bold text-[#0b1f2a]">{pick(UI.app)}</span>
+                  <span className="rounded-full bg-[#34a853] px-4 py-1 text-[11px] font-bold text-white">{pick(UI.android)}</span>
+                </div>
+              </Phone3D>
+              </div>
+            </motion.div>
+            <motion.div style={{ x: phoneX }}>
+              <div className="origin-center scale-[0.6] sm:scale-[0.8] md:scale-100">
               <Phone3D width={210} rotateY={rotY} rotateX={rotX}>
                 <AnimatePresence mode="popLayout" initial={false}>
                   {phase <= 1 ? (
+                    <motion.div key="build" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex h-full flex-col bg-[#0b141a] px-3 pt-10 font-mono text-[10px] text-[#9fe7ee]">
+                      <div className="space-y-1.5">
+                        {["struct App {", "  var booking", "  var push", "  func book()", "}", "// SwiftUI", "Button(\"Buchen\")"].map((l, k) => (
+                          <div key={k} style={{ paddingLeft: l.startsWith("  ") ? 10 : 0 }} className={k === 6 ? "text-[#febc2e]" : ""}>
+                            {l.trim()}
+                          </div>
+                        ))}
+                      </div>
+                      <div className="mt-auto pb-6 font-sans">
+                        <div className="text-[10px] text-white/70">{pick(UI.build)}</div>
+                        <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/10">
+                          <motion.div className="h-full rounded-full bg-[#2bb3bf]" style={{ width: buildBar }} />
+                        </div>
+                        <motion.div className="mt-3 flex items-center gap-1.5 text-[11px] font-semibold text-[#30d158]" style={{ opacity: testsOk }}>
+                          ✓ {pick(UI.tests)}
+                        </motion.div>
+                      </div>
+                    </motion.div>
+                  ) : phase === 2 ? (
+                    <motion.div key="review" initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} className="flex h-full flex-col items-center justify-center bg-white px-4 text-center">
+                      <AppIcon size={60} />
+                      <div className="mt-3 text-sm font-bold">{pick(UI.review)}</div>
+                      <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-[#0b1f2a]/10">
+                        <motion.div className="h-full rounded-full bg-[#0a84ff]" style={{ width: reviewBar }} />
+                      </div>
+                      <ReviewBadge p={p} waiting={pick(UI.waiting)} approved={pick(UI.approved)} />
+                    </motion.div>
+                  ) : phase === 3 ? (
                     <motion.div key="store" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, scale: 0.9 }} className="flex h-full flex-col bg-white px-3 pt-9">
                       <div className="flex gap-3">
                         <AppIcon size={64} />
@@ -161,14 +240,11 @@ export const ScrollFinale = () => {
                           <div className="text-sm font-bold">{pick(UI.app)}</div>
                           <div className="text-[10px] text-[#3d5560]">{pick(UI.maker)}</div>
                           <div className="mt-2 flex items-center gap-2">
-                            {phase === 0 ? (
-                              <span className="rounded-full bg-[#0a84ff]/15 px-3 py-1 text-[11px] font-bold text-[#0a84ff]">{pick(UI.get)}</span>
-                            ) : (
-                              <svg viewBox="0 0 32 32" className="h-7 w-7 -rotate-90">
-                                <circle cx="16" cy="16" r="14" fill="none" stroke="#0a84ff33" strokeWidth="3" />
-                                <motion.circle cx="16" cy="16" r="14" fill="none" stroke="#0a84ff" strokeWidth="3" strokeLinecap="round" style={{ strokeDasharray: dash }} />
-                              </svg>
-                            )}
+                            <span className="rounded-full bg-[#0a84ff]/15 px-3 py-1 text-[11px] font-bold text-[#0a84ff]">{pick(UI.get)}</span>
+                            <svg viewBox="0 0 32 32" className="h-7 w-7 -rotate-90">
+                              <circle cx="16" cy="16" r="14" fill="none" stroke="#0a84ff33" strokeWidth="3" />
+                              <motion.circle cx="16" cy="16" r="14" fill="none" stroke="#0a84ff" strokeWidth="3" strokeLinecap="round" style={{ strokeDasharray: dash }} />
+                            </svg>
                           </div>
                         </div>
                       </div>
@@ -193,7 +269,7 @@ export const ScrollFinale = () => {
                         </motion.span>
                       </div>
                       <AnimatePresence>
-                        {phase === 3 && (
+                        {phase === 5 && (
                           <motion.div
                             initial={{ y: -60, opacity: 0 }}
                             animate={{ y: 0, opacity: 1 }}
@@ -214,7 +290,8 @@ export const ScrollFinale = () => {
                   )}
                 </AnimatePresence>
               </Phone3D>
-            </div>
+              </div>
+            </motion.div>
           </div>
         </div>
 

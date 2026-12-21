@@ -65,49 +65,62 @@ export const SearchScene = () => {
   );
 };
 
-// App: Handy bekommt eine neue Buchung
+// App: vom Code über die Apple-Prüfung in den App Store
 export const AppScene = () => {
   const pick = usePick();
-  const { ref, step } = useTicker(4, 1500);
-  const slots = ["09:00", "10:30", "14:00"];
+  const { ref, step } = useTicker(4, 1600);
   return (
-    <div ref={ref} aria-hidden className="relative mx-auto h-40 w-[7.5rem] scale-110 rounded-[1.4rem] border-[5px] border-[#0b1f2a] bg-white p-2 shadow-[0_18px_40px_-24px_rgba(11,31,42,0.7)]">
-      <div className="mx-auto mb-2 h-1.5 w-8 rounded-full bg-[#0b1f2a]/80" />
-      <div className="space-y-1.5">
-        {slots.map((s, i) => (
-          <div
-            key={s}
-            className={`flex items-center justify-between rounded-md px-1.5 py-1 text-[10px] font-medium transition-colors duration-500 ${
-              step >= 2 && i === 1 ? "bg-[#0f7c86] text-white" : "bg-[#0b1f2a]/5 text-[#3d5560]"
-            }`}
-          >
-            {s}
-            <span className={`h-1.5 w-1.5 rounded-full ${step >= 2 && i === 1 ? "bg-white" : "bg-[#0f7c86]/40"}`} />
-          </div>
-        ))}
-      </div>
-      <motion.div
-        animate={{ scale: step === 1 ? 0.9 : 1 }}
-        className="mt-2 rounded-md bg-[#0b1f2a] py-1 text-center text-[10px] font-semibold text-white"
-      >
-        {pick({ de: "Buchen", en: "Book", tr: "Rezerve" })}
-      </motion.div>
-      <AnimatePresence>
-        {step === 3 && (
-          <motion.div
-            initial={{ y: -16, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: -16, opacity: 0 }}
-            className="absolute -left-10 -right-10 top-3 rounded-xl border border-[#0b1f2a]/10 bg-white/95 px-2.5 py-1.5 text-[10px] shadow-lg"
-          >
-            <span className="font-semibold text-[#0b1f2a]">{pick({ de: "Neue Buchung", en: "New booking", tr: "Yeni rezervasyon" })}</span>
-            <span className="block text-[#3d5560]">{pick({ de: "Di, 10:30 Uhr", en: "Tue, 10:30", tr: "Salı, 10:30" })}</span>
-          </motion.div>
-        )}
+    <div ref={ref} aria-hidden className="relative mx-auto h-40 w-[7.5rem] scale-110 rounded-[1.4rem] border-[5px] border-[#0b1f2a] bg-white shadow-[0_18px_40px_-24px_rgba(11,31,42,0.7)]">
+      <div className="absolute left-1/2 top-1.5 z-10 h-1.5 w-8 -translate-x-1/2 rounded-full bg-[#0b1f2a]/80" />
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={step}
+          initial={{ opacity: 0, rotateY: -60 }}
+          animate={{ opacity: 1, rotateY: 0 }}
+          exit={{ opacity: 0, rotateY: 60 }}
+          transition={{ duration: 0.35 }}
+          className="absolute inset-0 flex flex-col items-center justify-center gap-2 overflow-hidden rounded-[1.05rem] p-2 text-center"
+        >
+          {step === 0 && (
+            <div className="h-full w-full rounded-lg bg-[#0b141a] p-2 pt-4 text-left font-mono text-[8px] leading-relaxed text-[#9fe7ee]">
+              <div>struct App {"{"}</div>
+              <div className="pl-2">Button("Buchen")</div>
+              <div>{"}"}</div>
+              <div className="mt-3 h-1 overflow-hidden rounded bg-white/10">
+                <motion.div className="h-full bg-[#2bb3bf]" initial={{ width: "0%" }} animate={{ width: "100%" }} transition={{ duration: 1.3 }} />
+              </div>
+            </div>
+          )}
+          {step === 1 && (
+            <>
+              <Icon />
+              <span className="rounded-full bg-[#ff9f0a]/15 px-2 py-0.5 text-[9px] font-bold text-[#c26a00]">{pick({ de: "Apple prüft", en: "Apple reviews", tr: "Apple inceliyor" })}</span>
+            </>
+          )}
+          {step === 2 && (
+            <>
+              <Icon />
+              <motion.span initial={{ scale: 0.5 }} animate={{ scale: 1 }} className="rounded-full bg-[#30d158] px-2 py-0.5 text-[9px] font-bold text-white">
+                ✓ {pick({ de: "Freigegeben", en: "Approved", tr: "Onaylandı" })}
+              </motion.span>
+            </>
+          )}
+          {step === 3 && (
+            <>
+              <Icon />
+              <span className="text-[9px] font-semibold text-[#3d5560]">App Store</span>
+              <span className="rounded-full bg-[#0a84ff] px-3 py-0.5 text-[9px] font-bold text-white">{pick({ de: "Laden", en: "Get", tr: "Al" })}</span>
+            </>
+          )}
+        </motion.div>
       </AnimatePresence>
     </div>
   );
 };
+
+const Icon = () => (
+  <span className="flex h-10 w-10 items-center justify-center rounded-[22%] bg-gradient-to-br from-[#2bb3bf] to-[#0b5d66] text-xs font-bold text-white shadow-md">PS</span>
+);
 
 // Software: Datenpunkte fließen zwischen verbundenen Systemen
 export const FlowScene = () => {

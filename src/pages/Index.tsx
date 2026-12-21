@@ -14,13 +14,13 @@ import { FaqAccordion } from "@/components/FaqAccordion";
 import { ScrollJourney } from "@/components/ScrollJourney";
 import { KineticBand } from "@/components/KineticBand";
 import { ScrollFinale } from "@/components/ScrollFinale";
+import { ScrollStage } from "@/components/ScrollStage";
 import { CursorFollower } from "@/components/CursorFollower";
 import { SectionHead } from "@/components/SectionHead";
 import { ServicesSection } from "@/components/ServicesSection";
 import { LogoSliderSection } from "@/components/LogoAndReferences";
 import { FounderSection } from "@/components/FounderSection";
 import { QuizSection } from "@/components/QuizSection";
-import { WebsiteNovaSection } from "@/components/WebsiteNovaSection";
 import { PortfolioSection } from "@/components/PortfolioSection";
 import { ContactSection } from "@/components/ContactSection";
 import { CtaRow } from "@/components/CtaRow";
@@ -190,12 +190,14 @@ const Index = () => {
       <ScrollJourney />
       <KineticBand />
 
+      <ScrollStage variant="zoom">
       <LivePreviewSection
         title={language === "tr" ? "Siteniz böyle görünebilir" : pick("So könnte Ihre Website aussehen", "This is what your website could look like")}
         subtitle={language === "tr" ? "İşletmenizin adını yazın ve sektörünüzü seçin – önizleme anında güncellenir." : pick("Tippen Sie den Namen Ihres Betriebs ein und wählen Sie Ihre Branche – die Vorschau passt sich sofort an.", "Type your business name and pick your industry – the preview updates instantly.")}
         bookLabel={language === "tr" ? "Randevu al" : pick("Termin buchen", "Book an appointment")}
         priceNote=""
       />
+      </ScrollStage>
 
 
       {/* Services Section */}
@@ -204,14 +206,20 @@ const Index = () => {
         <CtaRow source="Startseite – Leistungen" />
       </div>
 
+      {/* App-Entwicklung erleben: vom Code über die Apple-Prüfung in den App Store */}
+      <ScrollFinale />
+
       {/* Umsatz- & Zeitersparnis-Rechner */}
+      <ScrollStage variant="tilt">
       <PotentialCalculator />
+      </ScrollStage>
 
       {/* Portfolio: gebaute Websites */}
       <PortfolioSection />
 
 
 
+      <ScrollStage variant="right">
       {/* Stats Section */}
       <section className="relative isolate overflow-hidden bg-[#f4f9fa] py-20 text-[#0b1f2a] md:py-24">
         <div className="container mx-auto max-w-6xl px-4">
@@ -232,31 +240,41 @@ const Index = () => {
           </FadeIn>
         </div>
       </section>
+      </ScrollStage>
       <div className="bg-[#f4f9fa] pb-20">
         <CtaRow source="Startseite – Kennzahlen" />
       </div>
 
+      <ScrollStage variant="left">
       <FounderSection />
+      </ScrollStage>
 
+      <ScrollStage variant="rise">
       <LogoSliderSection />
+      </ScrollStage>
 
 
-      <WebsiteNovaSection />
 
 
+      <ScrollStage variant="right">
       <QuizSection />
+      </ScrollStage>
 
 
       {/* Zusagen statt erfundener Bewertungen */}
+      <ScrollStage variant="tilt">
       <PromiseSection />
+      </ScrollStage>
 
 
 
-      {/* Höhepunkt: 3D-Flug zur Einladung */}
-      <ScrollFinale />
+      {/* Zweites Schriftband vor dem Kontakt */}
+      <KineticBand variant="b" />
 
       {/* Kontakt direkt auf der Seite */}
+      <ScrollStage variant="zoom">
       <ContactSection />
+      </ScrollStage>
 
       {/* FAQ Section */}
       <section id="faqs" className="py-20 bg-background">

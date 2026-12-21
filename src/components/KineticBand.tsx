@@ -17,6 +17,17 @@ const ROW_B: L[] = [
   { de: "programmiert in Dortmund", en: "coded in Dortmund", tr: "Dortmund'da kodlandı" },
 ];
 
+const ROW_A2: L[] = [
+  { de: "Ihre Idee", en: "Your idea", tr: "Fikriniz" },
+  { de: "Ihre Website", en: "Your website", tr: "Web siteniz" },
+  { de: "Ihre App", en: "Your app", tr: "Uygulamanız" },
+];
+const ROW_B2: L[] = [
+  { de: "Festpreis vorab", en: "fixed price upfront", tr: "önceden sabit fiyat" },
+  { de: "ein Ansprechpartner", en: "one contact person", tr: "tek muhatap" },
+  { de: "Antwort in 24 Stunden", en: "reply within 24 hours", tr: "24 saatte yanıt" },
+];
+
 const Star = () => (
   <svg aria-hidden viewBox="0 0 40 40" className="mx-6 h-8 w-8 shrink-0 md:mx-10 md:h-12 md:w-12">
     <defs>
@@ -46,7 +57,7 @@ const Row = ({ words, outline }: { words: string[]; outline?: boolean }) => (
   </div>
 );
 
-export const KineticBand = () => {
+export const KineticBand = ({ variant = "a" }: { variant?: "a" | "b" }) => {
   const { language } = useLanguage();
   const pick = (t: L) => (language === "en" ? t.en : language === "tr" ? t.tr : t.de);
   const ref = useRef<HTMLDivElement>(null);
@@ -60,10 +71,10 @@ export const KineticBand = () => {
     <div ref={ref} aria-hidden className="relative overflow-hidden bg-white py-14 md:py-20">
       <motion.div style={{ rotate }} className="space-y-3 md:space-y-5">
         <motion.div style={{ x: xA }} className="flex">
-          <Row words={ROW_A.map(pick)} />
+          <Row words={(variant === "a" ? ROW_A : ROW_A2).map(pick)} />
         </motion.div>
         <motion.div style={{ x: xB }} className="flex">
-          <Row words={ROW_B.map(pick)} outline />
+          <Row words={(variant === "a" ? ROW_B : ROW_B2).map(pick)} outline />
         </motion.div>
       </motion.div>
     </div>

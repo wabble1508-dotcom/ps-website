@@ -12,6 +12,8 @@ import { HeroKeynote } from "@/components/HeroKeynote";
 import { PotentialCalculator } from "@/components/PotentialCalculator";
 import { FaqAccordion } from "@/components/FaqAccordion";
 import { ScrollJourney } from "@/components/ScrollJourney";
+import { KineticBand } from "@/components/KineticBand";
+import { CursorFollower } from "@/components/CursorFollower";
 import { SectionHead } from "@/components/SectionHead";
 import { ServicesSection } from "@/components/ServicesSection";
 import { LogoSliderSection } from "@/components/LogoAndReferences";
@@ -171,6 +173,7 @@ const Index = () => {
         keywords="Webdesign, professionelle Webseiten, Website erstellen lassen, Homepage programmieren, SEO-optimierte Website, KI-Automatisierung, KI Live-Chat, Terminbuchung Automation, Webdesign Agentur, maßgeschneiderte Website"
         faqs={faqs}
       />
+      <CursorFollower />
       {/* Hero Section */}
       <HeroKeynote
         title={heroTitle}
@@ -185,6 +188,7 @@ const Index = () => {
 
       {/* Scroll-Reise: so entsteht eine Website */}
       <ScrollJourney />
+      <KineticBand />
 
       <LivePreviewSection
         title={language === "tr" ? "Siteniz böyle görünebilir" : pick("So könnte Ihre Website aussehen", "This is what your website could look like")}

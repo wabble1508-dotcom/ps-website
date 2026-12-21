@@ -1,5 +1,5 @@
-import { useRef } from "react";
-import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { ArrowUpRight, Plus } from "lucide-react";
 import { FadeIn } from "@/components/FadeIn";
 import { SectionHead } from "@/components/SectionHead";
@@ -35,6 +35,7 @@ const UI = {
     en: "Real projects, hand-coded rather than built with a site builder – click through and see for yourself.",
     tr: "Site oluşturucuyla değil, kodlanarak yapılmış gerçek projeler – tıklayın ve kendiniz görün.",
   },
+  open: { de: "Live öffnen", en: "Open live", tr: "Canlı aç" },
   visit: { de: "Website ansehen", en: "Visit website", tr: "Siteyi ziyaret et" },
   nextTitle: { de: "Ihre Website als Nächstes?", en: "Your website next?", tr: "Sıradaki siteniz mi?" },
   nextText: {
@@ -45,30 +46,54 @@ const UI = {
   nextBtn: { de: "Projekt anfragen", en: "Request a project", tr: "Proje talep et" },
 };
 
-const BrowserFrame = ({ children, url }: { children: React.ReactNode; url: string }) => (
-  <div className="overflow-hidden rounded-2xl border border-[#0b1f2a]/10 bg-white shadow-[0_30px_80px_-35px_rgba(15,124,134,0.45)] transition-all duration-500 group-hover:-translate-y-1 group-hover:border-[#0f7c86]/40">
-    <div className="flex items-center gap-2 border-b border-[#0b1f2a]/10 bg-[#f4f6f8] px-4 py-2.5">
-      <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]" />
-      <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]" />
-      <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]" />
-      <span className="ml-3 truncate rounded-md bg-white px-3 py-0.5 text-xs text-[#3d5560]">{url}</span>
-    </div>
-    {children}
-  </div>
-);
-
-// Screenshot kippt beim Hereinscrollen aus der Schräge in die Gerade (3D)
-const ScrollTilt = ({ children }: { children: React.ReactNode }) => {
+// 3D-Laptop: Der Deckel klappt beim Hereinscrollen auf, der Bildschirm zeigt das gewählte Projekt.
+const Laptop = ({ image, alt, href, cursor }: { image: string; alt: string; href: string; cursor: string }) => {
   const ref = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "center center"] });
-  const rotateX = useTransform(scrollYProgress, [0, 1], [reduce ? 0 : 24, 0]);
-  const scale = useTransform(scrollYProgress, [0, 1], [reduce ? 1 : 0.88, 1]);
-  const opacity = useTransform(scrollYProgress, [0, 0.5], [reduce ? 1 : 0.3, 1]);
+  const lid = useTransform(scrollYProgress, [0.1, 0.95], reduce ? [0, 0] : [-88, 0]);
+  const glow = useTransform(scrollYProgress, [0.6, 1], [0, 1]);
+  const lift = useTransform(scrollYProgress, [0, 1], reduce ? [0, 0] : [60, 0]);
   return (
-    <div ref={ref} style={{ perspective: 1200 }}>
-      <motion.div style={{ rotateX, scale, opacity, transformOrigin: "50% 100%" }}>{children}</motion.div>
-    </div>
+    <motion.div ref={ref} style={{ y: lift }} className="mx-auto w-full max-w-4xl">
+      <div style={{ perspective: 1600 }} className="px-[6%]">
+        <motion.a
+          href={href}
+          target="_blank"
+          rel="noopener"
+          data-cursor={cursor}
+          style={{ rotateX: lid, transformOrigin: "50% 100%", transformStyle: "preserve-3d" }}
+          className="block rounded-t-[18px] bg-[#1b2328] p-[1.6%] pb-[2.2%] shadow-[0_40px_90px_-40px_rgba(11,31,42,0.7)]"
+        >
+          <div className="relative aspect-[16/10] overflow-hidden rounded-md bg-[#0b1f2a]">
+            <AnimatePresence mode="popLayout" initial={false}>
+              <motion.img
+                key={image}
+                src={image}
+                alt={alt}
+                loading="lazy"
+                decoding="async"
+                initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 1.06, filter: "blur(6px)" }}
+                animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+                className="absolute inset-0 h-full w-full object-cover object-top"
+              />
+            </AnimatePresence>
+            <motion.div
+              aria-hidden
+              style={{ opacity: glow }}
+              className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/25 via-transparent to-transparent"
+            />
+          </div>
+        </motion.a>
+      </div>
+      {/* Unterteil mit Griffmulde */}
+      <div className="relative h-4 rounded-b-[22px] bg-gradient-to-b from-[#dfe6ea] to-[#aeb9bf] shadow-[0_30px_50px_-20px_rgba(11,31,42,0.5)] md:h-5">
+        <div className="absolute left-1/2 top-0 h-1.5 w-[14%] -translate-x-1/2 rounded-b-lg bg-[#9aa7ae]" />
+      </div>
+      <div aria-hidden className="mx-auto mt-6 h-6 w-[80%] rounded-[50%] bg-[#0f7c86]/20 blur-2xl" />
+    </motion.div>
   );
 };
 
@@ -76,46 +101,45 @@ export const PortfolioSection = () => {
   const { language } = useLanguage();
   const { openForm } = useContactForm();
   const pick = (t: L) => (language === "en" ? t.en : language === "tr" ? t.tr : t.de);
+  const [active, setActive] = useState(0);
+  const project = PROJECTS[active];
 
   return (
     <section id="portfolio" className="scroll-mt-24 bg-white pb-24 pt-20 text-[#0b1f2a] md:pb-32">
       <div className="container mx-auto max-w-6xl px-4">
         <SectionHead index="02" kicker={pick(UI.kicker)} title={pick(UI.title)} sub={pick(UI.subtitle)} />
-        <div className="grid gap-10 md:grid-cols-2">
-          {PROJECTS.map((p) => (
-            <FadeIn key={p.name}>
-              <a href={p.url} target="_blank" rel="noopener" className="group block">
-                <ScrollTilt>
-                <BrowserFrame url={p.url.replace(/^https:\/\/|\/$/g, "")}>
-                  <div className="aspect-[16/10] overflow-hidden">
-                    <img decoding="async"
-                      src={p.image}
-                      alt={`${p.name} – ${pick(p.type)}`}
-                      loading="lazy"
-                      className="h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.03]"
-                    />
-                  </div>
-                </BrowserFrame>
-                </ScrollTilt>
-                <div className="mt-4 flex items-start justify-between gap-4">
-                  <div>
-                    <h3 className="text-xl font-semibold text-[#0b1f2a] group-hover:text-[#0f7c86]">{p.name}</h3>
-                    <p className="text-sm text-[#3d5560]">{pick(p.type)}</p>
-                    <div className="mt-2 flex flex-wrap gap-1.5" data-no-translate>
-                      {p.tags.map((tag) => (
-                        <span key={tag} className="rounded-full border border-[#0b1f2a]/15 px-2.5 py-0.5 text-xs font-medium text-[#3d5560]">
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                  <span className="mt-1 inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-[#0f7c86]">
-                    {pick(UI.visit)} <ArrowUpRight className="h-4 w-4" />
-                  </span>
-                </div>
-              </a>
-            </FadeIn>
+        <div role="tablist" aria-label={pick(UI.title)} className="mb-10 flex flex-wrap justify-center gap-2">
+          {PROJECTS.map((p, i) => (
+            <button
+              key={p.name}
+              type="button"
+              role="tab"
+              aria-selected={i === active}
+              onClick={() => setActive(i)}
+              className={`rounded-full px-5 py-2.5 text-sm font-semibold transition-colors ${
+                i === active ? "bg-[#0b1f2a] text-white" : "border border-[#0b1f2a]/15 bg-white text-[#3d5560] hover:border-[#0f7c86]/50 hover:text-[#0b1f2a]"
+              }`}
+            >
+              {p.name}
+            </button>
           ))}
+        </div>
+        <Laptop image={project.image} alt={`${project.name} – ${pick(project.type)}`} href={project.url} cursor={pick(UI.open)} />
+        <div className="mx-auto mt-6 flex max-w-4xl flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+          <div>
+            <h3 className="text-2xl font-semibold text-[#0b1f2a]">{project.name}</h3>
+            <p className="text-[#3d5560]">{pick(project.type)}</p>
+            <div className="mt-2 flex flex-wrap gap-1.5" data-no-translate>
+              {project.tags.map((tag) => (
+                <span key={tag} className="rounded-full border border-[#0b1f2a]/15 px-2.5 py-0.5 text-xs font-medium text-[#3d5560]">
+                  {tag}
+                </span>
+              ))}
+            </div>
+          </div>
+          <a href={project.url} target="_blank" rel="noopener" className="inline-flex shrink-0 items-center gap-1 font-semibold text-[#0f7c86] hover:underline">
+            {pick(UI.visit)} <ArrowUpRight className="h-4 w-4" />
+          </a>
         </div>
         <FadeIn className="mt-12">
           <button

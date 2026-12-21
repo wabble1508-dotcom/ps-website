@@ -1,6 +1,6 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { AnimatePresence, motion, useMotionValueEvent, useTransform, type MotionValue } from "framer-motion";
+import { AnimatePresence, motion, useMotionValueEvent, useTime, useTransform, type MotionValue } from "framer-motion";
 import {
   ArrowUpRight,
   Bell,
@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 import { useLanguage } from "@/components/LanguageContext";
 import { useContactForm } from "@/components/ContactFormDialog";
-import { HeroScene3D, AppIcon } from "@/components/three/HeroScene3D";
+import { AppIcon } from "@/components/three/HeroScene3D";
 import { Phone3D } from "@/components/three/Phone3D";
 import { AppScene, FlowScene, SearchScene } from "@/components/ServiceScenes";
 import { PHONE, WHATSAPP_URL } from "@/components/ContactSection";
@@ -74,29 +74,135 @@ const useStep = (t: MotionValue<number>, steps: number) => {
   return s;
 };
 
-/* 0 Start */
+/* 0 Start: dunkle Marken-Bühne – zwei Zahnräder aus dem Logo greifen ineinander,
+   um die Überschrift kreisen echte Dinge (Google-Treffer, App Store, Handy, Code) im Raum */
+const ORBIT: { a: number; node: (pick: (t: L) => string) => ReactNode }[] = [
+  {
+    a: 0,
+    node: (pick) => (
+      <div className="flex items-center gap-2 rounded-2xl bg-white px-3 py-2 shadow-xl">
+        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#16878b] text-xs font-bold text-white">1</span>
+        <span className="text-xs leading-tight">
+          <span className="block font-semibold text-[#1a0dab]">{pick({ de: "Ihr Betrieb", en: "Your business", tr: "İşletmeniz" })}</span>
+          <span className="text-[#3d5560]">{pick({ de: "bei Google (Beispiel)", en: "on Google (example)", tr: "Google'da (örnek)" })}</span>
+        </span>
+      </div>
+    ),
+  },
+  {
+    a: 60,
+    node: (pick) => (
+      <div className="flex items-center gap-2 rounded-2xl bg-white px-3 py-2 shadow-xl">
+        <AppIcon size={30} />
+        <span className="text-xs font-semibold text-[#0b1f2a]">{pick({ de: "Ihre App", en: "Your app", tr: "Uygulamanız" })}</span>
+        <span className="rounded-full bg-[#0a84ff]/15 px-2 py-0.5 text-[11px] font-bold text-[#0a84ff]">{pick({ de: "Laden", en: "Get", tr: "Al" })}</span>
+      </div>
+    ),
+  },
+  {
+    a: 120,
+    node: () => <div className="rounded-xl bg-[#0b141a] px-3 py-2 font-mono text-xs text-[#7ee0e8] shadow-xl ring-1 ring-white/10">{"<App />"}</div>,
+  },
+  {
+    a: 180,
+    node: (pick) => (
+      <div className="flex items-center gap-2 rounded-2xl bg-white/95 px-3 py-2 shadow-xl">
+        <Bell className="h-4 w-4 text-[#30d158]" />
+        <span className="text-xs font-semibold text-[#0b1f2a]">{pick({ de: "Neue Anfrage", en: "New inquiry", tr: "Yeni talep" })}</span>
+      </div>
+    ),
+  },
+  {
+    a: 240,
+    node: () => (
+      <div className="flex h-12 items-end gap-1 rounded-xl bg-white px-3 py-2 shadow-xl">
+        {[30, 45, 40, 62, 78, 96].map((h, i) => (
+          <span key={i} className="w-2 rounded-sm bg-gradient-to-t from-[#0a5261] to-[#2bb3bf]" style={{ height: `${h}%` }} />
+        ))}
+      </div>
+    ),
+  },
+  {
+    a: 300,
+    node: () => (
+      <div className="w-36 overflow-hidden rounded-xl bg-white shadow-xl">
+        <div className="flex gap-1 bg-[#eef3f5] px-2 py-1.5">
+          {["#ff5f57", "#febc2e", "#28c840"].map((c) => <span key={c} className="h-1.5 w-1.5 rounded-full" style={{ background: c }} />)}
+        </div>
+        <div className="space-y-1 p-2">
+          <div className="h-2 w-3/4 rounded bg-[#16878b]" />
+          <div className="h-1.5 w-full rounded bg-[#0b1f2a]/10" />
+          <div className="h-1.5 w-2/3 rounded bg-[#0b1f2a]/10" />
+        </div>
+      </div>
+    ),
+  },
+];
+
+const OrbitItem = ({ a, time, rx, ry, children }: { a: number; time: MotionValue<number>; rx: number; ry: number; children: ReactNode }) => {
+  const ang = useTransform(time, (ms) => ((a + ms / 120) * Math.PI) / 180);
+  const x = useTransform(ang, (v) => Math.cos(v) * rx);
+  const y = useTransform(ang, (v) => Math.sin(v) * ry);
+  const z = useTransform(ang, (v) => Math.sin(v) * 160);
+  const scale = useTransform(ang, (v) => 0.82 + (Math.sin(v) + 1) * 0.12);
+  const opacity = useTransform(ang, (v) => 0.55 + (Math.sin(v) + 1) * 0.225);
+  return (
+    <motion.div className="absolute left-1/2 top-1/2" style={{ x, y, z, scale, opacity }}>
+      <div className="-translate-x-1/2 -translate-y-1/2">{children}</div>
+    </motion.div>
+  );
+};
+
 export const StartStation = ({ title, subtitle }: { title: string; subtitle: string }) => {
   const pick = usePick();
   const { openForm } = useContactForm();
+  const time = useTime();
+  const [small, setSmall] = useState(false);
+  useEffect(() => {
+    const m = window.matchMedia("(max-width: 767px)");
+    const on = () => setSmall(m.matches);
+    on();
+    m.addEventListener("change", on);
+    return () => m.removeEventListener("change", on);
+  }, []);
   return (
-    <div className="grid w-[min(1180px,92vw)] items-center gap-4 lg:grid-cols-[1fr_1fr]">
-      <div>
-        <Kicker>{pick({ de: "Webdesign und App-Entwicklung in Dortmund", en: "Web design and app development in Dortmund", tr: "Dortmund'da web tasarım ve uygulama geliştirme" })}</Kicker>
-        <h1 className="mt-3 text-balance text-4xl font-semibold leading-[1.04] text-[#0b1f2a] sm:text-5xl lg:text-6xl">{title}</h1>
-        <p className="mt-4 max-w-xl text-pretty text-[#3d5560] sm:text-lg">{subtitle}</p>
-        <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-          <button type="button" onClick={() => openForm("contact", "Welt – Start")} className="h-12 rounded-md bg-[#0b1f2a] px-7 font-semibold text-white transition-colors hover:bg-[#0f7c86]">
+    <div className="relative flex w-[min(1200px,94vw)] flex-col items-center py-10 text-center">
+      {/* Zahnräder aus dem Logo, greifen ineinander */}
+      <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+        <div className="absolute left-1/2 top-1/2 h-[46rem] w-[46rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(43,179,191,0.35),transparent_62%)]" />
+        <div className="relative -translate-x-[18%] animate-[spin_50s_linear_infinite] motion-reduce:animate-none">
+          <BrandGear size={small ? 420 : 640} stroke="grad" opacity={0.55} id="hero1" />
+        </div>
+        <div className="absolute -right-[38%] -top-[22%] animate-[spin_30s_linear_infinite_reverse] motion-reduce:animate-none">
+          <BrandGear size={small ? 220 : 330} stroke="#2bb3bf" opacity={0.35} id="hero2" />
+        </div>
+      </div>
+      {/* kreisende Dinge */}
+      <div aria-hidden className="pointer-events-none absolute inset-0 hidden md:block" style={{ perspective: 1100 }}>
+        <div className="absolute inset-0 [transform-style:preserve-3d]">
+          {ORBIT.map((o) => (
+            <OrbitItem key={o.a} a={o.a} time={time} rx={small ? 150 : 540} ry={small ? 300 : 300}>
+              {o.node(pick)}
+            </OrbitItem>
+          ))}
+        </div>
+      </div>
+      <div className="relative z-10 max-w-3xl">
+        <Kicker tone="mint">{pick({ de: "Webdesign und App-Entwicklung in Dortmund", en: "Web design and app development in Dortmund", tr: "Dortmund'da web tasarım ve uygulama geliştirme" })}</Kicker>
+        <h1 className="mt-4 text-balance text-4xl font-semibold leading-[1.02] text-white [text-shadow:0_4px_40px_rgba(6,22,31,0.8)] sm:text-6xl lg:text-7xl">{title}</h1>
+        <p className="mx-auto mt-5 max-w-xl text-pretty text-white/75 [text-shadow:0_2px_20px_rgba(6,22,31,0.9)] sm:text-lg">{subtitle}</p>
+        <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
+          <button type="button" onClick={() => openForm("contact", "Welt – Start")} className="h-12 rounded-xl bg-white px-7 font-semibold text-[#0a5261] shadow-[0_0_40px_rgba(43,179,191,0.45)] transition-colors hover:bg-[#bff3f6]">
             {pick({ de: "Angebot anfragen", en: "Request a quote", tr: "Teklif iste" })}
           </button>
-          <Link to="/termin" className="inline-flex h-12 items-center justify-center gap-2 rounded-md border border-[#0b1f2a]/20 bg-white/70 px-6 font-semibold text-[#0b1f2a] hover:border-[#0f7c86] hover:text-[#0f7c86]">
+          <Link to="/termin" className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-white/30 bg-white/5 px-6 font-semibold text-white backdrop-blur hover:bg-white/15">
             <CalendarCheck className="h-4 w-4" /> {pick({ de: "Termin buchen", en: "Book an appointment", tr: "Randevu al" })}
           </Link>
         </div>
-        <SocialRow className="mt-6" />
-        <p className="mt-5 text-sm text-[#3d5560]">{pick({ de: "Scrollen Sie – wir nehmen Sie mit auf die Reise.", en: "Scroll – we'll take you on the journey.", tr: "Kaydırın – sizi yolculuğa çıkarıyoruz." })}</p>
-      </div>
-      <div className="relative hidden h-[30rem] lg:block">
-        <HeroScene3D scrollFx={false} />
+        <SocialRow dark className="mt-6 justify-center" />
+        <motion.p className="mt-6 text-sm text-white/60" animate={{ y: [0, 6, 0] }} transition={{ duration: 1.8, repeat: Infinity }}>
+          {pick({ de: "Scrollen Sie – wir nehmen Sie mit auf die Reise.", en: "Scroll – we'll take you on the journey.", tr: "Kaydırın – sizi yolculuğa çıkarıyoruz." })}
+        </motion.p>
       </div>
     </div>
   );
@@ -104,15 +210,16 @@ export const StartStation = ({ title, subtitle }: { title: string; subtitle: str
 
 /* 1 Problem */
 const CHAOS = [
-  { k: "missed", x: -8, y: 4, r: -8 },
-  { k: "note", x: 58, y: -6, r: 7 },
-  { k: "noSite", x: 2, y: 58, r: 5 },
-  { k: "notFound", x: 54, y: 52, r: -6 },
-  { k: "excel", x: 26, y: 28, r: 3 },
+  { k: "missed", x: -8, y: 4, r: -8, z: 120 },
+  { k: "note", x: 58, y: -6, r: 7, z: -160 },
+  { k: "noSite", x: 2, y: 58, r: 5, z: -60 },
+  { k: "notFound", x: 54, y: 52, r: -6, z: 180 },
+  { k: "excel", x: 26, y: 28, r: 3, z: -260 },
 ];
 export const ProblemStation = ({ t }: SP) => {
   const pick = usePick();
   const calm = useTransform(t, [0.55, 1], [1, 0]);
+  const spinY = useTransform(t, [0, 1], [-28, 28]);
   const items: Record<string, ReactNode> = {
     missed: (
       <div className="flex items-center gap-2.5 rounded-2xl border border-[#ff3b30]/25 bg-white px-4 py-3 shadow-xl">
@@ -170,25 +277,27 @@ export const ProblemStation = ({ t }: SP) => {
           </div>
         </div>
       </div>
-      <motion.div className="relative h-64 sm:h-80" style={{ opacity: calm }}>
-        {CHAOS.map((c, i) => (
-          <motion.div
-            key={c.k}
-            className="absolute"
-            style={{ left: `${c.x}%`, top: `${c.y}%` }}
-            animate={{ rotate: [c.r, c.r + 4, c.r - 4, c.r], x: [0, 3, -3, 0], y: [0, -5, 4, 0] }}
-            transition={{ duration: 0.45 + i * 0.11, repeat: Infinity }}
-          >
-            {items[c.k]}
-          </motion.div>
-        ))}
+      <motion.div className="relative h-64 sm:h-80" style={{ opacity: calm, perspective: 900 }}>
+        <motion.div className="absolute inset-0 [transform-style:preserve-3d]" style={{ rotateY: spinY, rotateX: 10 }}>
+          {CHAOS.map((c, i) => (
+            <motion.div
+              key={c.k}
+              className="absolute"
+              style={{ left: `${c.x}%`, top: `${c.y}%`, z: c.z }}
+              animate={{ rotate: [c.r, c.r + 4, c.r - 4, c.r], x: [0, 3, -3, 0], y: [0, -5, 4, 0] }}
+              transition={{ duration: 0.45 + i * 0.11, repeat: Infinity }}
+            >
+              {items[c.k]}
+            </motion.div>
+          ))}
+        </motion.div>
       </motion.div>
     </div>
   );
 };
 
 /* 2 Lösung / Leistungen: drei Karten als Fächer im Raum, jede mit eigener Farbe */
-export const SolutionStation = () => {
+export const SolutionStation = ({ t }: SP) => {
   const pick = usePick();
   const cards = [
     { scene: <SearchScene />, title: { de: "Websites & SEO", en: "Websites & SEO", tr: "Web siteleri ve SEO" }, price: { de: "Gefunden werden", en: "Get found", tr: "Bulunun" }, to: "/webseiten", tone: "from-[#2bb3bf] to-[#0f7c86]", tilt: "lg:[transform:rotateY(24deg)_translateZ(-60px)]" },
@@ -201,23 +310,45 @@ export const SolutionStation = () => {
         <Kicker>{pick({ de: "Die Lösung", en: "The solution", tr: "Çözüm" })}</Kicker>
         <H>{pick({ de: "Website, App und Software – aus einer Hand", en: "Website, app and software – from one source", tr: "Web sitesi, uygulama ve yazılım – tek elden" })}</H>
       </div>
-      <div className="grid gap-4 sm:grid-cols-3 lg:[transform-style:preserve-3d]" style={{ perspective: 1400 }}>
+      <div className="grid gap-4 sm:grid-cols-3 [transform-style:preserve-3d]" style={{ perspective: 1400 }}>
         {cards.map((c, i) => (
-          <Link key={c.to} to={c.to} className={`group block transition-transform duration-500 ${c.tilt} ${i > 0 ? "hidden sm:block" : ""}`}>
-            <div className={`rounded-[26px] bg-gradient-to-br ${c.tone} p-[3px] shadow-[0_40px_90px_-40px_rgba(11,31,42,0.6)]`}>
-              <div className="rounded-[23px] bg-white p-4 sm:p-5">
-                <div className="flex h-40 items-center justify-center">{c.scene}</div>
-                <div className="mt-3 flex items-center justify-between">
-                  <h3 className="text-xl font-semibold text-[#0b1f2a]">{pick(c.title)}</h3>
-                  <ArrowUpRight className="h-5 w-5 text-[#3d5560] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+          <FanCard key={c.to} i={i} t={t} className={i > 0 ? "hidden sm:block" : ""}>
+            <Link to={c.to} className="group block">
+              <div className={`rounded-[26px] bg-gradient-to-br ${c.tone} p-[3px] shadow-[0_40px_90px_-40px_rgba(11,31,42,0.6)]`}>
+                <div className="rounded-[23px] bg-white p-4 sm:p-5">
+                  <div className="flex h-40 items-center justify-center">{c.scene}</div>
+                  <div className="mt-3 flex items-center justify-between">
+                    <h3 className="text-xl font-semibold text-[#0b1f2a]">{pick(c.title)}</h3>
+                    <ArrowUpRight className="h-5 w-5 text-[#3d5560] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                  </div>
+                  <span className={`mt-2 inline-block rounded-full bg-gradient-to-r ${c.tone} px-3 py-1 text-sm font-semibold text-white`}>{pick(c.price)}</span>
                 </div>
-                <span className={`mt-2 inline-block rounded-full bg-gradient-to-r ${c.tone} px-3 py-1 text-sm font-semibold text-white`}>{pick(c.price)}</span>
               </div>
-            </div>
-          </Link>
+            </Link>
+          </FanCard>
         ))}
       </div>
     </div>
+  );
+};
+
+// Karte, die beim Ankommen aus einem Stapel in der Mitte in ihre Spalte fächert und sich dabei dreht
+const FAN = [
+  { from: 105, rot: 24, z: -60 },
+  { from: 0, rot: 0, z: 40 },
+  { from: -105, rot: -24, z: -60 },
+];
+const FanCard = ({ i, t, className, children }: { i: number; t: MotionValue<number>; className: string; children: ReactNode }) => {
+  const p = useTransform(t, [0, 0.5], [0, 1]);
+  const f = FAN[i];
+  const x = useTransform(p, (v) => `${(1 - v) * f.from}%`);
+  const rotateY = useTransform(p, (v) => v * f.rot + (1 - v) * (i - 1) * -8);
+  const z = useTransform(p, (v) => v * f.z + (1 - v) * (-i * 70));
+  const rotateZ = useTransform(p, (v) => (1 - v) * (i - 1) * 6);
+  return (
+    <motion.div className={className} style={{ x, rotateY, z, rotateZ, zIndex: 3 - Math.abs(i - 1) }}>
+      {children}
+    </motion.div>
   );
 };
 
@@ -360,7 +491,7 @@ export const GoogleStation = ({ t }: SP) => {
         <span className="text-[#0b1f2a]">{query.slice(0, typed)}</span>
         <motion.span className="-ml-2 h-7 w-0.5 bg-[#0f7c86]" animate={{ opacity: [1, 0, 1] }} transition={{ duration: 0.9, repeat: Infinity }} />
       </div>
-      <div className="mx-auto mt-4 max-w-2xl space-y-1.5 rounded-3xl bg-white p-3 text-left shadow-[0_30px_80px_-40px_rgba(11,31,42,0.4)]">
+      <div className="mx-auto mt-4 max-w-2xl space-y-1.5 rounded-3xl bg-white p-3 text-left shadow-[0_50px_80px_-30px_rgba(10,82,97,0.45)] [transform:perspective(1000px)_rotateX(16deg)]">
         {rows.map((r) =>
           r === Math.min(rank, 5) ? (
             <motion.div layout key="you" transition={{ type: "spring", stiffness: 260, damping: 26 }} className="flex items-center gap-3 rounded-2xl border-2 border-[#0f7c86] bg-white px-4 py-3 shadow-lg">
@@ -390,8 +521,8 @@ export const ProjectStation = () => {
   const url = "https://skyjoin.de/";
   return (
     <div className="w-[min(1100px,92vw)]">
-      <div className="relative h-[210px] sm:h-[400px] lg:h-[470px]" style={{ perspective: 1600 }}>
-        <a href={url} target="_blank" rel="noopener" data-cursor={pick({ de: "Live öffnen", en: "Open live", tr: "Canlı aç" })} className="absolute left-0 top-[4%] block w-[78%] transition-transform duration-700 [transform:rotateY(16deg)_rotateX(6deg)] hover:[transform:rotateY(6deg)_rotateX(2deg)_translateZ(30px)] sm:w-[66%] lg:w-[58%]">
+      <div className="relative h-[280px] sm:h-[400px] lg:h-[470px]" style={{ perspective: 1600 }}>
+        <a href={url} target="_blank" rel="noopener" data-cursor={pick({ de: "Live öffnen", en: "Open live", tr: "Canlı aç" })} className="absolute left-0 top-[18%] block w-[74%] transition-transform duration-700 [transform:rotateY(16deg)_rotateX(6deg)] hover:[transform:rotateY(6deg)_rotateX(2deg)_translateZ(30px)] sm:top-[4%] sm:w-[66%] lg:w-[58%]">
           <div className="rounded-t-2xl bg-[#1b2328] p-2 shadow-[0_60px_120px_-40px_rgba(11,31,42,0.75)]">
             <img src="/media/portfolio/skyjoin.jpg" alt="SkyJoin Website" decoding="async" className="aspect-[16/10] w-full rounded object-cover object-top" />
           </div>
@@ -404,25 +535,25 @@ export const ProjectStation = () => {
           aria-label="SkyJoin App"
           animate={{ y: [0, -10, 0] }}
           transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute right-[2%] top-[10%] block w-[24%] max-w-[230px] sm:right-[6%] sm:w-[22%]"
+          className="absolute right-[2%] top-0 z-10 block w-[36%] max-w-[230px] sm:right-[6%] sm:top-[10%] sm:w-[22%]"
         >
           <div className="rotate-[-8deg] rounded-[22%/11%] bg-[#111] p-[3.5%] shadow-[0_50px_90px_-30px_rgba(11,31,42,0.7)]">
             <img src="/media/portfolio/skyjoin-mobil.jpg" alt="SkyJoin App" decoding="async" className="aspect-[9/19] w-full rounded-[19%/9%] object-cover object-top" />
           </div>
         </motion.a>
-        <span className="absolute bottom-[4%] right-[4%] hidden rotate-[4deg] items-center gap-2 rounded-full bg-[#0b1f2a] px-4 py-2 text-sm font-semibold text-white shadow-xl sm:inline-flex">
+        <span className="absolute bottom-[4%] right-[4%] hidden rotate-[4deg] items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold text-[#0a5261] shadow-xl sm:inline-flex">
           {pick({ de: "Im App Store", en: "On the App Store", tr: "App Store'da" })}
         </span>
       </div>
       <div className="mt-6 grid items-start gap-5 sm:grid-cols-[1.1fr_1fr]">
-        <h2 className="text-balance text-4xl font-semibold leading-[0.98] text-[#0b1f2a] sm:text-6xl">
+        <h2 className="text-balance text-3xl font-semibold leading-[0.98] text-white sm:text-6xl">
           {pick({ de: "Programmiert, nicht zusammengeklickt", en: "Coded, not clicked together", tr: "Kodlandı, tıklanarak yapılmadı" })}
         </h2>
-        <div className="border-l-2 border-[#0b1f2a] pl-4">
-          <a href={url} target="_blank" rel="noopener" className="inline-flex items-center gap-1 font-semibold text-[#0b1f2a] underline decoration-2 underline-offset-4 hover:text-[#0f7c86]">
+        <div className="border-l-2 border-[#2bb3bf] pl-4">
+          <a href={url} target="_blank" rel="noopener" className="inline-flex items-center gap-1 font-semibold text-white underline decoration-[#2bb3bf] decoration-2 underline-offset-4 hover:text-[#7ee0e8]">
             SkyJoin <ArrowUpRight className="h-4 w-4" />
           </a>
-          <p className="text-sm text-[#3d5560] sm:text-base">
+          <p className="text-sm text-white/70 sm:text-base">
             {pick({
               de: "App für Mitflüge, Mitfahrgelegenheiten und Reisepartner – mit Website, iPhone-App im App Store und Web-App im Browser.",
               en: "App for shared flights, ride shares and travel buddies – with website, iPhone app on the App Store and web app in the browser.",

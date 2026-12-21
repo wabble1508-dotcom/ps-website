@@ -36,8 +36,8 @@ const STATIONS: Station[] = [
 ];
 const N = STATIONS.length;
 // Jede Station hat ihre eigene Raumfarbe; unterwegs gehen die Farben ineinander über.
-const SKY = ["#eef6f7", "#111a26", "#f2f8f9", "#0a1c24", "#ffffff", "#e8f1f3", "#e1eef1", "#f3f8f9", "#eaf4f5", "#0a5261"];
-const DARK = new Set([1, 3, 9]);
+const SKY = ["#06161f", "#111a26", "#eef6f7", "#071c24", "#ffffff", "#0b1f2a", "#e3eff2", "#f3f8f9", "#eaf4f5", "#0a5261"];
+const DARK = new Set([0, 1, 3, 5, 9]);
 const DWELL = 0.5; // Anteil je Abschnitt, in dem die Kamera an der Station stehen bleibt
 
 const ease = (u: number) => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);
@@ -176,6 +176,10 @@ const StationSlot = ({ s, idx, f, cam, children }: { s: Station; idx: number; f:
   });
   const transform = useTransform(cam, (c) => `${c} translate3d(${s.x}px, ${s.y}px, ${s.z}px) rotateY(${s.yaw}deg)`);
   const zIndex = useTransform(f, (v) => 100 - Math.round(Math.abs(v - idx) * 10));
+  // beim Ankommen schwenkt die Station räumlich ein, beim Weiterfliegen kippt sie weg
+  const swingY = useTransform(f, (v) => Math.max(-1, Math.min(1, v - idx)) * -26);
+  const swingX = useTransform(f, (v) => Math.max(-1, Math.min(1, v - idx)) * 8);
+  const swingZ = useTransform(f, (v) => -Math.abs(Math.max(-1, Math.min(1, v - idx))) * 220);
   const visibility = useTransform(f, (v) => (v - idx > 0.95 || idx - v > 3.2 ? "hidden" : "visible"));
   const [active, setActive] = useState(idx === 0);
   useMotionValueEvent(f, "change", (v) => {
@@ -185,10 +189,12 @@ const StationSlot = ({ s, idx, f, cam, children }: { s: Station; idx: number; f:
   return (
     <motion.div
       className="absolute left-1/2 top-1/2 h-0 w-0"
-      style={{ opacity, transform, zIndex, visibility, pointerEvents: active ? "auto" : "none" }}
+      style={{ opacity, transform, zIndex, visibility, perspective: 1400, pointerEvents: active ? "auto" : "none" }}
       aria-hidden={!active}
     >
-      <div className="absolute left-0 top-0 -translate-x-1/2 -translate-y-1/2">{children}</div>
+      <motion.div className="absolute left-0 top-0" style={{ rotateY: swingY, rotateX: swingX, z: swingZ }}>
+        <div className="-translate-x-1/2 -translate-y-1/2">{children}</div>
+      </motion.div>
     </motion.div>
   );
 };
@@ -255,7 +261,8 @@ export const WorldJourney = ({ title, subtitle }: Props) => {
   useMotionValueEvent(f, "change", (v) => setCur(Math.round(v)));
   const bar = useTransform(smooth, [0, 1], ["0%", "100%"]);
   const sky = useTransform(f, STATIONS.map((_, i) => i), SKY);
-  const glow = useTransform(f, STATIONS.map((_, i) => i), SKY.map((_, i) => (DARK.has(i) ? 0.12 : 0.9)));
+  const glow = useTransform(f, STATIONS.map((_, i) => i), SKY.map((_, i) => (DARK.has(i) ? 0.06 : 0.9)));
+  const tealGlow = useTransform(f, STATIONS.map((_, i) => i), SKY.map((_, i) => (DARK.has(i) ? 1 : 0)));
   const dark = DARK.has(cur);
   const gridY = useTransform(smooth, [0, 1], ["0px", "-4000px"]);
 
@@ -274,7 +281,7 @@ export const WorldJourney = ({ title, subtitle }: Props) => {
       case "problem":
         return <ProblemStation t={local[i]} />;
       case "loesung":
-        return <SolutionStation />;
+        return <SolutionStation t={local[i]} />;
       case "app":
         return <AppStation t={local[i]} />;
       case "google":
@@ -317,6 +324,7 @@ export const WorldJourney = ({ title, subtitle }: Props) => {
         {/* Himmel: heller Verlauf mit feinem Raster, das sich mitbewegt */}
         <motion.div aria-hidden className="absolute inset-0" style={{ backgroundColor: sky }} />
         <motion.div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_35%,#ffffff_0%,transparent_65%)]" style={{ opacity: glow }} />
+        <motion.div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_45%,rgba(22,135,139,0.45)_0%,transparent_60%)]" style={{ opacity: tealGlow }} />
         <motion.div
           aria-hidden
           className="absolute inset-x-[-20%] bottom-[-10%] h-[60%] origin-bottom opacity-60 [background-image:linear-gradient(#0f7c8622_1px,transparent_1px),linear-gradient(90deg,#0f7c8622_1px,transparent_1px)] [background-size:80px_80px]"

@@ -7,13 +7,12 @@ import { SEO } from "@/components/SEO";
 import { useLanguage } from "@/components/LanguageContext";
 import { translations } from "@/lib/translations";
 import { PromiseSection } from "@/components/PromiseSection";
-import { LivePreviewSection } from "@/components/HeroDemo";
 import { HeroKeynote } from "@/components/HeroKeynote";
 import { PotentialCalculator } from "@/components/PotentialCalculator";
 import { FaqAccordion } from "@/components/FaqAccordion";
 import { ScrollJourney } from "@/components/ScrollJourney";
 import { KineticBand } from "@/components/KineticBand";
-import { ScrollFinale } from "@/components/ScrollFinale";
+import { AppStory } from "@/components/AppStory";
 import { ScrollStage } from "@/components/ScrollStage";
 import { CursorFollower } from "@/components/CursorFollower";
 import { SectionHead } from "@/components/SectionHead";
@@ -183,21 +182,14 @@ const Index = () => {
         onCta={() => openForm("contact", "Startseite - Hero")}
         eyebrow={language === "tr" ? "Dortmund'da web tasarım ve uygulama geliştirme" : pick("Webdesign und App-Entwicklung in Dortmund", "Web design and app development in Dortmund")}
         priceNote={pick("Website ab 49 € im Monat, 0 € Einrichtung, monatlich kündbar.", "Website from €49 a month, €0 setup, cancellable monthly.")}
-        previewLabel={language === "tr" ? "Sitenizin önizlemesi" : pick("Vorschau Ihrer Website", "Preview your website")}
+        previewLabel={language === "tr" ? "Uygulamanız nasıl oluşur" : pick("So entsteht Ihre App", "How your app is made")}
       />
 
       {/* Scroll-Reise: so entsteht eine Website */}
       <ScrollJourney />
       <KineticBand />
 
-      <ScrollStage variant="zoom">
-      <LivePreviewSection
-        title={language === "tr" ? "Siteniz böyle görünebilir" : pick("So könnte Ihre Website aussehen", "This is what your website could look like")}
-        subtitle={language === "tr" ? "İşletmenizin adını yazın ve sektörünüzü seçin – önizleme anında güncellenir." : pick("Tippen Sie den Namen Ihres Betriebs ein und wählen Sie Ihre Branche – die Vorschau passt sich sofort an.", "Type your business name and pick your industry – the preview updates instantly.")}
-        bookLabel={language === "tr" ? "Randevu al" : pick("Termin buchen", "Book an appointment")}
-        priceNote=""
-      />
-      </ScrollStage>
+
 
 
       {/* Services Section */}
@@ -207,7 +199,7 @@ const Index = () => {
       </div>
 
       {/* App-Entwicklung erleben: vom Code über die Apple-Prüfung in den App Store */}
-      <ScrollFinale />
+      <AppStory />
 
       {/* Umsatz- & Zeitersparnis-Rechner */}
       <ScrollStage variant="tilt">

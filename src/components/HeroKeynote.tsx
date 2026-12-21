@@ -97,7 +97,7 @@ export const HeroKeynote = ({ title, subtitle, ctaLabel, onCta, bookLabel, eyebr
             <a href="tel:+4915207595260" className="inline-flex items-center gap-2 font-semibold text-[#0b1f2a] hover:underline">
               <Phone className="h-4 w-4 text-[#0f7c86]" aria-hidden="true" /> +49&nbsp;152&nbsp;0759&nbsp;5260
             </a>
-            <a href="#vorschau" className="font-semibold text-[#0f7c86] hover:underline">
+            <a href="#app" className="font-semibold text-[#0f7c86] hover:underline">
               {previewLabel}
             </a>
           </div>

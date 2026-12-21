@@ -180,7 +180,7 @@ export const StartStation = ({ title, subtitle }: { title: string; subtitle: str
       </div>
       <div className="relative z-10 w-full max-w-3xl">
         <Kicker>{pick({ de: "Webdesign und App-Entwicklung in Dortmund", en: "Web design and app development in Dortmund", tr: "Dortmund'da web tasarım ve uygulama geliştirme" })}</Kicker>
-        <h1 className="mt-4 text-balance text-[2.5rem] font-bold leading-[1] tracking-tight text-[#0b1f2a] sm:mt-5 sm:text-7xl lg:text-[5.5rem]">{title}</h1>
+        <h1 className="mt-4 text-balance text-[2.5rem] font-bold leading-[1] tracking-tight text-[#0b1f2a] sm:mt-5 sm:text-7xl lg:text-[5.5rem] rtl:text-[2.1rem] rtl:leading-[1.15] rtl:sm:text-6xl rtl:lg:text-7xl">{title}</h1>
         <p className="mx-auto mt-4 max-w-xl text-pretty text-base font-medium text-[#1f3440] sm:mt-6 sm:text-xl">{subtitle}</p>
         <div className="mt-6 flex flex-col justify-center gap-3 sm:mt-8 sm:flex-row">
           <button type="button" onClick={() => openForm("contact", "Welt – Start")} className="h-12 sm:h-14 rounded-xl bg-[#0f7c86] px-8 text-lg font-semibold text-white shadow-[0_18px_40px_-12px_rgba(15,124,134,0.7)] transition-colors hover:bg-[#0a5261]">
@@ -192,7 +192,7 @@ export const StartStation = ({ title, subtitle }: { title: string; subtitle: str
         </div>
         <SocialRow className="mt-7 hidden justify-center sm:flex" />
         {/* auf dem Handy: die Dinge laufen als Band unter dem Text */}
-        <div aria-hidden className="mt-6 flex overflow-hidden md:hidden [mask-image:linear-gradient(90deg,transparent,#000_10%,#000_90%,transparent)]">
+        <div aria-hidden dir="ltr" className="mt-6 flex overflow-hidden md:hidden [mask-image:linear-gradient(90deg,transparent,#000_10%,#000_90%,transparent)]">
           {[0, 1].map((c) => (
             <div key={c} className="flex shrink-0 animate-[marquee_22s_linear_infinite] items-center gap-3 pr-3 motion-reduce:animate-none">
               {ORBIT.map((o) => <div key={o.a} className="shrink-0">{o.node(pick)}</div>)}
@@ -580,7 +580,7 @@ export const ClientsStation = () => {
       <div style={{ perspective: 1200 }}>
         <div className="space-y-3 [transform:rotateX(14deg)_rotateY(-10deg)] [mask-image:linear-gradient(90deg,transparent,#000_12%,#000_88%,transparent)]">
           {rows.map((row, r) => (
-            <div key={r} className="flex overflow-hidden">
+            <div key={r} dir="ltr" className="flex overflow-hidden">
               {[0, 1].map((copy) => (
                 <div
                   key={copy}

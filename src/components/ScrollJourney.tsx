@@ -2,7 +2,6 @@ import { useRef, useState } from "react";
 import { motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform, type MotionValue } from "framer-motion";
 import { Bell, Search, Star } from "lucide-react";
 import { useLanguage } from "@/components/LanguageContext";
-import { LiquidCanvas } from "@/components/liquid/LiquidCanvas";
 
 // Scroll-Reise „Vom ersten Strich bis zur fertigen App“: Der Bildschirm bleibt stehen, während
 // beim Scrollen eine Beispiel-Website entsteht – Skizze, Design, Code, Handy/App, online & gefunden.
@@ -166,10 +165,6 @@ export const ScrollJourney = () => {
   return (
     <section ref={ref} className="relative bg-gradient-to-b from-white via-[#f1f8f9] to-white text-[#0b1f2a]" style={{ height: "520vh" }}>
       <div className="sticky top-0 flex h-[100svh] flex-col overflow-hidden pt-20 md:pt-24">
-        {/* 3D-Form schwebt hinter der Bühne mit */}
-        <div aria-hidden className="pointer-events-none absolute inset-0 opacity-60">
-          <LiquidCanvas variant="ambient" />
-        </div>
         <div className="container relative mx-auto grid h-full max-w-7xl gap-6 px-4 pb-6 lg:grid-cols-[0.8fr_1.2fr] lg:items-center lg:gap-12">
           {/* Text: aktueller Schritt */}
           <div className="order-2 lg:order-1">

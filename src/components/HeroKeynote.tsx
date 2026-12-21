@@ -2,7 +2,7 @@ import { useRef } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { Link } from "react-router-dom";
 import { CalendarCheck, Check, Phone } from "lucide-react";
-import { LiquidCanvas } from "@/components/liquid/LiquidCanvas";
+import { HeroScene3D } from "@/components/three/HeroScene3D";
 import { Magnetic } from "@/components/Magnetic";
 import { useLanguage } from "@/components/LanguageContext";
 
@@ -41,15 +41,15 @@ export const HeroKeynote = ({ title, subtitle, ctaLabel, onCta, bookLabel, eyebr
 
   return (
     <section ref={sectionRef} className="relative isolate -mt-[4.5rem] flex min-h-[92svh] items-center overflow-hidden bg-gradient-to-br from-[#eef8f9] via-white to-[#e6f3f5] pt-[4.5rem] text-[#0b1f2a] md:-mt-[5.25rem] md:pt-[5.25rem]">
-      {/* Hintergrund: flüssige 3D-Form (zum Anfassen: ziehen dreht sie, Klick schlägt Wellen) */}
-      <div aria-hidden className="absolute inset-0 -z-10">
-        <LiquidCanvas variant="hero" />
-        {/* Lesbarkeit: auf dem Handy gleichmäßig, am Rechner nur links hinter dem Text */}
-        <div className="absolute inset-0 bg-white/60 md:bg-transparent md:bg-gradient-to-r md:from-white/90 md:via-white/30 md:to-transparent" />
-        <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-white to-transparent" />
-      </div>
+      {/* Hintergrund: feines Raster wie auf einem Arbeitstisch */}
+      <div
+        aria-hidden
+        className="absolute inset-0 -z-10 opacity-60"
+        style={{ backgroundImage: "linear-gradient(#0f7c8614 1px, transparent 1px), linear-gradient(90deg, #0f7c8614 1px, transparent 1px)", backgroundSize: "48px 48px", maskImage: "radial-gradient(ellipse at 70% 50%, black, transparent 75%)" }}
+      />
 
-      <motion.div style={{ y: textY, opacity: textOpacity }} className="container mx-auto max-w-6xl px-4 py-20 md:py-28">
+      <div className="container mx-auto grid max-w-7xl items-center gap-4 px-4 lg:grid-cols-[1fr_1.05fr]">
+      <motion.div style={{ y: textY, opacity: textOpacity }} className="py-16 md:py-24">
         <motion.div
           initial={reduce ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
@@ -103,6 +103,13 @@ export const HeroKeynote = ({ title, subtitle, ctaLabel, onCta, bookLabel, eyebr
           </div>
         </motion.div>
       </motion.div>
+        {/* 3D-Szene: Handy, Website, Google, SEO, App Store */}
+        <div className="relative -mx-4 h-[26rem] overflow-hidden sm:h-[32rem] lg:mx-0 lg:h-[40rem] lg:overflow-visible">
+          <div className="absolute inset-0 origin-center scale-[0.72] sm:scale-90 lg:scale-100">
+            <HeroScene3D />
+          </div>
+        </div>
+      </div>
     </section>
   );
 };

@@ -24,7 +24,6 @@ import { WebsiteNovaSection } from "@/components/WebsiteNovaSection";
 import { PortfolioSection } from "@/components/PortfolioSection";
 import { ContactSection } from "@/components/ContactSection";
 import { CtaRow } from "@/components/CtaRow";
-import { LiquidCanvas } from "@/components/liquid/LiquidCanvas";
 import { useSmoothScroll } from "@/hooks/useSmoothScroll";
 
 const AnimatedCounter = ({ value }: { value: string }) => {
@@ -215,10 +214,6 @@ const Index = () => {
 
       {/* Stats Section */}
       <section className="relative isolate overflow-hidden bg-[#f4f9fa] py-20 text-[#0b1f2a] md:py-24">
-        {/* Flüssige Form als ruhiger Hintergrund, bewegt sich beim Durchscrollen mit */}
-        <div aria-hidden className="absolute inset-0 -z-10 opacity-70">
-          <LiquidCanvas variant="ambient" />
-        </div>
         <div className="container mx-auto max-w-6xl px-4">
           <SectionHead index="03" kicker={t("home", "whyTitle")} title={t("home", "whySubtitle")} sub={t("home", "whyDesc")} />
           <FadeIn className="grid grid-cols-2 border-y border-border md:grid-cols-5">

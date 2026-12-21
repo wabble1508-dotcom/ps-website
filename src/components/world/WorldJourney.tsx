@@ -32,6 +32,9 @@ const STATIONS: Station[] = [
   { key: "kontakt", label: { de: "Kontakt", en: "Contact", tr: "İletişim" }, x: 600, y: -900, z: -8 * GAP, yaw: -10 },
 ];
 const N = STATIONS.length;
+// Jede Station hat ihre eigene Raumfarbe; unterwegs gehen die Farben ineinander über.
+const SKY = ["#eef6f7", "#1a0f12", "#f1f4fb", "#0a1218", "#ffffff", "#e6ecf0", "#f5ecdd", "#eef6f7", "#0f7c86"];
+const DARK = new Set([1, 3, 8]);
 const DWELL = 0.5; // Anteil je Abschnitt, in dem die Kamera an der Station stehen bleibt
 
 const ease = (u: number) => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);
@@ -159,7 +162,7 @@ const StationSlot = ({ s, idx, f, cam, children }: { s: Station; idx: number; f:
     const d = v - idx;
     if (d > 0) return d < 0.45 ? 1 : d < 0.9 ? 1 - (d - 0.45) / 0.45 : 0; // vorbeigeflogen: ausblenden
     const a = -d;
-    return a < 0.55 ? 1 : a < 1.1 ? 1 - (a - 0.55) * 1.4 : a < 2.4 ? 0.23 - (a - 1.1) * 0.15 : 0.03;
+    return a < 0.5 ? 1 : a < 1.05 ? 1 - (a - 0.5) * 1.6 : Math.max(0.03, 0.12 - (a - 1.05) * 0.07);
   });
   const transform = useTransform(cam, (c) => `${c} translate3d(${s.x}px, ${s.y}px, ${s.z}px) rotateY(${s.yaw}deg)`);
   const zIndex = useTransform(f, (v) => 100 - Math.round(Math.abs(v - idx) * 10));
@@ -221,6 +224,9 @@ export const WorldJourney = ({ title, subtitle }: Props) => {
   const [cur, setCur] = useState(0);
   useMotionValueEvent(f, "change", (v) => setCur(Math.round(v)));
   const bar = useTransform(smooth, [0, 1], ["0%", "100%"]);
+  const sky = useTransform(f, STATIONS.map((_, i) => i), SKY);
+  const glow = useTransform(f, STATIONS.map((_, i) => i), SKY.map((_, i) => (DARK.has(i) ? 0.12 : 0.9)));
+  const dark = DARK.has(cur);
   const gridY = useTransform(smooth, [0, 1], ["0px", "-4000px"]);
 
   const goTo = (i: number) => {
@@ -258,7 +264,7 @@ export const WorldJourney = ({ title, subtitle }: Props) => {
     return (
       <div className="bg-[#f4f9fa]">
         {STATIONS.map((s, i) => (
-          <section key={s.key} className="flex justify-center px-4 py-16">
+          <section key={s.key} className="flex justify-center px-4 py-16" style={{ backgroundColor: SKY[i] }}>
             {content(i)}
           </section>
         ))}
@@ -277,7 +283,8 @@ export const WorldJourney = ({ title, subtitle }: Props) => {
         }}
       >
         {/* Himmel: heller Verlauf mit feinem Raster, das sich mitbewegt */}
-        <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_35%,#ffffff_0%,#eaf5f7_45%,#d5e9ed_100%)]" />
+        <motion.div aria-hidden className="absolute inset-0" style={{ backgroundColor: sky }} />
+        <motion.div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_35%,#ffffff_0%,transparent_65%)]" style={{ opacity: glow }} />
         <motion.div
           aria-hidden
           className="absolute inset-x-[-20%] bottom-[-10%] h-[60%] origin-bottom opacity-60 [background-image:linear-gradient(#0f7c8622_1px,transparent_1px),linear-gradient(90deg,#0f7c8622_1px,transparent_1px)] [background-size:80px_80px]"
@@ -302,13 +309,13 @@ export const WorldJourney = ({ title, subtitle }: Props) => {
 
         {/* Routen-Anzeige */}
         <nav aria-label={pick({ de: "Stationen der Reise", en: "Journey stations", tr: "Yolculuk durakları" })} className="absolute right-4 top-1/2 z-20 hidden -translate-y-1/2 lg:block">
-          <ol className="relative space-y-3 border-r-2 border-[#0b1f2a]/10 pr-4 text-right">
+          <ol className={`relative space-y-3 border-r-2 pr-4 transition-colors ${dark ? "border-white/15" : "border-[#0b1f2a]/10"} text-right`}>
             {STATIONS.map((s, i) => (
               <li key={s.key}>
                 <button
                   type="button"
                   onClick={() => goTo(i)}
-                  className={`text-sm transition-all ${i === cur ? "font-semibold text-[#0b1f2a]" : "text-[#3d5560]/60 hover:text-[#0f7c86]"}`}
+                  className={`text-sm transition-all ${i === cur ? `font-semibold ${dark ? "text-white" : "text-[#0b1f2a]"}` : `${dark ? "text-white/45" : "text-[#3d5560]/60"} hover:text-[#2bb3bf]`}`}
                 >
                   {pick(s.label)}
                   <span className={`absolute -right-[7px] mt-1.5 h-3 w-3 rounded-full border-2 transition-colors ${i === cur ? "border-[#0f7c86] bg-[#0f7c86]" : i < cur ? "border-[#0f7c86] bg-white" : "border-[#0b1f2a]/20 bg-white"}`} />
@@ -320,11 +327,11 @@ export const WorldJourney = ({ title, subtitle }: Props) => {
 
         {/* Fortschritt unten (alle Geräte) */}
         <div className="absolute inset-x-0 bottom-0 z-20 flex items-center gap-3 px-4 pb-4 sm:px-8">
-          <span className="min-w-[7.5rem] text-sm font-semibold text-[#0b1f2a]">{pick(STATIONS[cur].label)}</span>
-          <div className="h-1 flex-1 overflow-hidden rounded-full bg-[#0b1f2a]/10">
-            <motion.div className="h-full rounded-full bg-[#0f7c86]" style={{ width: bar }} />
+          <span className={`min-w-[7.5rem] text-sm font-semibold transition-colors ${dark ? "text-white" : "text-[#0b1f2a]"}`}>{pick(STATIONS[cur].label)}</span>
+          <div className={`h-1 flex-1 overflow-hidden rounded-full ${dark ? "bg-white/15" : "bg-[#0b1f2a]/10"}`}>
+            <motion.div className={`h-full rounded-full ${dark ? "bg-[#7ee0e8]" : "bg-[#0f7c86]"}`} style={{ width: bar }} />
           </div>
-          <span className="text-xs tabular-nums text-[#3d5560]">
+          <span className={`text-xs tabular-nums ${dark ? "text-white/60" : "text-[#3d5560]"}`}>
             {cur + 1}/{N}
           </span>
         </div>

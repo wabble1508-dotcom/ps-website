@@ -4,6 +4,9 @@ import { SectionHead } from "@/components/SectionHead";
 import { TiltCard } from "@/components/TiltCard";
 import { Link } from "react-router-dom";
 import { useLanguage } from "@/components/LanguageContext";
+import { useState, type ReactNode, type PointerEvent } from "react";
+import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
+import { AppScene, FlowScene, SearchScene } from "@/components/ServiceScenes";
 
 const services = [
   {
@@ -144,23 +147,76 @@ type Service = (typeof services)[number];
 type L = { de: string; en: string; tr: string };
 
 // Hauptleistungen mit Preis-Hinweis und Stichworten
-const MAIN: { service: Service; price: L; tags: string[] }[] = [
+const MAIN: { service: Service; price: L; tags: string[]; scene: () => ReactNode }[] = [
   {
     service: services[0],
     price: { de: "ab 49 € / Monat", en: "from €49 / month", tr: "aylık 49 €'dan" },
     tags: ["SEO", "GEO", "Mobile first"],
+    scene: () => <SearchScene />,
   },
   {
     service: devServices[0] as Service,
     price: { de: "ab 4.900 €", en: "from €4,900", tr: "4.900 €'dan" },
     tags: ["iOS", "Android", "Web-App"],
+    scene: () => <AppScene />,
   },
   {
     service: devServices[1] as Service,
     price: { de: "nach Angebot", en: "on quote", tr: "teklife göre" },
     tags: ["Tools", "Schnittstellen", "KI"],
+    scene: () => <FlowScene />,
   },
 ];
+
+// „Außerdem“-Liste: Am Rechner schwebt beim Darüberfahren das passende 3D-Symbol neben der Maus.
+const MoreList = ({ items, language }: { items: Service[]; language: string }) => {
+  const [hover, setHover] = useState<number | null>(null);
+  const reduce = useReducedMotion();
+  const mx = useMotionValue(0);
+  const my = useMotionValue(0);
+  const x = useSpring(mx, { stiffness: 300, damping: 30 });
+  const y = useSpring(my, { stiffness: 300, damping: 30 });
+  const onMove = (e: PointerEvent<HTMLUListElement>) => {
+    if (e.pointerType !== "mouse") return;
+    const r = e.currentTarget.getBoundingClientRect();
+    mx.set(e.clientX - r.left + 60);
+    my.set(e.clientY - r.top - 140);
+  };
+  return (
+    <ul className="relative grid sm:grid-cols-2 sm:gap-x-10" onPointerMove={onMove} onPointerLeave={() => setHover(null)}>
+      {items.map((service, i) => (
+        <li key={service.link} onPointerEnter={(e) => e.pointerType === "mouse" && setHover(i)}>
+          <Link
+            to={service.link}
+            className="group flex items-baseline gap-4 border-b border-[#0b1f2a]/10 py-4 transition-colors hover:text-[#0f7c86]"
+          >
+            <span className="flex-1">
+              <span className="block font-semibold">{pick(language, service.titles)}</span>
+              <span className="mt-0.5 block text-sm text-muted-foreground">{pick(language, service.descs)}</span>
+            </span>
+            <ArrowUpRight className="h-4 w-4 shrink-0 text-muted-foreground transition-colors group-hover:text-[#0f7c86]" />
+          </Link>
+        </li>
+      ))}
+      <motion.div aria-hidden style={{ x, y }} className="pointer-events-none absolute left-0 top-0 z-10 hidden md:block">
+        <AnimatePresence mode="popLayout">
+          {hover !== null && (
+            <motion.img
+              key={hover}
+              src={items[hover].image}
+              alt=""
+              initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.4, rotate: -20 }}
+              animate={{ opacity: 1, scale: 1, rotate: 0 }}
+              exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.6, rotate: 15 }}
+              transition={{ type: "spring", stiffness: 320, damping: 22 }}
+              className="h-28 w-28 drop-shadow-[0_20px_25px_rgba(11,31,42,0.25)]"
+            />
+          )}
+        </AnimatePresence>
+      </motion.div>
+    </ul>
+  );
+};
 
 // Leistungsliste im Studio-Stil: nummerierte Zeilen statt Kacheln mit Symbolen
 export const ServicesSection = () => {
@@ -194,13 +250,14 @@ export const ServicesSection = () => {
         <SectionHead index="01" kicker={labels.kicker} title={title} sub={labels.sub} />
 
         <div className="grid gap-4 md:grid-cols-3">
-          {MAIN.map(({ service, price, tags }) => (
+          {MAIN.map(({ service, price, tags, scene }) => (
             <FadeIn key={service.link}>
               <TiltCard to={service.link} className="flex h-full min-h-[22rem] flex-col p-7 md:p-8">
-                <div className="flex items-center justify-end">
-                  <ArrowUpRight className="h-5 w-5 text-[#3d5560] transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#0f7c86]" />
+                <div className="relative flex min-h-[10.5rem] items-center justify-center">
+                  {scene()}
+                  <ArrowUpRight className="absolute right-0 top-0 h-5 w-5 text-[#3d5560] transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#0f7c86]" />
                 </div>
-                <h3 className="mt-auto pt-16 text-3xl font-semibold leading-tight text-[#0b1f2a] md:text-4xl">{pick(language, service.titles)}</h3>
+                <h3 className="mt-auto pt-8 text-3xl font-semibold leading-tight text-[#0b1f2a] md:text-4xl">{pick(language, service.titles)}</h3>
                 <p className="mt-3 text-sm text-[#3d5560]">{pick(language, service.descs)}</p>
                 <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-[#0b1f2a]/10 pt-4 text-sm">
                   <span className="font-semibold text-[#0b1f2a]">{pick(language, price)}</span>
@@ -215,22 +272,7 @@ export const ServicesSection = () => {
 
         <div className="glass mt-6 grid gap-x-12 rounded-3xl p-6 md:grid-cols-[10rem_1fr] md:p-8">
           <p className="mb-4 text-base font-semibold text-foreground">{labels.more}</p>
-          <ul className="grid sm:grid-cols-2 sm:gap-x-10">
-            {more.map((service) => (
-              <li key={service.link}>
-                <Link
-                  to={service.link}
-                  className="group flex items-baseline gap-4 border-b border-[#0b1f2a]/10 py-4 transition-colors hover:text-[#0f7c86]"
-                >
-                  <span className="flex-1">
-                    <span className="block font-semibold">{pick(language, service.titles)}</span>
-                    <span className="mt-0.5 block text-sm text-muted-foreground">{pick(language, service.descs)}</span>
-                  </span>
-                  <ArrowUpRight className="h-4 w-4 shrink-0 text-muted-foreground transition-colors group-hover:text-[#0f7c86]" />
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <MoreList items={more} language={language} />
         </div>
       </div>
     </section>

@@ -304,6 +304,9 @@ export const onRequest = async ({ request, env, next }: Ctx & { next: () => Prom
     .on("head", {
       element(el) {
         el.append(headFor(path, meta, trail), { html: true });
+        // Land des Besuchers (von Cloudflare, nur Ländercode, nichts wird gespeichert) – für die automatische Sprachwahl
+        const country = String((request as unknown as { cf?: { country?: string } }).cf?.country || "").replace(/[^A-Z]/g, "").slice(0, 2);
+        if (country) el.append(`<meta name="ps-country" content="${country}">`, { html: true });
       },
     })
     // Navigation, Breadcrumbs und Fußzeile als echte Links für Crawler ohne JavaScript

@@ -44,6 +44,7 @@ Der Inhaber (Pankaj) ist kein Entwickler: auf Deutsch, einfach und Schritt für 
 ## Übersetzungen
 - Viele Seiten haben Texte nur auf Deutsch/Englisch/Türkisch im Code. Fehlende Übersetzungen ergänzt `src/lib/i18n/overlay.ts` zur Laufzeit aus `src/lib/i18n/dict/<sprache>.json` (Schlüssel = exakt angezeigter deutscher bzw. englischer Text).
 - Nach Textänderungen oder neuen Seiten: `npm run build && node tools/i18n-extract.mjs "$(npm root -g)/playwright"` → `tools/i18n-todo/<sprache>.json` listet neue, unübersetzte Texte; diese übersetzen und in die jeweilige `dict/<sprache>.json` eintragen.
+- Automatische Sprachwahl (`detectLanguage` in `src/components/LanguageContext.tsx`): 1. selbst gewählte Sprache (Schalter → `app_language_chosen`), 2. Gerätesprache (`navigator.languages`), 3. Land des Besuchers (`<meta name="ps-country">`, gesetzt von `functions/_middleware.ts` aus `request.cf.country`, Zuordnung `COUNTRY_LANG`; unbekanntes Land → Englisch), 4. Deutsch. Bots/Google bekommen immer Deutsch (SEO).
 - Bereiche mit `data-no-translate` (Chat-Verlauf, Admin) werden nicht angefasst. Impressum/Datenschutz zeigen in Fremdsprachen den Hinweis, dass die deutsche Fassung verbindlich ist.
 
 ## Design (nicht nach KI-Vorlage aussehen)

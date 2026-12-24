@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   animate,
   motion,
+  motionValue,
   useMotionValue,
   useMotionValueEvent,
   useReducedMotion,
@@ -387,12 +388,10 @@ const SkyLayer = ({
   i,
   color,
   f,
-  stage,
 }: {
   i: number;
   color: string;
   f: MotionValue<number>;
-  stage: number | null;
 }) => {
   const opacity = useTransform(f, (v) =>
     i === 0 ? 1 : Math.max(0, Math.min(1, v - (i - 1))),
@@ -401,20 +400,6 @@ const SkyLayer = ({
   const visibility = useTransform(f, (v) =>
     (i === 0 || v > i - 1) && v < i + 1.01 ? "visible" : "hidden",
   );
-  if (stage !== null) {
-    // Handy/iPad: Raumfarbe blendet als CSS-Übergang über (läuft in Safari ohne JavaScript)
-    return (
-      <div
-        aria-hidden
-        className="absolute inset-0 transition-opacity duration-700 ease-out"
-        style={{
-          backgroundColor: color,
-          opacity: i <= stage ? 1 : 0,
-          visibility: i < stage - 1 || i > stage + 1 ? "hidden" : "visible",
-        }}
-      />
-    );
-  }
   return (
     <motion.div
       aria-hidden
@@ -424,79 +409,95 @@ const SkyLayer = ({
   );
 };
 
-// Handy/iPad: Das Scrollen entscheidet nur, welche Station dran ist. Den Flug dorthin (aus der Tiefe einschwenken,
-// alte Station groß vorbeifliegen lassen) spielt der Browser als CSS-Übergang selbst ab – in Safari läuft das ohne
-// JavaScript pro Bild und bleibt flüssig, auch wenn das Handy gerade beschäftigt ist. (Vorher wurde jede Position per
-// JavaScript bei jedem Bild berechnet – das hat auf iPhone/iPad geruckelt.)
-const touchPose = (idx: number, stage: number) => {
-  const prev = STATIONS[Math.max(0, idx - 1)];
-  const here = STATIONS[idx];
-  const dir = idx === 0 ? 1 : Math.sign(here.x - prev.x) || 1; // Seite, aus der die Station kommt
-  if (idx === stage)
-    return {
-      transform:
-        "translate3d(0,0,0) scale(1) perspective(1100px) rotateY(0deg) rotateX(0deg)",
-      opacity: 1,
-    };
-  if (idx > stage)
-    // wartet klein, gedreht und seitlich in der Tiefe
-    return {
-      transform: `translate3d(${dir * 50}vw, -7vh, 0) scale(0.4) perspective(1100px) rotateY(${dir * 34}deg) rotateX(-9deg)`,
-      opacity: 0,
-    };
-  // schon vorbei: groß an einem vorbeigeflogen
-  return {
-    transform: `translate3d(${-dir * 25}vw, 6vh, 0) scale(2.2) perspective(1100px) rotateY(${-dir * 26}deg) rotateX(8deg)`,
-    opacity: 0,
-  };
-};
-const TouchSlot = ({
+// Handy/iPad: ganz normales Scrollen (macht das iPhone selbst, ohne dass die Seite mitrechnen muss – deshalb flüssig).
+// Jede Station ist ein eigener Bildschirm; kommt sie ins Bild, schwenkt sie räumlich aus der Tiefe ein (CSS-Übergang,
+// läuft in Safari auf der Grafikkarte) und ihre Abläufe (t von 0 bis 1) spielen von selbst ab.
+// (Alle Varianten, bei denen JavaScript beim Scrollen jedes Bild berechnet, haben auf iPhone/iPad geruckelt.)
+const TouchSection = ({
   idx,
-  stage,
+  t,
+  count,
   children,
 }: {
   idx: number;
-  stage: number;
+  t: MotionValue<number>;
+  count: number;
   children: ReactNode;
 }) => {
-  const active = idx === stage;
+  const ref = useRef<HTMLElement>(null);
+  const [shown, setShown] = useState(idx === 0);
+  const [live, setLive] = useState(idx === 0);
   const [near, setNear] = useState(idx <= 1);
   useEffect(() => {
-    if (!near && Math.abs(idx - stage) <= 1) setNear(true);
-  }, [stage, idx, near]);
-  // Stationen nach dem Laden nacheinander im Voraus aufbauen (kleine Häppchen), damit das nicht erst beim Scrollen passiert
-  useEffect(() => {
-    if (near) return;
-    const id = window.setTimeout(() => setNear(true), 3000 + idx * 450);
-    return () => window.clearTimeout(id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  const pose = touchPose(idx, stage);
-  const far = Math.abs(idx - stage) > 1;
+    const el = ref.current;
+    if (!el) return;
+    let anim: ReturnType<typeof animate> | undefined;
+    // im Voraus aufbauen, wenn die Station noch einen Bildschirm entfernt ist
+    const pre = new IntersectionObserver(
+      ([e]) => e.isIntersecting && setNear(true),
+      { rootMargin: "120% 0px 120% 0px" },
+    );
+    const io = new IntersectionObserver(
+      ([e]) => {
+        setLive(e.isIntersecting);
+        if (e.intersectionRatio >= 0.3) {
+          setShown(true);
+          // Problem-Station endet beim vollen Durcheinander (danach würden die Zettel verschwinden)
+          const end = STATIONS[idx].key === "problem" ? 0.5 : 1;
+          if (!anim && t.get() < end)
+            anim = animate(t, end, { duration: end * 3.2, ease: "linear" });
+        } else if (!e.isIntersecting && idx > 0) {
+          // ganz aus dem Bild: zurücksetzen, damit sie beim nächsten Mal wieder einschwenkt
+          anim?.stop();
+          anim = undefined;
+          t.set(0);
+          setShown(false);
+        }
+      },
+      { threshold: [0, 0.3] },
+    );
+    pre.observe(el);
+    io.observe(el);
+    return () => {
+      pre.disconnect();
+      io.disconnect();
+      anim?.stop();
+    };
+  }, [idx, t]);
+  const prev = STATIONS[Math.max(0, idx - 1)];
+  const dir = idx === 0 ? 1 : Math.sign(STATIONS[idx].x - prev.x) || 1; // Seite, aus der die Station kommt
   return (
-    <div
-      className="absolute left-1/2 top-1/2 h-0 w-0 [will-change:transform,opacity]"
-      style={{
-        transform: pose.transform,
-        opacity: pose.opacity,
-        // weit entfernte Stationen nach dem Übergang gar nicht zeichnen
-        visibility: far ? "hidden" : "visible",
-        transition: active
-          ? "transform 0.95s cubic-bezier(0.16,1,0.3,1), opacity 0.45s ease-out 0.1s, visibility 0s"
-          : "transform 0.85s cubic-bezier(0.55,0,0.7,0.4), opacity 0.4s ease-in, visibility 0s linear 0.9s",
-        zIndex: idx < stage ? 60 : active ? 50 : 40 - Math.abs(idx - stage),
-        pointerEvents: active ? "auto" : "none",
-      }}
-      aria-hidden={!active}
+    <section
+      ref={ref}
+      className="relative h-[100svh] overflow-hidden"
+      style={{ backgroundColor: SKY[idx] }}
     >
-      <div className="absolute left-0 top-0">
-        {near && (
-          <LiveContext.Provider value={active}>
-            <FitBox>{children}</FitBox>
-          </LiveContext.Provider>
-        )}
+      <div
+        aria-hidden
+        className={`absolute inset-0 ${DARK.has(idx) ? "bg-[radial-gradient(ellipse_at_50%_45%,rgba(22,135,139,0.45)_0%,transparent_60%)]" : "bg-[radial-gradient(ellipse_at_50%_35%,rgba(255,255,255,0.9)_0%,transparent_65%)]"}`}
+      />
+      {live && <TouchParticles count={count} />}
+      <div
+        className="absolute left-1/2 top-1/2 h-0 w-0 [will-change:transform,opacity]"
+        style={{
+          transform: shown
+            ? "translate3d(0,0,0) scale(1) perspective(1100px) rotateY(0deg) rotateX(0deg)"
+            : `translate3d(${dir * 40}vw, 5vh, 0) scale(0.55) perspective(1100px) rotateY(${dir * 34}deg) rotateX(-9deg)`,
+          opacity: shown ? 1 : 0,
+          transition: shown
+            ? "transform 1s cubic-bezier(0.16,1,0.3,1), opacity 0.5s ease-out"
+            : "none",
+        }}
+      >
+        <div className="absolute left-0 top-0">
+          {near && (
+            <LiveContext.Provider value={live}>
+              <FitBox>{children}</FitBox>
+            </LiveContext.Provider>
+          )}
+        </div>
       </div>
-    </div>
+    </section>
   );
 };
 
@@ -575,9 +576,6 @@ const TouchParticle = ({
     />
   );
 };
-
-const GLOW_VALS = SKY.map((_, i) => (DARK.has(i) ? 0.06 : 0.9));
-const TEAL_VALS = SKY.map((_, i) => (DARK.has(i) ? 1 : 0));
 
 const StationSlot = ({
   s,
@@ -676,18 +674,16 @@ export const WorldJourney = ({ title, subtitle }: Props) => {
     damping: 24,
     mass: 0.4,
   });
-  const [touch, setTouch] = useState(false); // Handy/iPad: Flug ohne echten 3D-Raum (TouchSlot), damit es flüssig bleibt
+  // Handy/iPad: normales Scrollen mit einschwenkenden Stationen (TouchSection), kein Kameraflug
+  const [touch] = useState(
+    () => window.matchMedia("(hover: none), (pointer: coarse)").matches,
+  );
   const smooth = springy;
   const f = useTransform(smooth, (v) =>
     camPos(Math.max(0, Math.min(1, v)) * (N - 1)),
   );
   const [mobile, setMobile] = useState(false);
   useEffect(() => {
-    const isTouch = window.matchMedia(
-      "(hover: none), (pointer: coarse)",
-    ).matches;
-    setTouch(isTouch);
-
     const m = window.matchMedia("(max-width: 767px)");
     const on = () => setMobile(m.matches);
     on();
@@ -743,19 +739,6 @@ export const WorldJourney = ({ title, subtitle }: Props) => {
   );
 
   const [cur, setCur] = useState(0);
-  // Handy/iPad: welche Station dran ist (direkt vom Finger, mit etwas Abstand, damit es an der Grenze nicht hin- und herspringt)
-  const [stage, setStage] = useState(0);
-  useMotionValueEvent(scrollYProgress, "change", (p) => {
-    if (!touch) return;
-    const c = camPos(Math.max(0, Math.min(1, p)) * (N - 1));
-    setStage((st) =>
-      c > st + 0.35
-        ? Math.min(N - 1, Math.round(c + 0.15))
-        : c < st - 0.35
-          ? Math.max(0, Math.round(c - 0.15))
-          : st,
-    );
-  });
   useMotionValueEvent(f, "change", (v) => setCur(Math.round(v)));
   const bar = useTransform(smooth, (v) => Math.max(0, Math.min(1, v)));
   const glow = useTransform(
@@ -785,18 +768,18 @@ export const WorldJourney = ({ title, subtitle }: Props) => {
     });
   };
 
-  const content = (i: number): ReactNode => {
+  const content = (i: number, ts: MotionValue<number>[] = local): ReactNode => {
     switch (STATIONS[i].key) {
       case "start":
         return <StartStation title={title} subtitle={subtitle} />;
       case "problem":
-        return <ProblemStation t={local[i]} />;
+        return <ProblemStation t={ts[i]} />;
       case "loesung":
-        return <SolutionStation t={local[i]} />;
+        return <SolutionStation t={ts[i]} />;
       case "app":
-        return <AppStation t={local[i]} />;
+        return <AppStation t={ts[i]} />;
       case "google":
-        return <GoogleStation t={local[i]} />;
+        return <GoogleStation t={ts[i]} />;
       case "projekte":
         return <ProjectStation />;
       case "kunden":
@@ -813,10 +796,34 @@ export const WorldJourney = ({ title, subtitle }: Props) => {
   // Stationsinhalte nur einmal erzeugen: beim Wechsel der aktuellen Station muss so nicht jede Station neu gezeichnet werden
   // (die Bewegungswerte in local[] bleiben immer dieselben Objekte, die Sprache holt sich jede Station selbst)
   // eslint-disable-next-line react-hooks/exhaustive-deps
+  // Handy/iPad: Abläufe in den Stationen laufen zeitgesteuert ab, sobald die Station ins Bild kommt
+  const touchT = useMemo(() => STATIONS.map(() => motionValue(0)), []);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const touchContents = useMemo(
+    () => (touch ? STATIONS.map((_, i) => content(i, touchT)) : []),
+    [title, subtitle, touch],
+  );
   const contents = useMemo(
     () => STATIONS.map((_, i) => content(i)),
     [title, subtitle],
   );
+
+  if (touch && !reduce) {
+    return (
+      <div ref={ref} id="reise" className="relative">
+        {STATIONS.map((s, i) => (
+          <TouchSection
+            key={s.key}
+            idx={i}
+            t={touchT[i]}
+            count={mobile ? 10 : 14}
+          >
+            {touchContents[i]}
+          </TouchSection>
+        ))}
+      </div>
+    );
+  }
 
   if (reduce) {
     return (
@@ -853,40 +860,18 @@ export const WorldJourney = ({ title, subtitle }: Props) => {
         {/* Raumfarben als übereinanderliegende Flächen, die nur ein-/ausgeblendet werden (Deckkraft läuft auf der Grafikkarte,
             ein Farbwechsel des Hintergrunds müsste dagegen bei jedem Bild den ganzen Bildschirm neu malen) */}
         {SKY.map((c, i) => (
-          <SkyLayer
-            key={i}
-            i={i}
-            color={c}
-            f={f}
-            stage={touch ? stage : null}
-          />
+          <SkyLayer key={i} i={i} color={c} f={f} />
         ))}
-        {touch ? (
-          <div
-            aria-hidden
-            className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_35%,#ffffff_0%,transparent_65%)] [will-change:opacity] transition-opacity duration-700"
-            style={{ opacity: GLOW_VALS[stage] }}
-          />
-        ) : (
-          <motion.div
-            aria-hidden
-            className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_35%,#ffffff_0%,transparent_65%)] [will-change:opacity]"
-            style={{ opacity: glow }}
-          />
-        )}
-        {touch ? (
-          <div
-            aria-hidden
-            className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_45%,rgba(22,135,139,0.45)_0%,transparent_60%)] [will-change:opacity] transition-opacity duration-700"
-            style={{ opacity: TEAL_VALS[stage] }}
-          />
-        ) : (
-          <motion.div
-            aria-hidden
-            className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_45%,rgba(22,135,139,0.45)_0%,transparent_60%)] [will-change:opacity]"
-            style={{ opacity: tealGlow }}
-          />
-        )}
+        <motion.div
+          aria-hidden
+          className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_35%,#ffffff_0%,transparent_65%)] [will-change:opacity]"
+          style={{ opacity: glow }}
+        />
+        <motion.div
+          aria-hidden
+          className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_45%,rgba(22,135,139,0.45)_0%,transparent_60%)] [will-change:opacity]"
+          style={{ opacity: tealGlow }}
+        />
         <div
           aria-hidden
           className="absolute inset-x-[-20%] bottom-[-10%] h-[60%] origin-bottom overflow-hidden opacity-60"
@@ -894,48 +879,36 @@ export const WorldJourney = ({ title, subtitle }: Props) => {
         >
           <motion.div
             className="absolute inset-x-0 -top-20 bottom-0 [will-change:transform] [background-image:linear-gradient(#0f7c8622_1px,transparent_1px),linear-gradient(90deg,#0f7c8622_1px,transparent_1px)] [background-size:80px_80px]"
-            style={{ y: touch ? 0 : gridY }}
+            style={{ y: gridY }}
           />
         </div>
 
-        {touch ? (
-          <div className="absolute inset-0">
-            <TouchParticles count={mobile ? 12 : 18} />
+        <>
+          {/* 3D-Welt */}
+          <div
+            className="absolute inset-0"
+            style={{
+              perspective: mobile ? 900 : 1100,
+              perspectiveOrigin: "50% 45%",
+            }}
+          >
+            {/* Teilchen und Route: eine gemeinsame 3D-Ebene hinter den Stationen */}
+            <div className="absolute left-1/2 top-1/2 z-0 h-0 w-0 [transform-style:preserve-3d]">
+              <motion.div
+                className="absolute left-0 top-0 h-0 w-0 [transform-style:preserve-3d]"
+                style={{ transform: world }}
+              >
+                <Track glow />
+                <Particles count={130} />
+              </motion.div>
+            </div>
             {STATIONS.map((s, i) => (
-              <TouchSlot key={s.key} idx={i} stage={stage}>
+              <StationSlot key={s.key} s={s} idx={i} f={f} cam={world}>
                 {contents[i]}
-              </TouchSlot>
+              </StationSlot>
             ))}
           </div>
-        ) : (
-          <>
-            {/* 3D-Welt */}
-            <div
-              className="absolute inset-0"
-              style={{
-                perspective: mobile ? 900 : 1100,
-                perspectiveOrigin: "50% 45%",
-              }}
-            >
-              {/* Teilchen und Route: eine gemeinsame 3D-Ebene hinter den Stationen */}
-              <div className="absolute left-1/2 top-1/2 z-0 h-0 w-0 [transform-style:preserve-3d]">
-                <motion.div
-                  className="absolute left-0 top-0 h-0 w-0 [transform-style:preserve-3d]"
-                  style={{ transform: world }}
-                >
-                  <Track glow />
-                  <Particles count={130} />
-                </motion.div>
-              </div>
-              {STATIONS.map((s, i) => (
-                <StationSlot key={s.key} s={s} idx={i} f={f} cam={world}>
-                  {contents[i]}
-                </StationSlot>
-              ))}
-            </div>
-          </>
-        )}
-
+        </>
         {/* Routen-Anzeige: schmale, feste Leiste mit Punkten – nur die aktuelle Station steht als Schild daneben,
             die anderen erscheinen beim Darüberfahren. So überdeckt sie keine Inhalte und bleibt immer lesbar. */}
         <nav

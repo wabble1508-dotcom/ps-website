@@ -216,7 +216,7 @@ export const StartStation = ({ title, subtitle }: { title: string; subtitle: str
             </div>
           ))}
         </div>
-        <motion.p data-wc className="mt-6 hidden items-center gap-2 rounded-full bg-[#0b1f2a] sm:inline-flex px-4 py-2 text-sm font-semibold text-white shadow-lg" animate={live ? { y: [0, 6, 0] } : { y: 0 }} transition={live ? { duration: 1.8, repeat: Infinity } : { duration: 0 }}>
+        <motion.p data-wc className="ps-a-bob mt-6 hidden items-center gap-2 rounded-full bg-[#0b1f2a] sm:inline-flex px-4 py-2 text-sm font-semibold text-white shadow-lg" style={{ animationPlayState: live ? "running" : "paused" }}>
           <ChevronDown className="h-4 w-4" aria-hidden />
           {pick({ de: "Scrollen Sie – wir nehmen Sie mit auf die Reise.", en: "Scroll – we'll take you on the journey.", tr: "Kaydırın – sizi yolculuğa çıkarıyoruz." })}
         </motion.p>
@@ -242,7 +242,7 @@ export const ProblemStation = ({ t }: SP) => {
   const items: Record<string, ReactNode> = {
     missed: (
       <div className="flex items-center gap-3 rounded-2xl bg-white px-5 py-4 text-[#0b1f2a] shadow-2xl ring-2 ring-[#ff3b30]">
-        <motion.span data-wc animate={live ? { rotate: [0, -14, 14, -10, 0] } : { rotate: 0 }} transition={live ? { duration: 0.6, repeat: Infinity, repeatDelay: 0.6 } : { duration: 0 }} className="flex h-11 w-11 items-center justify-center rounded-full bg-[#ff3b30] text-white"><PhoneMissed className="h-5 w-5" /></motion.span>
+        <motion.span data-wc style={{ animationPlayState: live ? "running" : "paused" }} className="ps-a-ring flex h-11 w-11 items-center justify-center rounded-full bg-[#ff3b30] text-white"><PhoneMissed className="h-5 w-5" /></motion.span>
         <span className="text-base font-bold sm:text-lg">7× {pick({ de: "Verpasster Anruf", en: "Missed call", tr: "Cevapsız arama" })}</span>
       </div>
     ),
@@ -282,9 +282,8 @@ export const ProblemStation = ({ t }: SP) => {
       <div className="relative">
         <motion.span data-wc
           aria-hidden
-          className="absolute -left-16 -top-16 h-72 w-72 rounded-full bg-[radial-gradient(circle,rgba(255,59,48,0.45)_0%,transparent_65%)]"
-          animate={live ? { scale: [1, 1.25, 1], opacity: [0.5, 0.9, 0.5] } : { scale: 1, opacity: 0.5 }}
-          transition={live ? { duration: 1.6, repeat: Infinity } : { duration: 0 }}
+          className="ps-a-pulse absolute -left-16 -top-16 h-72 w-72 rounded-full bg-[radial-gradient(circle,rgba(255,59,48,0.45)_0%,transparent_65%)]"
+          style={{ animationPlayState: live ? "running" : "paused" }}
         />
         <div className="relative">
           <Kicker tone="red">{pick({ de: "Kennen Sie das?", en: "Sound familiar?", tr: "Tanıdık geliyor mu?" })}</Kicker>
@@ -309,10 +308,15 @@ export const ProblemStation = ({ t }: SP) => {
               key={c.k}
               className="absolute"
               style={{ left: `${c.x}%`, top: `${c.y}%`, z: c.z }}
-              animate={live ? { rotate: [c.r, c.r + 4, c.r - 4, c.r], x: [0, 3, -3, 0], y: [0, -5, 4, 0] } : { rotate: c.r, x: 0, y: 0 }}
-              transition={live ? { duration: 0.45 + i * 0.11, repeat: Infinity } : { duration: 0 }}
             >
-              {items[c.k]}
+              {/* Wackeln als CSS-Animation (läuft in Safari ohne JavaScript und ohne Neuzeichnen) */}
+              <div
+                data-wc
+                className="ps-a-wobble"
+                style={{ ["--r" as string]: `${c.r}deg`, animationDuration: `${0.45 + i * 0.11}s`, animationPlayState: live ? "running" : "paused" }}
+              >
+                {items[c.k]}
+              </div>
             </motion.div>
           ))}
         </motion.div>
@@ -539,7 +543,7 @@ export const GoogleStation = ({ t }: SP) => {
         </span>
         <span aria-hidden className="h-7 w-px shrink-0 bg-[#0b1f2a]/15" />
         <span className="text-[#0b1f2a]">{query.slice(0, typed)}</span>
-        <motion.span className="-ml-2 h-7 w-0.5 bg-[#0f7c86]" animate={live ? { opacity: [1, 0, 1] } : { opacity: 1 }} transition={live ? { duration: 0.9, repeat: Infinity } : { duration: 0 }} />
+        <span className="ps-a-blink -ml-2 h-7 w-0.5 bg-[#0f7c86]" style={{ animationPlayState: live ? "running" : "paused" }} />
         <Search className="ml-auto h-6 w-6 shrink-0 text-[#4285F4]" />
       </div>
       <div className="mx-auto mt-4 max-w-2xl rounded-3xl bg-white p-3 text-left shadow-[0_50px_80px_-30px_rgba(10,82,97,0.45)] [transform:perspective(1000px)_rotateX(16deg)]">
@@ -590,9 +594,8 @@ export const ProjectStation = () => {
           target="_blank"
           rel="noopener"
           aria-label="SkyJoin App"
-          animate={live ? { y: [0, -10, 0] } : { y: 0 }}
-          transition={live ? { duration: 5, repeat: Infinity, ease: "easeInOut" } : { duration: 0 }}
-          className="absolute right-[2%] top-0 z-10 block w-[36%] max-w-[230px] sm:right-[6%] sm:top-[10%] sm:w-[22%]"
+          style={{ animationPlayState: live ? "running" : "paused" }}
+          className="ps-a-float absolute right-[2%] top-0 z-10 block w-[36%] max-w-[230px] sm:right-[6%] sm:top-[10%] sm:w-[22%]"
         >
           <div className="relative rotate-[-8deg] rounded-[22%/11%] bg-[#111] p-[3.5%] shadow-[0_50px_90px_-30px_rgba(11,31,42,0.7)]">
             <span aria-hidden className="absolute left-1/2 top-[3.2%] z-10 h-[2.6%] w-[30%] -translate-x-1/2 rounded-full bg-[#111]" />
@@ -720,7 +723,7 @@ export const PromiseStation = () => {
       <div className="grid grid-cols-2 items-start justify-items-center gap-x-4 gap-y-5 sm:gap-y-10 lg:grid-cols-4 lg:gap-8">
         {/* Hängeschild */}
         <div className="flex flex-col items-center">
-          <motion.div data-wc animate={live ? { rotate: [-5, -1, -5] } : { rotate: -5 }} transition={live ? { duration: 3, repeat: Infinity, ease: "easeInOut" } : { duration: 0 }} className="relative mt-6 origin-top sm:mt-8">
+          <motion.div data-wc style={{ animationPlayState: live ? "running" : "paused" }} className="ps-a-swing-l relative mt-6 origin-top sm:mt-8">
             <span aria-hidden className="absolute -top-8 left-1/4 h-8 w-1 rounded bg-[#0b1f2a]" />
             <span aria-hidden className="absolute -top-8 right-1/4 h-8 w-1 rounded bg-[#0b1f2a]" />
             <div className="flex h-24 w-36 flex-col justify-center rounded-2xl bg-[#0b1f2a] px-4 sm:h-40 sm:w-52 sm:px-5 text-white shadow-[0_30px_60px_-25px_rgba(11,31,42,0.8)]">
@@ -732,7 +735,7 @@ export const PromiseStation = () => {
         </div>
         {/* Stempel */}
         <div className="flex flex-col items-center">
-          <motion.div data-wc animate={live ? { scale: [1, 1.05, 1] } : { scale: 1 }} transition={live ? { duration: 2.4, repeat: Infinity } : { duration: 0 }} className="flex h-28 w-28 rotate-[-8deg] items-center justify-center rounded-full bg-[#0f7c86] shadow-[0_30px_60px_-25px_rgba(15,124,134,0.9)] sm:h-48 sm:w-48">
+          <motion.div data-wc style={{ animationPlayState: live ? "running" : "paused" }} className="ps-a-stamp flex h-28 w-28 rotate-[-8deg] items-center justify-center rounded-full bg-[#0f7c86] shadow-[0_30px_60px_-25px_rgba(15,124,134,0.9)] sm:h-48 sm:w-48">
             <div className="flex h-[86%] w-[86%] flex-col items-center justify-center rounded-full border-[3px] border-dashed border-white/80 text-center text-white">
               <div className="text-[11px] font-bold sm:text-sm">{pick({ de: "Persönlich aus", en: "Personally from", tr: "Kişisel olarak" })}</div>
               <div className="text-xl font-bold sm:text-3xl">Dortmund</div>
@@ -748,7 +751,7 @@ export const PromiseStation = () => {
                 <span className={`mx-auto block w-1 rounded bg-[#0b1f2a] ${i % 3 === 0 ? "h-3.5" : "h-2"}`} />
               </span>
             ))}
-            <motion.span data-wc className="absolute bottom-1/2 left-1/2 h-[36%] w-1.5 origin-bottom -translate-x-1/2 rounded bg-[#0b1f2a]" animate={live ? { rotate: 360 } : {  }} transition={live ? { duration: 6, repeat: Infinity, ease: "linear" } : { duration: 0 }} />
+            <span data-wc className="ps-a-hand absolute bottom-1/2 left-1/2 h-[36%] w-1.5 origin-bottom rounded bg-[#0b1f2a]" style={{ animationPlayState: live ? "running" : "paused" }} />
             <span className="absolute left-1/2 top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#0f7c86]" />
             <span className="absolute left-1/2 top-[62%] -translate-x-1/2 text-lg font-bold text-[#0f7c86] sm:text-3xl">24 h</span>
           </div>
@@ -756,7 +759,7 @@ export const PromiseStation = () => {
         </div>
         {/* Ausweis */}
         <div className="flex flex-col items-center">
-          <motion.div data-wc animate={live ? { rotate: [5, 1, 5] } : { rotate: 5 }} transition={live ? { duration: 3.4, repeat: Infinity, ease: "easeInOut" } : { duration: 0 }} className="relative mt-6 origin-top sm:mt-8">
+          <motion.div data-wc style={{ animationPlayState: live ? "running" : "paused" }} className="ps-a-swing-r relative mt-6 origin-top sm:mt-8">
             <span aria-hidden className="absolute -top-8 left-1/2 h-8 w-2 -translate-x-1/2 rounded bg-[#0f7c86]" />
             <div className="w-28 overflow-hidden rounded-2xl bg-white text-center shadow-[0_30px_60px_-25px_rgba(11,31,42,0.6)] ring-2 ring-[#0b1f2a] sm:w-44">
               <div className="bg-[#0f7c86] py-2 text-sm font-bold text-white">PS</div>
@@ -796,10 +799,8 @@ export const ContactStation = () => {
       </div>
       {/* Visitenkarte */}
       <motion.div data-wc
-        animate={live ? { rotateY: [-8, -3, -8], rotateX: [4, 1, 4] } : { rotateY: -8, rotateX: 4 }}
-        transition={live ? { duration: 6, repeat: Infinity, ease: "easeInOut" } : { duration: 0 }}
-        style={{ transformPerspective: 1000 }}
-        className="mx-auto w-full max-w-md rounded-[24px] bg-white p-4 text-left sm:rounded-[28px] sm:p-7 text-[#0b1f2a] shadow-[0_50px_90px_-40px_rgba(0,0,0,0.6)]"
+        style={{ animationPlayState: live ? "running" : "paused" }}
+        className="ps-a-card mx-auto w-full max-w-md rounded-[24px] bg-white p-4 text-left sm:rounded-[28px] sm:p-7 text-[#0b1f2a] shadow-[0_50px_90px_-40px_rgba(0,0,0,0.6)]"
       >
         <div className="flex items-center gap-4">
           <img src="/media/vibe.filesafe.space/1778931020193405557/attachments/6c0b29ab-e370-4b58-8219-100f9213eee1.webp" alt="Pankaj Mondjal" loading="lazy" decoding="async" className="h-16 w-16 rounded-full object-cover object-top ring-4 ring-[#2bb3bf]" />

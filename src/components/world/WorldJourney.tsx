@@ -220,6 +220,10 @@ const useScrollAnim = (
   return on;
 };
 
+const DBG = typeof location !== "undefined" ? new URLSearchParams(location.search).get("dbg") || "" : "";
+const sc = (k: number) =>
+  DBG.includes("noscale") ? "" : DBG.includes("z") ? `perspective(1000px) translateZ(${1000 * (1 - 1 / k)}px)` : `scale(${k})`;
+
 // Kamera bei Fortschritt c (Station-Index mit Nachkommastellen)
 const camAt = (c: number) => {
   const i = Math.max(0, Math.min(N - 2, Math.floor(c)));
@@ -506,10 +510,10 @@ const TouchSlot = ({
       const e = a * a;
       // räumliches Einschwenken wie am Computer: eine flache Ebene mit eigener Perspektive (bleibt eine einzige
       // Grafik-Ebene, darum auf Handy/iPad ohne Mehraufwand – kein echter 3D-Raum)
-      return `translate3d(${dir * e * 55}vw, ${e * -8}vh, 0) scale(${1 - 0.62 * a}) perspective(1100px) rotateY(${a * (dir || 1) * 34}deg) rotateX(${a * -9}deg)`;
+      return `translate3d(${dir * e * 55}vw, ${e * -8}vh, 0) ${sc(1 - 0.62 * a)} perspective(1100px) rotateY(${a * (dir || 1) * 34}deg) rotateX(${a * -9}deg)`;
     }
     const a = Math.min(1, d);
-    return `translate3d(${-dir * a * 25}vw, ${a * 6}vh, 0) scale(${1 + 1.3 * a}) perspective(1100px) rotateY(${a * -(dir || 1) * 26}deg) rotateX(${a * 8}deg)`;
+    return `translate3d(${-dir * a * 25}vw, ${a * 6}vh, 0) ${sc(1 + 1.3 * a)} perspective(1100px) rotateY(${a * -(dir || 1) * 26}deg) rotateX(${a * 8}deg)`;
   };
   const opAt = (v: number) => {
     const d = v - idx;
@@ -538,6 +542,14 @@ const TouchSlot = ({
     if (d < 0.95 !== live) setLive(d < 0.95);
     if (!near && d < 1.6) setNear(true);
   });
+  // Stationen nach dem Laden nacheinander im Voraus aufbauen (kleine Häppchen), damit das nicht erst beim Scrollen
+  // passiert – sonst hakt es auf Handy/iPad genau beim Ankommen an einer neuen Station
+  useEffect(() => {
+    if (near) return;
+    const id = window.setTimeout(() => setNear(true), 3000 + idx * 450);
+    return () => window.clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   return (
     <motion.div
       ref={ref}
@@ -553,7 +565,7 @@ const TouchSlot = ({
     >
       <div className="absolute left-0 top-0">
         {near && (
-          <LiveContext.Provider value={live}>
+          <LiveContext.Provider value={live && !DBG.includes("still")}>
             <FitBox>{children}</FitBox>
           </LiveContext.Provider>
         )}
@@ -755,7 +767,7 @@ const StationSlot = ({
         style={{ rotateY: swingY, rotateX: swingX, z: swingZ }}
       >
         {near && (
-          <LiveContext.Provider value={live}>
+          <LiveContext.Provider value={live && !DBG.includes("still")}>
             <FitBox>{children}</FitBox>
           </LiveContext.Provider>
         )}
@@ -981,7 +993,7 @@ export const WorldJourney = ({ title, subtitle }: Props) => {
 
           {touch ? (
             <div className="absolute inset-0">
-              <TouchParticles f={f} count={mobile ? 14 : 22} />
+              {!DBG.includes("p0") && <TouchParticles f={f} count={mobile ? 14 : 22} />}
               {STATIONS.map((s, i) => (
                 <TouchSlot key={s.key} idx={i} f={f}>
                   {contents[i]}

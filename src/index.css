@@ -120,6 +120,41 @@ All colors MUST be HSL.
    sonst muss bei jeder Bewegung die ganze Station neu gezeichnet werden (bremst Handy/iPad) */
 [data-wc] { will-change: transform; }
 
+/* Dauer-Bewegungen der Startseiten-Stationen als CSS-Animationen: Safari spielt sie selbst ab (kein JavaScript pro Bild,
+   kein Neuzeichnen der Station). Pausiert, solange die Station nicht sichtbar ist (animationPlayState im Code). */
+.ps-a-bob { animation: ps-bob 1.8s ease-in-out infinite; }
+@keyframes ps-bob { 50% { transform: translateY(6px); } }
+.ps-a-ring { animation: ps-ring 1.2s linear infinite; }
+@keyframes ps-ring { 0%, 50%, 100% { transform: rotate(0deg); } 12.5% { transform: rotate(-14deg); } 25% { transform: rotate(14deg); } 37.5% { transform: rotate(-10deg); } }
+.ps-a-pulse { animation: ps-pulse 1.6s ease-in-out infinite; opacity: 0.5; }
+@keyframes ps-pulse { 0%, 100% { transform: scale(1); opacity: 0.5; } 50% { transform: scale(1.25); opacity: 0.9; } }
+.ps-a-wobble { transform: rotate(var(--r, 0deg)); animation: ps-wobble 1s ease-in-out infinite; }
+@keyframes ps-wobble {
+  0%, 100% { transform: translate(0, 0) rotate(var(--r, 0deg)); }
+  33% { transform: translate(3px, -5px) rotate(calc(var(--r, 0deg) + 4deg)); }
+  66% { transform: translate(-3px, 4px) rotate(calc(var(--r, 0deg) - 4deg)); }
+}
+.ps-a-blink { animation: ps-blink 0.9s steps(1, end) infinite; }
+@keyframes ps-blink { 50% { opacity: 0; } }
+.ps-a-float { animation: ps-float 5s ease-in-out infinite; }
+@keyframes ps-float { 50% { transform: translateY(-10px); } }
+.ps-a-swing-l { transform: rotate(-5deg); animation: ps-swing-l 3s ease-in-out infinite; }
+@keyframes ps-swing-l { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(-1deg); } }
+.ps-a-swing-r { transform: rotate(5deg); animation: ps-swing-r 3.4s ease-in-out infinite; }
+@keyframes ps-swing-r { 0%, 100% { transform: rotate(5deg); } 50% { transform: rotate(1deg); } }
+.ps-a-stamp { animation: ps-stamp 2.4s ease-in-out infinite; }
+@keyframes ps-stamp { 0%, 100% { transform: rotate(-8deg) scale(1); } 50% { transform: rotate(-8deg) scale(1.05); } }
+.ps-a-hand { transform: translateX(-50%); animation: ps-hand 6s linear infinite; }
+@keyframes ps-hand { from { transform: translateX(-50%) rotate(0deg); } to { transform: translateX(-50%) rotate(360deg); } }
+.ps-a-card { transform: perspective(1000px) rotateY(-8deg) rotateX(4deg); animation: ps-card 6s ease-in-out infinite; }
+@keyframes ps-card {
+  0%, 100% { transform: perspective(1000px) rotateY(-8deg) rotateX(4deg); }
+  50% { transform: perspective(1000px) rotateY(-3deg) rotateX(1deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ps-a-bob, .ps-a-ring, .ps-a-pulse, .ps-a-wobble, .ps-a-blink, .ps-a-float, .ps-a-swing-l, .ps-a-swing-r, .ps-a-stamp, .ps-a-hand, .ps-a-card { animation: none; }
+}
+
 .glass {
   background: linear-gradient(135deg, rgb(255 255 255 / 0.78), rgb(255 255 255 / 0.6));
   -webkit-backdrop-filter: blur(22px) saturate(180%);

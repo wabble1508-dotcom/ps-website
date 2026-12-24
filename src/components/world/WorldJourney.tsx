@@ -793,8 +793,9 @@ export const WorldJourney = ({ title, subtitle }: Props) => {
       "(hover: none), (pointer: coarse)",
     ).matches;
     setTouch(isTouch);
+    // Abgeschaltet: In Safari/WebKit (getestet 26.6) braucht damit jedes Bild über eine Sekunde – nur zum Testen per ?flug=sda
     setSda(
-      isTouch && canScrollAnimate() && !/[?&]flug=js\b/.test(location.search),
+      isTouch && canScrollAnimate() && /[?&]flug=sda\b/.test(location.search),
     );
     const m = window.matchMedia("(max-width: 767px)");
     const on = () => setMobile(m.matches);

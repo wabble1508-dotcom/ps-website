@@ -1,25 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { AnimatePresence, motion, useMotionValueEvent, useTime, useTransform, type MotionValue } from "framer-motion";
-import {
-  ArrowUpRight,
-  Bell,
-  CalendarCheck,
-  Check,
-  ChevronDown,
-
-  FileSpreadsheet,
-  Mail,
-  MapPin,
-  MessageCircle,
-  Phone,
-  PhoneMissed,
-  SearchX,
-  ShieldCheck,
-  StickyNote,
-  Search,
-  Star,
-} from "lucide-react";
+import { ArrowUpRight, Bell, CalendarCheck, Check, ChevronDown, FileSpreadsheet, Mail, MapPin, MessageCircle, Phone, PhoneMissed, SearchX, ShieldCheck, StickyNote, Search, Star, Globe, Smartphone, Workflow } from "lucide-react";
 import { useLanguage } from "@/components/LanguageContext";
 import { useContactForm } from "@/components/ContactFormDialog";
 import { AppIcon } from "@/components/three/HeroScene3D";
@@ -319,9 +301,9 @@ export const ProblemStation = ({ t }: SP) => {
 export const SolutionStation = ({ t }: SP) => {
   const pick = usePick();
   const cards = [
-    { scene: <SearchScene />, title: { de: "Websites & SEO", en: "Websites & SEO", tr: "Web siteleri ve SEO" }, price: { de: "Gefunden werden", en: "Get found", tr: "Bulunun" }, text: { de: "Schnelle Website, die bei Google und in KI-Suchen auftaucht.", en: "A fast website that shows up on Google and in AI search.", tr: "Google ve yapay zekâ aramalarında çıkan hızlı web sitesi." }, to: "/webseiten", tone: "from-[#2bb3bf] to-[#0f7c86]", tilt: "lg:[transform:rotateY(24deg)_translateZ(-60px)]" },
-    { scene: <AppScene />, title: { de: "App-Entwicklung", en: "App development", tr: "Uygulama geliştirme" }, price: { de: "Ihre App im Store", en: "Your app in the store", tr: "Uygulamanız mağazada" }, text: { de: "Eigene App für iPhone und Android, mit Buchung und Nachrichten.", en: "Your own app for iPhone and Android, with booking and messages.", tr: "Randevu ve mesajlaşmalı, iPhone ve Android için kendi uygulamanız." }, to: "/app-entwicklung", tone: "from-[#16878b] to-[#0a5261]", tilt: "lg:[transform:translateZ(40px)_translateY(-18px)]" },
-    { scene: <FlowScene />, title: { de: "Software & Automatisierung", en: "Software & automation", tr: "Yazılım ve otomasyon" }, price: { de: "Zeit sparen", en: "Save time", tr: "Zaman kazanın" }, text: { de: "Anfragen, Termine und Kundendaten laufen automatisch zusammen.", en: "Inquiries, appointments and customer data flow together automatically.", tr: "Talepler, randevular ve müşteri verileri otomatik olarak bir araya gelir." }, to: "/software-entwicklung", tone: "from-[#3d5468] to-[#283442]", tilt: "lg:[transform:rotateY(-24deg)_translateZ(-60px)]" },
+    { icon: Globe, scene: <SearchScene />, title: { de: "Websites & SEO", en: "Websites & SEO", tr: "Web siteleri ve SEO" }, price: { de: "Gefunden werden", en: "Get found", tr: "Bulunun" }, text: { de: "Schnelle Website, die bei Google und in KI-Suchen auftaucht.", en: "A fast website that shows up on Google and in AI search.", tr: "Google ve yapay zekâ aramalarında çıkan hızlı web sitesi." }, to: "/webseiten", tone: "from-[#2bb3bf] to-[#0f7c86]", tilt: "lg:[transform:rotateY(24deg)_translateZ(-60px)]" },
+    { icon: Smartphone, scene: <AppScene />, title: { de: "App-Entwicklung", en: "App development", tr: "Uygulama geliştirme" }, price: { de: "Ihre App im Store", en: "Your app in the store", tr: "Uygulamanız mağazada" }, text: { de: "Eigene App für iPhone und Android, mit Buchung und Nachrichten.", en: "Your own app for iPhone and Android, with booking and messages.", tr: "Randevu ve mesajlaşmalı, iPhone ve Android için kendi uygulamanız." }, to: "/app-entwicklung", tone: "from-[#16878b] to-[#0a5261]", tilt: "lg:[transform:translateZ(40px)_translateY(-18px)]" },
+    { icon: Workflow, scene: <FlowScene />, title: { de: "Software & Automatisierung", en: "Software & automation", tr: "Yazılım ve otomasyon" }, price: { de: "Zeit sparen", en: "Save time", tr: "Zaman kazanın" }, text: { de: "Anfragen, Termine und Kundendaten laufen automatisch zusammen.", en: "Inquiries, appointments and customer data flow together automatically.", tr: "Talepler, randevular ve müşteri verileri otomatik olarak bir araya gelir." }, to: "/software-entwicklung", tone: "from-[#3d5468] to-[#283442]", tilt: "lg:[transform:rotateY(-24deg)_translateZ(-60px)]" },
   ];
   return (
     <div className="w-[min(1280px,94vw)]">
@@ -329,9 +311,28 @@ export const SolutionStation = ({ t }: SP) => {
         <Kicker>{pick({ de: "Die Lösung", en: "The solution", tr: "Çözüm" })}</Kicker>
         <H>{pick({ de: "Website, App und Software – aus einer Hand", en: "Website, app and software – from one source", tr: "Web sitesi, uygulama ve yazılım – tek elden" })}</H>
       </div>
-      <div className="grid gap-5 sm:grid-cols-3 [transform-style:preserve-3d]" style={{ perspective: 1400 }}>
+      {/* Handy: alle drei Leistungen als kompakte Karten untereinander */}
+      <div className="space-y-3 sm:hidden">
+        {cards.map((c) => (
+          <Link key={c.to} to={c.to} className={`block rounded-[22px] bg-gradient-to-br ${c.tone} p-[3px] shadow-[0_24px_50px_-30px_rgba(11,31,42,0.6)]`}>
+            <div className="flex items-center gap-3 rounded-[19px] bg-white p-3">
+              <div className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br ${c.tone}`}>
+                <c.icon className="h-8 w-8 text-white" strokeWidth={2.2} />
+              </div>
+              <div className="min-w-0 text-left">
+                <div className="flex items-center gap-1.5">
+                  <h3 className="text-lg font-bold leading-tight text-[#0b1f2a]">{pick(c.title)}</h3>
+                  <ArrowUpRight className="h-4 w-4 shrink-0 text-[#0f7c86]" />
+                </div>
+                <p className="mt-0.5 text-sm font-medium leading-snug text-[#1f3440]">{pick(c.text)}</p>
+              </div>
+            </div>
+          </Link>
+        ))}
+      </div>
+      <div className="hidden gap-5 sm:grid sm:grid-cols-3 [transform-style:preserve-3d]" style={{ perspective: 1400 }}>
         {cards.map((c, i) => (
-          <FanCard key={c.to} i={i} t={t} className={i > 0 ? "hidden sm:block" : ""}>
+          <FanCard key={c.to} i={i} t={t} className="">
             <Link to={c.to} className="group block">
               <div className={`rounded-[28px] bg-gradient-to-br ${c.tone} p-[4px] shadow-[0_40px_90px_-40px_rgba(11,31,42,0.6)]`}>
                 <div className="rounded-[24px] bg-white p-5 sm:p-6">
@@ -359,7 +360,7 @@ const FAN = [
   { from: -105, rot: -24, z: -60 },
 ];
 const FanCard = ({ i, t, className, children }: { i: number; t: MotionValue<number>; className: string; children: ReactNode }) => {
-  const p = useTransform(t, [0, 0.5], [0, 1]);
+  const p = useTransform(t, [0, 0.2], [0, 1]);
   const f = FAN[i];
   const x = useTransform(p, (v) => `${(1 - v) * f.from}%`);
   const rotateY = useTransform(p, (v) => v * f.rot + (1 - v) * (i - 1) * -8);

@@ -192,20 +192,24 @@ export const LoadingScreen = () => {
   }, []);
 
   // Fertig: kurz aufleuchten lassen, dann ausblenden
+  // Wichtig: zwei getrennte Schritte. Früher hat das Setzen von „fade“ den zweiten Timer wieder gelöscht –
+  // dann blieb der (unsichtbare) Ladebildschirm samt Punkte-Animation für immer aktiv und hat das Scrollen gebremst.
+  const done100 = percent >= 100;
   useEffect(() => {
-    if (percent < 100 || fade) return;
+    if (!done100) return;
     const t1 = setTimeout(() => {
       setFade(true);
       // Startsignal z. B. für den Kamera-Anflug der Startseite
       (window as unknown as { __psLoaded?: boolean }).__psLoaded = true;
       window.dispatchEvent(new Event("ps:loaded"));
     }, 250);
-    const t2 = setTimeout(() => setVisible(false), 900);
-    return () => {
-      clearTimeout(t1);
-      clearTimeout(t2);
-    };
-  }, [percent, fade]);
+    return () => clearTimeout(t1);
+  }, [done100]);
+  useEffect(() => {
+    if (!fade) return;
+    const t2 = setTimeout(() => setVisible(false), 700);
+    return () => clearTimeout(t2);
+  }, [fade]);
 
   if (!visible) return null;
   const done = percent >= 100;

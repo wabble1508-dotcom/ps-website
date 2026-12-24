@@ -16,6 +16,7 @@ import {
   ClientsStation,
   ContactStation,
   GoogleStation,
+  LiveContext,
   ProblemStation,
   ProjectStation,
   PromiseStation,
@@ -323,28 +324,46 @@ const FitBox = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+    // Bezugsgröße des Bildschirms: ändert sich nur bei echter Größenänderung (Drehen, Fenster), nicht wenn auf
+    // Handy/iPad beim Scrollen die Adressleiste ein- und ausfährt – sonst würde jede Station dabei kurz springen.
+    const view = { w: 0, h: 0 };
+    const readView = () => {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      if (w !== view.w || Math.abs(h - view.h) > 140 || !view.h) {
+        view.w = w;
+        view.h = h;
+        return true;
+      }
+      return false;
+    };
     const measure = () => {
-      const vw = window.innerWidth;
-      const vh = window.innerHeight;
+      const vw = view.w;
+      const vh = view.h;
       const top = vw < 768 ? 86 : 88; // Kopfleiste (auf dem Handy samt Abstand)
       const bottom = vw < 768 ? 92 : 64; // Knöpfe und Fortschritt unten
       const h = el.offsetHeight;
       const w = el.offsetWidth;
       if (!h || !w) return;
       const scale = Math.min(1, (vh - top - bottom - 8) / h, (vw - 16) / w);
-      setFit((o) =>
-        Math.abs(o.scale - scale) < 0.005 && o.dy === (top - bottom) / 2
-          ? o
-          : { scale, dy: (top - bottom) / 2 },
-      );
+      setFit((o) => (Math.abs(o.scale - scale) < 0.01 && o.dy === (top - bottom) / 2 ? o : { scale, dy: (top - bottom) / 2 }));
     };
+    readView();
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(el);
-    window.addEventListener("resize", measure);
+    let timer = 0;
+    const onResize = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        if (readView()) measure();
+      }, 150);
+    };
+    window.addEventListener("resize", onResize);
     return () => {
       ro.disconnect();
-      window.removeEventListener("resize", measure);
+      window.clearTimeout(timer);
+      window.removeEventListener("resize", onResize);
     };
   }, []);
   return (
@@ -424,10 +443,12 @@ const TouchSlot = ({
     v - idx > 0 ? 60 : 50 - Math.round(Math.abs(v - idx) * 10),
   );
   const [active, setActive] = useState(idx === 0);
+  const [live, setLive] = useState(idx === 0);
   const [near, setNear] = useState(idx <= 1);
   useMotionValueEvent(f, "change", (v) => {
     const d = Math.abs(v - idx);
     if (d < 0.5 !== active) setActive(d < 0.5);
+    if (d < 0.95 !== live) setLive(d < 0.95);
     if (!near && d < 1.6) setNear(true);
   });
   return (
@@ -443,7 +464,11 @@ const TouchSlot = ({
       aria-hidden={!active}
     >
       <div className="absolute left-0 top-0">
-        {near && <FitBox>{children}</FitBox>}
+        {near && (
+          <LiveContext.Provider value={live}>
+            <FitBox>{children}</FitBox>
+          </LiveContext.Provider>
+        )}
       </div>
     </motion.div>
   );
@@ -564,12 +589,14 @@ const StationSlot = ({
     Math.abs(v - idx) >= 0.9 ? "hidden" : "visible",
   );
   const [active, setActive] = useState(idx === 0);
+  const [live, setLive] = useState(idx === 0);
   // Inhalt erst einhängen, wenn die Station in die Nähe kommt (Bilder und Animationen laden nicht alle auf einmal),
   // danach eingehängt lassen, damit es beim Zurückscrollen nicht ruckelt
   const [near, setNear] = useState(idx <= 1);
   useMotionValueEvent(f, "change", (v) => {
     const d = Math.abs(v - idx);
     if (d < 0.5 !== active) setActive(d < 0.5);
+    if (d < 0.95 !== live) setLive(d < 0.95);
     // nur Stationen in der Nähe sind eingehängt – weit entfernte laufen nicht im Hintergrund mit (wichtig für Handy/iPad)
     const n = near ? d < 2.2 : d < 1.6;
     if (n !== near) setNear(n);
@@ -591,7 +618,11 @@ const StationSlot = ({
         className="absolute left-0 top-0"
         style={{ rotateY: swingY, rotateX: swingX, z: swingZ }}
       >
-        {near && <FitBox>{children}</FitBox>}
+        {near && (
+          <LiveContext.Provider value={live}>
+            <FitBox>{children}</FitBox>
+          </LiveContext.Provider>
+        )}
       </motion.div>
     </motion.div>
   );
@@ -729,6 +760,11 @@ export const WorldJourney = ({ title, subtitle }: Props) => {
     }
   };
 
+  // Stationsinhalte nur einmal erzeugen: beim Wechsel der aktuellen Station muss so nicht jede Station neu gezeichnet werden
+  // (die Bewegungswerte in local[] bleiben immer dieselben Objekte, die Sprache holt sich jede Station selbst)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const contents = useMemo(() => STATIONS.map((_, i) => content(i)), [title, subtitle]);
+
   if (reduce) {
     return (
       <div className="bg-[#f4f9fa]">
@@ -738,7 +774,7 @@ export const WorldJourney = ({ title, subtitle }: Props) => {
             className="flex justify-center px-4 py-16"
             style={{ backgroundColor: SKY[i] }}
           >
-            {content(i)}
+            {contents[i]}
           </section>
         ))}
       </div>
@@ -792,7 +828,7 @@ export const WorldJourney = ({ title, subtitle }: Props) => {
             <TouchParticles f={f} count={mobile ? 14 : 22} />
             {STATIONS.map((s, i) => (
               <TouchSlot key={s.key} idx={i} f={f}>
-                {content(i)}
+                {contents[i]}
               </TouchSlot>
             ))}
           </div>
@@ -818,7 +854,7 @@ export const WorldJourney = ({ title, subtitle }: Props) => {
               </div>
               {STATIONS.map((s, i) => (
                 <StationSlot key={s.key} s={s} idx={i} f={f} cam={world}>
-                  {content(i)}
+                  {contents[i]}
                 </StationSlot>
               ))}
             </div>

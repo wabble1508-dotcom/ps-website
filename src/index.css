@@ -116,6 +116,10 @@ All colors MUST be HSL.
 }
 
 /* Glas-Optik: halbtransparent, unscharfer Hintergrund, feine Lichtkante */
+/* Startseiten-Reise: Teile, die per Scroll/Animation bewegt werden, bekommen eine eigene Grafik-Ebene –
+   sonst muss bei jeder Bewegung die ganze Station neu gezeichnet werden (bremst Handy/iPad) */
+[data-wc] { will-change: transform; }
+
 .glass {
   background: linear-gradient(135deg, rgb(255 255 255 / 0.78), rgb(255 255 255 / 0.6));
   -webkit-backdrop-filter: blur(22px) saturate(180%);

@@ -1,6 +1,6 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { AnimatePresence, motion, useMotionValueEvent, useTime, useTransform, type MotionValue } from "framer-motion";
+import { AnimatePresence, motion, useMotionValue, useMotionValueEvent, useTransform, type MotionValue } from "framer-motion";
 import { ArrowUpRight, Bell, CalendarCheck, Check, ChevronDown, FileSpreadsheet, Mail, MapPin, MessageCircle, Phone, PhoneMissed, SearchX, ShieldCheck, StickyNote, Search, Star, Globe, Smartphone, Workflow } from "lucide-react";
 import { useLanguage } from "@/components/LanguageContext";
 import { useContactForm } from "@/components/ContactFormDialog";
@@ -55,6 +55,27 @@ const Kicker = ({ children, tone = "teal" }: { children: ReactNode; tone?: "teal
 const H = ({ children, className = "text-[#0b1f2a]" }: { children: ReactNode; className?: string }) => (
   <h2 className={`mt-3 text-balance text-[2rem] font-bold leading-[1.03] tracking-tight sm:text-5xl lg:text-6xl ${className}`}>{children}</h2>
 );
+
+// Ist die Station gerade sichtbar? Dauer-Animationen (wackeln, ticken, kreisen) laufen nur dann –
+// sonst würden alle Stationen im Hintergrund weiterrechnen und das Scrollen auf Handy/iPad bremsen.
+export const LiveContext = createContext(true);
+const useLive = () => useContext(LiveContext);
+// eigene Uhr für die Umlaufbahn, die nur läuft, solange die Station sichtbar ist
+const useLiveTime = (live: boolean) => {
+  const time = useMotionValue(0);
+  useEffect(() => {
+    if (!live) return;
+    let raf = 0;
+    const start = performance.now() - time.get();
+    const loop = (now: number) => {
+      time.set(now - start);
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, [live, time]);
+  return time;
+};
 
 const useStep = (t: MotionValue<number>, steps: number) => {
   const [s, setS] = useState(0);
@@ -140,7 +161,7 @@ const OrbitItem = ({ a, time, rx, ry, children }: { a: number; time: MotionValue
     return d < 40 ? 0 : d < 65 ? (d - 40) / 25 : 1;
   });
   return (
-    <motion.div className="absolute left-1/2 top-1/2" style={{ x, y, z, scale, opacity }}>
+    <motion.div data-wc className="absolute left-1/2 top-1/2" style={{ x, y, z, scale, opacity }}>
       <div className="-translate-x-1/2 -translate-y-1/2">{children}</div>
     </motion.div>
   );
@@ -149,11 +170,13 @@ const OrbitItem = ({ a, time, rx, ry, children }: { a: number; time: MotionValue
 export const StartStation = ({ title, subtitle }: { title: string; subtitle: string }) => {
   const pick = usePick();
   const { openForm } = useContactForm();
-  const time = useTime();
+  const live = useLive();
+  const time = useLiveTime(live);
   // Umlaufbahn passt sich der Bildschirmbreite an, damit am iPad (quer) keine Karte über den Rand ragt
   const [rx, setRx] = useState(560);
   useEffect(() => {
-    const on = () => setRx(Math.max(380, Math.min(560, (window.innerWidth - 190) / 2)));
+    // nur die Breite zählt (auf dem Handy ändert die ein-/ausfahrende Adressleiste ständig die Höhe)
+    const on = () => setRx((o) => { const n = Math.max(380, Math.min(560, (window.innerWidth - 190) / 2)); return Math.abs(n - o) < 1 ? o : n; });
     on();
     window.addEventListener("resize", on);
     return () => window.removeEventListener("resize", on);
@@ -193,7 +216,7 @@ export const StartStation = ({ title, subtitle }: { title: string; subtitle: str
             </div>
           ))}
         </div>
-        <motion.p className="mt-6 hidden items-center gap-2 rounded-full bg-[#0b1f2a] sm:inline-flex px-4 py-2 text-sm font-semibold text-white shadow-lg" animate={{ y: [0, 6, 0] }} transition={{ duration: 1.8, repeat: Infinity }}>
+        <motion.p data-wc className="mt-6 hidden items-center gap-2 rounded-full bg-[#0b1f2a] sm:inline-flex px-4 py-2 text-sm font-semibold text-white shadow-lg" animate={live ? { y: [0, 6, 0] } : { y: 0 }} transition={live ? { duration: 1.8, repeat: Infinity } : { duration: 0 }}>
           <ChevronDown className="h-4 w-4" aria-hidden />
           {pick({ de: "Scrollen Sie – wir nehmen Sie mit auf die Reise.", en: "Scroll – we'll take you on the journey.", tr: "Kaydırın – sizi yolculuğa çıkarıyoruz." })}
         </motion.p>
@@ -212,13 +235,14 @@ const CHAOS = [
   { k: "excel", x: 8, y: 40, r: 3, z: -280 },
 ];
 export const ProblemStation = ({ t }: SP) => {
+  const live = useLive();
   const pick = usePick();
   const calm = useTransform(t, [0.55, 1], [1, 0]);
   const spinY = useTransform(t, [0, 1], [-28, 28]);
   const items: Record<string, ReactNode> = {
     missed: (
       <div className="flex items-center gap-3 rounded-2xl bg-white px-5 py-4 text-[#0b1f2a] shadow-2xl ring-2 ring-[#ff3b30]">
-        <motion.span animate={{ rotate: [0, -14, 14, -10, 0] }} transition={{ duration: 0.6, repeat: Infinity, repeatDelay: 0.6 }} className="flex h-11 w-11 items-center justify-center rounded-full bg-[#ff3b30] text-white"><PhoneMissed className="h-5 w-5" /></motion.span>
+        <motion.span data-wc animate={live ? { rotate: [0, -14, 14, -10, 0] } : { rotate: 0 }} transition={live ? { duration: 0.6, repeat: Infinity, repeatDelay: 0.6 } : { duration: 0 }} className="flex h-11 w-11 items-center justify-center rounded-full bg-[#ff3b30] text-white"><PhoneMissed className="h-5 w-5" /></motion.span>
         <span className="text-base font-bold sm:text-lg">7× {pick({ de: "Verpasster Anruf", en: "Missed call", tr: "Cevapsız arama" })}</span>
       </div>
     ),
@@ -256,11 +280,11 @@ export const ProblemStation = ({ t }: SP) => {
   return (
     <div className="grid w-[min(1240px,94vw)] items-center gap-6 lg:grid-cols-[0.95fr_1.05fr] lg:gap-10">
       <div className="relative">
-        <motion.span
+        <motion.span data-wc
           aria-hidden
           className="absolute -left-16 -top-16 h-72 w-72 rounded-full bg-[radial-gradient(circle,rgba(255,59,48,0.45)_0%,transparent_65%)]"
-          animate={{ scale: [1, 1.25, 1], opacity: [0.5, 0.9, 0.5] }}
-          transition={{ duration: 1.6, repeat: Infinity }}
+          animate={live ? { scale: [1, 1.25, 1], opacity: [0.5, 0.9, 0.5] } : { scale: 1, opacity: 0.5 }}
+          transition={live ? { duration: 1.6, repeat: Infinity } : { duration: 0 }}
         />
         <div className="relative">
           <Kicker tone="red">{pick({ de: "Kennen Sie das?", en: "Sound familiar?", tr: "Tanıdık geliyor mu?" })}</Kicker>
@@ -278,15 +302,15 @@ export const ProblemStation = ({ t }: SP) => {
           </div>
         </div>
       </div>
-      <motion.div className="relative mt-4 h-44 origin-top-left scale-[0.72] lg:mt-0 sm:h-[400px] sm:scale-[0.85] lg:h-[440px] lg:scale-100" style={{ opacity: calm, perspective: 900 }}>
-        <motion.div className="absolute inset-0 [transform-style:preserve-3d]" style={{ rotateY: spinY, rotateX: 10 }}>
+      <motion.div data-wc className="relative mt-4 h-44 origin-top-left scale-[0.72] lg:mt-0 sm:h-[400px] sm:scale-[0.85] lg:h-[440px] lg:scale-100" style={{ opacity: calm, perspective: 900 }}>
+        <motion.div data-wc className="absolute inset-0 [transform-style:preserve-3d]" style={{ rotateY: spinY, rotateX: 10 }}>
           {CHAOS.map((c, i) => (
-            <motion.div
+            <motion.div data-wc
               key={c.k}
               className="absolute"
               style={{ left: `${c.x}%`, top: `${c.y}%`, z: c.z }}
-              animate={{ rotate: [c.r, c.r + 4, c.r - 4, c.r], x: [0, 3, -3, 0], y: [0, -5, 4, 0] }}
-              transition={{ duration: 0.45 + i * 0.11, repeat: Infinity }}
+              animate={live ? { rotate: [c.r, c.r + 4, c.r - 4, c.r], x: [0, 3, -3, 0], y: [0, -5, 4, 0] } : { rotate: c.r, x: 0, y: 0 }}
+              transition={live ? { duration: 0.45 + i * 0.11, repeat: Infinity } : { duration: 0 }}
             >
               {items[c.k]}
             </motion.div>
@@ -367,7 +391,7 @@ const FanCard = ({ i, t, className, children }: { i: number; t: MotionValue<numb
   const z = useTransform(p, (v) => v * f.z + (1 - v) * (-i * 70));
   const rotateZ = useTransform(p, (v) => (1 - v) * (i - 1) * 6);
   return (
-    <motion.div className={className} style={{ x, rotateY, z, rotateZ, zIndex: 3 - Math.abs(i - 1) }}>
+    <motion.div data-wc className={className} style={{ x, rotateY, z, rotateZ, zIndex: 3 - Math.abs(i - 1) }}>
       {children}
     </motion.div>
   );
@@ -378,8 +402,8 @@ const HOME_ICONS = ["#ff9f0a", "#30d158", "#0a84ff", "#ff375f", "#bf5af2", "#64d
 export const AppStation = ({ t }: SP) => {
   const pick = usePick();
   const step = useStep(t, 5);
-  const bar = useTransform(t, [0, 0.2], ["0%", "100%"]);
-  const review = useTransform(t, [0.2, 0.36], ["0%", "100%"]);
+  const bar = useTransform(t, [0, 0.2], [0, 1]);
+  const review = useTransform(t, [0.2, 0.36], [0, 1]);
   const ring = useTransform(t, [0.42, 0.58], [0, 88]);
   const dash = useTransform(ring, (v) => `${v} 88`);
   const land = useTransform(t, [0.6, 0.74], [0, 1]);
@@ -414,7 +438,7 @@ export const AppStation = ({ t }: SP) => {
       <div className="origin-top scale-[0.44] sm:scale-[0.64] lg:scale-100" style={{ perspective: 1200 }}>
         <Phone3D width={250} rotateY={rotY} rotateX={6}>
           <AnimatePresence mode="popLayout" initial={false}>
-            <motion.div key={Math.min(step, 3)} initial={{ opacity: 0, scale: 1.05 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }} className="absolute inset-0">
+            <motion.div data-wc key={Math.min(step, 3)} initial={{ opacity: 0, scale: 1.05 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }} className="absolute inset-0">
               {step === 0 && (
                 <div className="flex h-full flex-col bg-[#0b141a] px-4 pt-12 font-mono text-[11px] text-[#9fe7ee]">
                   <div className="space-y-1">
@@ -425,7 +449,7 @@ export const AppStation = ({ t }: SP) => {
                   </div>
                   <div className="mt-auto pb-10 font-sans">
                     <div className="text-xs text-white/70">{pick({ de: "App wird gebaut", en: "Building app", tr: "Uygulama derleniyor" })}</div>
-                    <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/10"><motion.div className="h-full bg-[#2bb3bf]" style={{ width: bar }} /></div>
+                    <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/10"><motion.div data-wc className="h-full w-full origin-left bg-[#2bb3bf]" style={{ scaleX: bar }} /></div>
                   </div>
                 </div>
               )}
@@ -434,7 +458,7 @@ export const AppStation = ({ t }: SP) => {
                   <ShieldCheck className="mb-3 h-10 w-10 text-[#ff9f0a]" />
                   <AppIcon size={70} />
                   <div className="mt-3 font-bold">{pick({ de: "App-Prüfung", en: "App review", tr: "Uygulama incelemesi" })}</div>
-                  <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[#0b1f2a]/10"><motion.div className="h-full bg-[#0a84ff]" style={{ width: review }} /></div>
+                  <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[#0b1f2a]/10"><motion.div data-wc className="h-full w-full origin-left bg-[#0a84ff]" style={{ scaleX: review }} /></div>
                   <span className="mt-4 rounded-full bg-[#30d158] px-4 py-1.5 text-sm font-bold text-white">✓ {pick({ de: "Freigegeben", en: "Approved", tr: "Onaylandı" })}</span>
                 </div>
               )}
@@ -463,13 +487,13 @@ export const AppStation = ({ t }: SP) => {
                 <div className="relative h-full bg-gradient-to-br from-[#0f7c86] via-[#2b8fb3] to-[#5e5ce6] px-4 pt-14">
                   <div className="grid grid-cols-4 gap-3">
                     {HOME_ICONS.map((c, k) => <span key={k} className="aspect-square rounded-[24%]" style={{ background: c, opacity: 0.85 }} />)}
-                    <motion.span className="flex items-center justify-center" style={{ y: landY, scale: landScale }}>
+                    <motion.span data-wc className="flex items-center justify-center" style={{ y: landY, scale: landScale }}>
                       <AppIcon size={44} />
                     </motion.span>
                   </div>
                   <AnimatePresence>
                     {step === 4 && (
-                      <motion.div initial={{ y: -50, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-x-2.5 top-8 flex items-center gap-2 rounded-2xl bg-white/95 p-2 shadow-lg">
+                      <motion.div data-wc initial={{ y: -50, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-x-2.5 top-8 flex items-center gap-2 rounded-2xl bg-white/95 p-2 shadow-lg">
                         <AppIcon size={28} />
                         <span className="text-[11px] leading-tight">
                           <span className="block font-semibold">{pick({ de: "Neue Buchung", en: "New booking", tr: "Yeni rezervasyon" })}</span>
@@ -492,6 +516,7 @@ export const AppStation = ({ t }: SP) => {
 
 /* 4 Google: große Suchleiste, die sich selbst tippt, darunter der Aufstieg */
 export const GoogleStation = ({ t }: SP) => {
+  const live = useLive();
   const pick = usePick();
   const query = pick({ de: "kfz werkstatt dortmund", en: "car repair dortmund", tr: "oto tamirci dortmund" });
   const [typed, setTyped] = useState(0);
@@ -514,27 +539,32 @@ export const GoogleStation = ({ t }: SP) => {
         </span>
         <span aria-hidden className="h-7 w-px shrink-0 bg-[#0b1f2a]/15" />
         <span className="text-[#0b1f2a]">{query.slice(0, typed)}</span>
-        <motion.span className="-ml-2 h-7 w-0.5 bg-[#0f7c86]" animate={{ opacity: [1, 0, 1] }} transition={{ duration: 0.9, repeat: Infinity }} />
+        <motion.span className="-ml-2 h-7 w-0.5 bg-[#0f7c86]" animate={live ? { opacity: [1, 0, 1] } : { opacity: 1 }} transition={live ? { duration: 0.9, repeat: Infinity } : { duration: 0 }} />
         <Search className="ml-auto h-6 w-6 shrink-0 text-[#4285F4]" />
       </div>
-      <div className="mx-auto mt-4 max-w-2xl space-y-1.5 rounded-3xl bg-white p-3 text-left shadow-[0_50px_80px_-30px_rgba(10,82,97,0.45)] [transform:perspective(1000px)_rotateX(16deg)]">
-        {rows.map((r) =>
-          r === Math.min(rank, 5) ? (
-            <motion.div layout key="you" transition={{ type: "spring", stiffness: 260, damping: 26 }} className="flex items-center gap-3 rounded-2xl border-2 border-[#0f7c86] bg-white px-4 py-3 shadow-lg">
-              <span className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold ${rank === 1 ? "bg-[#0f7c86] text-white" : "bg-[#0f7c86]/10 text-[#0f7c86]"}`}>{rank}</span>
-              <span>
-                <span className="block font-semibold text-[#1a0dab]">{pick({ de: "Ihr Betrieb – in Dortmund", en: "Your business – in Dortmund", tr: "İşletmeniz – Dortmund'da" })}</span>
-                <span className="text-xs text-[#3d5560]">ihr-betrieb.de</span>
-              </span>
-              {rank === 1 && <span className="ml-auto flex items-center gap-1 text-xs font-semibold text-[#3d5560]"><Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" /> {pick({ de: "Beispiel", en: "Example", tr: "Örnek" })}</span>}
-            </motion.div>
-          ) : (
-            <motion.div layout key={`r${r}`} className="flex items-center gap-3 px-4 py-2">
+      <div className="mx-auto mt-4 max-w-2xl rounded-3xl bg-white p-3 text-left shadow-[0_50px_80px_-30px_rgba(10,82,97,0.45)] [transform:perspective(1000px)_rotateX(16deg)]">
+        {/* Ihr Betrieb rutscht nach oben: nur per Verschiebung (transform), damit beim Scrollen nichts neu vermessen werden muss */}
+        <div className="relative">
+          {rows.map((r) => (
+            <div key={r} className="flex h-16 items-center gap-3 px-4">
               <span className="w-8 text-center text-sm text-[#3d5560]/60">{r}</span>
               <span className="h-2.5 rounded-full bg-[#0b1f2a]/10" style={{ width: `${40 + ((r * 37) % 45)}%` }} />
-            </motion.div>
-          ),
-        )}
+            </div>
+          ))}
+          <motion.div data-wc
+            className="absolute inset-x-0 top-0 flex h-16 items-center gap-3 rounded-2xl border-2 border-[#0f7c86] bg-white px-4 shadow-lg"
+            animate={{ y: (Math.min(rank, 5) - 1) * 64 }}
+            initial={false}
+            transition={{ type: "spring", stiffness: 260, damping: 26 }}
+          >
+            <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold ${rank === 1 ? "bg-[#0f7c86] text-white" : "bg-[#0f7c86]/10 text-[#0f7c86]"}`}>{rank}</span>
+            <span className="min-w-0">
+              <span className="block font-semibold leading-tight text-[#1a0dab]">{pick({ de: "Ihr Betrieb – in Dortmund", en: "Your business – in Dortmund", tr: "İşletmeniz – Dortmund'da" })}</span>
+              <span className="text-xs text-[#3d5560]">ihr-betrieb.de</span>
+            </span>
+            {rank === 1 && <span className="ml-auto flex shrink-0 items-center gap-1 text-xs font-semibold text-[#3d5560]"><Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" /> {pick({ de: "Beispiel", en: "Example", tr: "Örnek" })}</span>}
+          </motion.div>
+        </div>
       </div>
       <p className="mt-4 text-sm font-semibold text-[#1f3440]">{pick({ de: "Ohne leere Ranking-Versprechen.", en: "No empty ranking promises.", tr: "Boş sıralama vaatleri yok." })}</p>
     </div>
@@ -543,6 +573,7 @@ export const GoogleStation = ({ t }: SP) => {
 
 /* 5 Projekte: SkyJoin auf Laptop und Handy, schräg im Raum */
 export const ProjectStation = () => {
+  const live = useLive();
   const pick = usePick();
   const url = "https://skyjoin.de/";
   return (
@@ -554,13 +585,13 @@ export const ProjectStation = () => {
           </div>
           <div className="mx-[-4%] h-3.5 rounded-b-[18px] bg-gradient-to-b from-[#dfe6ea] to-[#aeb9bf]" />
         </a>
-        <motion.a
+        <motion.a data-wc
           href={url}
           target="_blank"
           rel="noopener"
           aria-label="SkyJoin App"
-          animate={{ y: [0, -10, 0] }}
-          transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
+          animate={live ? { y: [0, -10, 0] } : { y: 0 }}
+          transition={live ? { duration: 5, repeat: Infinity, ease: "easeInOut" } : { duration: 0 }}
           className="absolute right-[2%] top-0 z-10 block w-[36%] max-w-[230px] sm:right-[6%] sm:top-[10%] sm:w-[22%]"
         >
           <div className="relative rotate-[-8deg] rounded-[22%/11%] bg-[#111] p-[3.5%] shadow-[0_50px_90px_-30px_rgba(11,31,42,0.7)]">
@@ -677,6 +708,7 @@ export const AboutStation = () => {
 
 /* 7 Zusagen: vier große, kräftige Dinge – Schild, Stempel, Uhr, Ausweis */
 export const PromiseStation = () => {
+  const live = useLive();
   const pick = usePick();
   const cap = "mt-2 text-center text-sm font-semibold text-[#0b1f2a] sm:mt-4 sm:text-lg";
   return (
@@ -688,7 +720,7 @@ export const PromiseStation = () => {
       <div className="grid grid-cols-2 items-start justify-items-center gap-x-4 gap-y-5 sm:gap-y-10 lg:grid-cols-4 lg:gap-8">
         {/* Hängeschild */}
         <div className="flex flex-col items-center">
-          <motion.div animate={{ rotate: [-5, -1, -5] }} transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }} className="relative mt-6 origin-top sm:mt-8">
+          <motion.div data-wc animate={live ? { rotate: [-5, -1, -5] } : { rotate: -5 }} transition={live ? { duration: 3, repeat: Infinity, ease: "easeInOut" } : { duration: 0 }} className="relative mt-6 origin-top sm:mt-8">
             <span aria-hidden className="absolute -top-8 left-1/4 h-8 w-1 rounded bg-[#0b1f2a]" />
             <span aria-hidden className="absolute -top-8 right-1/4 h-8 w-1 rounded bg-[#0b1f2a]" />
             <div className="flex h-24 w-36 flex-col justify-center rounded-2xl bg-[#0b1f2a] px-4 sm:h-40 sm:w-52 sm:px-5 text-white shadow-[0_30px_60px_-25px_rgba(11,31,42,0.8)]">
@@ -700,7 +732,7 @@ export const PromiseStation = () => {
         </div>
         {/* Stempel */}
         <div className="flex flex-col items-center">
-          <motion.div animate={{ scale: [1, 1.05, 1] }} transition={{ duration: 2.4, repeat: Infinity }} className="flex h-28 w-28 rotate-[-8deg] items-center justify-center rounded-full bg-[#0f7c86] shadow-[0_30px_60px_-25px_rgba(15,124,134,0.9)] sm:h-48 sm:w-48">
+          <motion.div data-wc animate={live ? { scale: [1, 1.05, 1] } : { scale: 1 }} transition={live ? { duration: 2.4, repeat: Infinity } : { duration: 0 }} className="flex h-28 w-28 rotate-[-8deg] items-center justify-center rounded-full bg-[#0f7c86] shadow-[0_30px_60px_-25px_rgba(15,124,134,0.9)] sm:h-48 sm:w-48">
             <div className="flex h-[86%] w-[86%] flex-col items-center justify-center rounded-full border-[3px] border-dashed border-white/80 text-center text-white">
               <div className="text-[11px] font-bold sm:text-sm">{pick({ de: "Persönlich aus", en: "Personally from", tr: "Kişisel olarak" })}</div>
               <div className="text-xl font-bold sm:text-3xl">Dortmund</div>
@@ -716,7 +748,7 @@ export const PromiseStation = () => {
                 <span className={`mx-auto block w-1 rounded bg-[#0b1f2a] ${i % 3 === 0 ? "h-3.5" : "h-2"}`} />
               </span>
             ))}
-            <motion.span className="absolute bottom-1/2 left-1/2 h-[36%] w-1.5 origin-bottom -translate-x-1/2 rounded bg-[#0b1f2a]" animate={{ rotate: 360 }} transition={{ duration: 6, repeat: Infinity, ease: "linear" }} />
+            <motion.span data-wc className="absolute bottom-1/2 left-1/2 h-[36%] w-1.5 origin-bottom -translate-x-1/2 rounded bg-[#0b1f2a]" animate={live ? { rotate: 360 } : {  }} transition={live ? { duration: 6, repeat: Infinity, ease: "linear" } : { duration: 0 }} />
             <span className="absolute left-1/2 top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#0f7c86]" />
             <span className="absolute left-1/2 top-[62%] -translate-x-1/2 text-lg font-bold text-[#0f7c86] sm:text-3xl">24 h</span>
           </div>
@@ -724,7 +756,7 @@ export const PromiseStation = () => {
         </div>
         {/* Ausweis */}
         <div className="flex flex-col items-center">
-          <motion.div animate={{ rotate: [5, 1, 5] }} transition={{ duration: 3.4, repeat: Infinity, ease: "easeInOut" }} className="relative mt-6 origin-top sm:mt-8">
+          <motion.div data-wc animate={live ? { rotate: [5, 1, 5] } : { rotate: 5 }} transition={live ? { duration: 3.4, repeat: Infinity, ease: "easeInOut" } : { duration: 0 }} className="relative mt-6 origin-top sm:mt-8">
             <span aria-hidden className="absolute -top-8 left-1/2 h-8 w-2 -translate-x-1/2 rounded bg-[#0f7c86]" />
             <div className="w-28 overflow-hidden rounded-2xl bg-white text-center shadow-[0_30px_60px_-25px_rgba(11,31,42,0.6)] ring-2 ring-[#0b1f2a] sm:w-44">
               <div className="bg-[#0f7c86] py-2 text-sm font-bold text-white">PS</div>
@@ -740,6 +772,7 @@ export const PromiseStation = () => {
 
 /* 8 Kontakt: Ziel der Reise, auf Petrol – links die Aufforderung, rechts eine Visitenkarte */
 export const ContactStation = () => {
+  const live = useLive();
   const pick = usePick();
   const { openForm } = useContactForm();
   return (
@@ -762,9 +795,9 @@ export const ContactStation = () => {
         </p>
       </div>
       {/* Visitenkarte */}
-      <motion.div
-        animate={{ rotateY: [-8, -3, -8], rotateX: [4, 1, 4] }}
-        transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+      <motion.div data-wc
+        animate={live ? { rotateY: [-8, -3, -8], rotateX: [4, 1, 4] } : { rotateY: -8, rotateX: 4 }}
+        transition={live ? { duration: 6, repeat: Infinity, ease: "easeInOut" } : { duration: 0 }}
         style={{ transformPerspective: 1000 }}
         className="mx-auto w-full max-w-md rounded-[24px] bg-white p-4 text-left sm:rounded-[28px] sm:p-7 text-[#0b1f2a] shadow-[0_50px_90px_-40px_rgba(0,0,0,0.6)]"
       >

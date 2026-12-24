@@ -1,4 +1,13 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import {
   animate,
   motion,
@@ -152,6 +161,63 @@ const camPos = (f: number) => {
   const u = f - i;
   const k = u < DWELL ? 0 : ease((u - DWELL) / (1 - DWELL));
   return i + k;
+};
+
+// Handy/iPad mit neuem Browser (Safari ab iOS 26, Chrome ab 115): Der Flug läuft als scrollgesteuerte Animation direkt
+// auf der Grafikkarte – unabhängig von JavaScript. Das ruckelt nicht, auch wenn das Gerät gerade beschäftigt ist, und
+// Safari muss vergrößerte Stationen nicht bei jedem Bild neu zeichnen (Safari ab 26.4 rechnet das in eigenem Thread).
+// Ältere Browser nutzen weiter die JS-Variante; zum Vergleich erzwingt ?flug=js die JS-Variante.
+type ScrollAnim = { on: boolean; section: RefObject<HTMLElement | null> };
+const ScrollAnimContext = createContext<ScrollAnim>({
+  on: false,
+  section: { current: null },
+});
+const canScrollAnimate = () =>
+  typeof window !== "undefined" &&
+  "ViewTimeline" in window &&
+  typeof Element.prototype.animate === "function";
+// Schlüsselbilder über den ganzen Scrollweg vorab berechnen (c = Kamera-Position wie bei der JS-Variante, p = Fortschritt)
+const sampleFrames = (
+  fn: (c: number, p: number) => Keyframe,
+  steps = 280,
+): Keyframe[] => {
+  const kf: Keyframe[] = [];
+  for (let k = 0; k <= steps; k++) {
+    const p = k / steps;
+    kf.push({ ...fn(camPos(p * (N - 1)), p), offset: p });
+  }
+  return kf;
+};
+const useScrollAnim = (
+  target: RefObject<HTMLElement | null>,
+  build: () => Keyframe[],
+  deps: unknown[] = [],
+) => {
+  const { on, section } = useContext(ScrollAnimContext);
+  useEffect(() => {
+    const el = target.current;
+    const sec = section.current;
+    if (!on || !el || !sec) return;
+    try {
+      const VT = (
+        window as unknown as {
+          ViewTimeline: new (o: object) => AnimationTimeline;
+        }
+      ).ViewTimeline;
+      const anim = el.animate(build(), {
+        timeline: new VT({ subject: sec, axis: "block" }),
+        rangeStart: "contain 0%",
+        rangeEnd: "contain 100%",
+        fill: "both",
+        easing: "linear",
+      } as KeyframeAnimationOptions);
+      return () => anim.cancel();
+    } catch {
+      return;
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [on, ...deps]);
+  return on;
 };
 
 // Kamera bei Fortschritt c (Station-Index mit Nachkommastellen)
@@ -346,7 +412,11 @@ const FitBox = ({ children }: { children: ReactNode }) => {
       const w = el.offsetWidth;
       if (!h || !w) return;
       const scale = Math.min(1, (vh - top - bottom - 8) / h, (vw - 16) / w);
-      setFit((o) => (Math.abs(o.scale - scale) < 0.01 && o.dy === (top - bottom) / 2 ? o : { scale, dy: (top - bottom) / 2 }));
+      setFit((o) =>
+        Math.abs(o.scale - scale) < 0.01 && o.dy === (top - bottom) / 2
+          ? o
+          : { scale, dy: (top - bottom) / 2 },
+      );
     };
     readView();
     measure();
@@ -388,8 +458,12 @@ const SkyLayer = ({
   color: string;
   f: MotionValue<number>;
 }) => {
-  const opacity = useTransform(f, (v) =>
-    i === 0 ? 1 : Math.max(0, Math.min(1, v - (i - 1))),
+  const opAt = (v: number) =>
+    i === 0 ? 1 : Math.max(0, Math.min(1, v - (i - 1)));
+  const opacity = useTransform(f, opAt);
+  const ref = useRef<HTMLDivElement>(null);
+  const sda = useScrollAnim(ref, () =>
+    sampleFrames((c) => ({ opacity: opAt(c) }), 120),
   );
   // ganz verdeckte (darunterliegende) und noch unsichtbare Flächen gar nicht zeichnen
   const visibility = useTransform(f, (v) =>
@@ -397,9 +471,14 @@ const SkyLayer = ({
   );
   return (
     <motion.div
+      ref={ref}
       aria-hidden
       className="absolute inset-0 [will-change:opacity]"
-      style={{ backgroundColor: color, opacity, visibility }}
+      style={{
+        backgroundColor: color,
+        opacity: sda ? undefined : opacity,
+        visibility,
+      }}
     />
   );
 };
@@ -420,7 +499,7 @@ const TouchSlot = ({
   const prev = STATIONS[Math.max(0, idx - 1)];
   const here = STATIONS[idx];
   const dir = idx === 0 ? 0 : Math.sign(here.x - prev.x) || 1; // Seite, aus der die Station kommt
-  const transform = useTransform(f, (v) => {
+  const trAt = (v: number) => {
     const d = v - idx;
     if (d <= 0) {
       const a = Math.min(1, -d);
@@ -431,13 +510,19 @@ const TouchSlot = ({
     }
     const a = Math.min(1, d);
     return `translate3d(${-dir * a * 25}vw, ${a * 6}vh, 0) scale(${1 + 1.3 * a}) perspective(1100px) rotateY(${a * -(dir || 1) * 26}deg) rotateX(${a * 8}deg)`;
-  });
-  const opacity = useTransform(f, (v) => {
+  };
+  const opAt = (v: number) => {
     const d = v - idx;
     if (d > 0) return d < 0.05 ? 1 : Math.max(0, 1 - (d - 0.05) / 0.3);
     const a = -d;
     return a < 0.45 ? 1 : a < 0.9 ? 1 - (a - 0.45) / 0.45 : 0;
-  });
+  };
+  const transform = useTransform(f, trAt);
+  const opacity = useTransform(f, opAt);
+  const ref = useRef<HTMLDivElement>(null);
+  const sda = useScrollAnim(ref, () =>
+    sampleFrames((c) => ({ transform: trAt(c), opacity: opAt(c) })),
+  );
   const visibility = useTransform(f, (v) =>
     v - idx >= 0.36 || idx - v >= 0.9 ? "hidden" : "visible",
   );
@@ -455,10 +540,11 @@ const TouchSlot = ({
   });
   return (
     <motion.div
+      ref={ref}
       className="absolute left-1/2 top-1/2 h-0 w-0 [will-change:transform,opacity]"
       style={{
-        transform,
-        opacity,
+        transform: sda ? undefined : transform,
+        opacity: sda ? undefined : opacity,
         visibility,
         zIndex,
         pointerEvents: active ? "auto" : "none",
@@ -522,21 +608,30 @@ const TouchParticle = ({
   f: MotionValue<number>;
 }) => {
   // Tiefe läuft mit dem Scrollen von hinten (0) nach vorne (1) und beginnt dann wieder hinten
-  const depth = useTransform(f, (v) => (v * 0.9 + p.phase) % 1);
-  const transform = useTransform(depth, (z) => {
+  const dAt = (v: number) => (v * 0.9 + p.phase) % 1;
+  const trAt = (z: number) => {
     const k = 0.15 + z * z * 2.6;
     return `translate3d(${Math.cos(p.ang) * p.rad * 50 * k}vw, ${Math.sin(p.ang) * p.rad * 50 * k}vh, 0) scale(${k})`;
-  });
-  const opacity = useTransform(
-    depth,
-    (z) => (z < 0.15 ? z / 0.15 : z > 0.85 ? (1 - z) / 0.15 : 1) * 0.45,
+  };
+  const opAt = (z: number) =>
+    (z < 0.15 ? z / 0.15 : z > 0.85 ? (1 - z) / 0.15 : 1) * 0.45;
+  const depth = useTransform(f, dAt);
+  const transform = useTransform(depth, trAt);
+  const opacity = useTransform(depth, opAt);
+  const ref = useRef<HTMLSpanElement>(null);
+  const sda = useScrollAnim(ref, () =>
+    sampleFrames(
+      (c) => ({ transform: trAt(dAt(c)), opacity: opAt(dAt(c)) }),
+      900,
+    ),
   );
   return (
     <motion.span
+      ref={ref}
       className="absolute left-0 top-0 block rounded-full [will-change:transform,opacity]"
       style={{
-        transform,
-        opacity,
+        transform: sda ? undefined : transform,
+        opacity: sda ? undefined : opacity,
         width: p.size,
         height: p.size,
         marginLeft: -p.size / 2,
@@ -546,6 +641,45 @@ const TouchParticle = ({
       }}
     />
   );
+};
+
+// Hintergrund-Ebene, die auf Handy/iPad (wenn möglich) per scrollgesteuerter Animation bewegt wird
+const lerpAt = (c: number, vals: number[]) => {
+  const i = Math.max(0, Math.min(N - 2, Math.floor(c)));
+  const u = Math.max(0, Math.min(1, c - i));
+  return vals[i] + (vals[i + 1] - vals[i]) * u;
+};
+const FrameLayer = ({
+  className,
+  style,
+  build,
+}: {
+  className: string;
+  style: Record<string, unknown>;
+  build: () => Keyframe[];
+}) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const sda = useScrollAnim(ref, build);
+  return (
+    <motion.div
+      ref={ref}
+      aria-hidden
+      className={className}
+      style={sda ? undefined : style}
+    />
+  );
+};
+const GLOW_VALS = SKY.map((_, i) => (DARK.has(i) ? 0.06 : 0.9));
+const TEAL_VALS = SKY.map((_, i) => (DARK.has(i) ? 1 : 0));
+const gridFrames = (): Keyframe[] => {
+  // Raster rückt alle 2 % Scrollweg um ein Feld (80 px) weiter – als Sägezahn
+  const kf: Keyframe[] = [];
+  for (let k = 0; k < 50; k++) {
+    kf.push({ transform: "translateY(0px)", offset: k / 50 });
+    kf.push({ transform: "translateY(-80px)", offset: (k + 1) / 50 - 0.0001 });
+  }
+  kf.push({ transform: "translateY(0px)", offset: 1 });
+  return kf;
 };
 
 const StationSlot = ({
@@ -646,13 +780,22 @@ export const WorldJourney = ({ title, subtitle }: Props) => {
     mass: 0.4,
   });
   const [touch, setTouch] = useState(false); // Handy/iPad: Flug ohne echten 3D-Raum (TouchSlot), damit es flüssig bleibt
-  const smooth = springy;
+  // Handy/iPad mit scrollgesteuerten Animationen: Flug folgt direkt dem Finger (iOS-Schwung glättet ohnehin),
+  // dann passen Zustände (sichtbare Station, Animationen in den Stationen) genau zum Bild auf der Grafikkarte
+  const [sda, setSda] = useState(false);
+  const smooth = sda ? scrollYProgress : springy;
   const f = useTransform(smooth, (v) =>
     camPos(Math.max(0, Math.min(1, v)) * (N - 1)),
   );
   const [mobile, setMobile] = useState(false);
   useEffect(() => {
-    setTouch(window.matchMedia("(hover: none), (pointer: coarse)").matches);
+    const isTouch = window.matchMedia(
+      "(hover: none), (pointer: coarse)",
+    ).matches;
+    setTouch(isTouch);
+    setSda(
+      isTouch && canScrollAnimate() && !/[?&]flug=js\b/.test(location.search),
+    );
     const m = window.matchMedia("(max-width: 767px)");
     const on = () => setMobile(m.matches);
     on();
@@ -765,7 +908,11 @@ export const WorldJourney = ({ title, subtitle }: Props) => {
   // Stationsinhalte nur einmal erzeugen: beim Wechsel der aktuellen Station muss so nicht jede Station neu gezeichnet werden
   // (die Bewegungswerte in local[] bleiben immer dieselben Objekte, die Sprache holt sich jede Station selbst)
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const contents = useMemo(() => STATIONS.map((_, i) => content(i)), [title, subtitle]);
+  const scrollAnim = useMemo(() => ({ on: sda, section: ref }), [sda]);
+  const contents = useMemo(
+    () => STATIONS.map((_, i) => content(i)),
+    [title, subtitle],
+  );
 
   if (reduce) {
     return (
@@ -798,70 +945,77 @@ export const WorldJourney = ({ title, subtitle }: Props) => {
           my.set((e.clientY - r.top) / r.height - 0.5);
         }}
       >
-        {/* Himmel: heller Verlauf mit feinem Raster, das sich mitbewegt */}
-        {/* Raumfarben als übereinanderliegende Flächen, die nur ein-/ausgeblendet werden (Deckkraft läuft auf der Grafikkarte,
+        <ScrollAnimContext.Provider value={scrollAnim}>
+          {/* Himmel: heller Verlauf mit feinem Raster, das sich mitbewegt */}
+          {/* Raumfarben als übereinanderliegende Flächen, die nur ein-/ausgeblendet werden (Deckkraft läuft auf der Grafikkarte,
             ein Farbwechsel des Hintergrunds müsste dagegen bei jedem Bild den ganzen Bildschirm neu malen) */}
-        {SKY.map((c, i) => (
-          <SkyLayer key={i} i={i} color={c} f={f} />
-        ))}
-        <motion.div
-          aria-hidden
-          className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_35%,#ffffff_0%,transparent_65%)] [will-change:opacity]"
-          style={{ opacity: glow }}
-        />
-        <motion.div
-          aria-hidden
-          className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_45%,rgba(22,135,139,0.45)_0%,transparent_60%)] [will-change:opacity]"
-          style={{ opacity: tealGlow }}
-        />
-        <div
-          aria-hidden
-          className="absolute inset-x-[-20%] bottom-[-10%] h-[60%] origin-bottom overflow-hidden opacity-60"
-          style={{ transform: "perspective(600px) rotateX(70deg)" }}
-        >
-          <motion.div
-            className="absolute inset-x-0 -top-20 bottom-0 [will-change:transform] [background-image:linear-gradient(#0f7c8622_1px,transparent_1px),linear-gradient(90deg,#0f7c8622_1px,transparent_1px)] [background-size:80px_80px]"
-            style={{ y: gridY }}
+          {SKY.map((c, i) => (
+            <SkyLayer key={i} i={i} color={c} f={f} />
+          ))}
+          <FrameLayer
+            className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_35%,#ffffff_0%,transparent_65%)] [will-change:opacity]"
+            style={{ opacity: glow }}
+            build={() =>
+              sampleFrames((c) => ({ opacity: lerpAt(c, GLOW_VALS) }), 160)
+            }
           />
-        </div>
-
-        {touch ? (
-          <div className="absolute inset-0">
-            <TouchParticles f={f} count={mobile ? 14 : 22} />
-            {STATIONS.map((s, i) => (
-              <TouchSlot key={s.key} idx={i} f={f}>
-                {contents[i]}
-              </TouchSlot>
-            ))}
+          <FrameLayer
+            className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_45%,rgba(22,135,139,0.45)_0%,transparent_60%)] [will-change:opacity]"
+            style={{ opacity: tealGlow }}
+            build={() =>
+              sampleFrames((c) => ({ opacity: lerpAt(c, TEAL_VALS) }), 160)
+            }
+          />
+          <div
+            aria-hidden
+            className="absolute inset-x-[-20%] bottom-[-10%] h-[60%] origin-bottom overflow-hidden opacity-60"
+            style={{ transform: "perspective(600px) rotateX(70deg)" }}
+          >
+            <FrameLayer
+              className="absolute inset-x-0 -top-20 bottom-0 [will-change:transform] [background-image:linear-gradient(#0f7c8622_1px,transparent_1px),linear-gradient(90deg,#0f7c8622_1px,transparent_1px)] [background-size:80px_80px]"
+              style={{ y: gridY }}
+              build={gridFrames}
+            />
           </div>
-        ) : (
-          <>
-            {/* 3D-Welt */}
-            <div
-              className="absolute inset-0"
-              style={{
-                perspective: mobile ? 900 : 1100,
-                perspectiveOrigin: "50% 45%",
-              }}
-            >
-              {/* Teilchen und Route: eine gemeinsame 3D-Ebene hinter den Stationen */}
-              <div className="absolute left-1/2 top-1/2 z-0 h-0 w-0 [transform-style:preserve-3d]">
-                <motion.div
-                  className="absolute left-0 top-0 h-0 w-0 [transform-style:preserve-3d]"
-                  style={{ transform: world }}
-                >
-                  <Track glow />
-                  <Particles count={130} />
-                </motion.div>
-              </div>
+
+          {touch ? (
+            <div className="absolute inset-0">
+              <TouchParticles f={f} count={mobile ? 14 : 22} />
               {STATIONS.map((s, i) => (
-                <StationSlot key={s.key} s={s} idx={i} f={f} cam={world}>
+                <TouchSlot key={s.key} idx={i} f={f}>
                   {contents[i]}
-                </StationSlot>
+                </TouchSlot>
               ))}
             </div>
-          </>
-        )}
+          ) : (
+            <>
+              {/* 3D-Welt */}
+              <div
+                className="absolute inset-0"
+                style={{
+                  perspective: mobile ? 900 : 1100,
+                  perspectiveOrigin: "50% 45%",
+                }}
+              >
+                {/* Teilchen und Route: eine gemeinsame 3D-Ebene hinter den Stationen */}
+                <div className="absolute left-1/2 top-1/2 z-0 h-0 w-0 [transform-style:preserve-3d]">
+                  <motion.div
+                    className="absolute left-0 top-0 h-0 w-0 [transform-style:preserve-3d]"
+                    style={{ transform: world }}
+                  >
+                    <Track glow />
+                    <Particles count={130} />
+                  </motion.div>
+                </div>
+                {STATIONS.map((s, i) => (
+                  <StationSlot key={s.key} s={s} idx={i} f={f} cam={world}>
+                    {contents[i]}
+                  </StationSlot>
+                ))}
+              </div>
+            </>
+          )}
+        </ScrollAnimContext.Provider>
 
         {/* Routen-Anzeige: schmale, feste Leiste mit Punkten – nur die aktuelle Station steht als Schild daneben,
             die anderen erscheinen beim Darüberfahren. So überdeckt sie keine Inhalte und bleibt immer lesbar. */}

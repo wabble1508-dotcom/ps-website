@@ -425,10 +425,12 @@ const TouchSlot = ({
     if (d <= 0) {
       const a = Math.min(1, -d);
       const e = a * a;
-      return `translate3d(${dir * e * 55}vw, ${e * -8}vh, 0) rotate(${dir * a * -5}deg) scale(${1 - 0.62 * a})`;
+      // räumliches Einschwenken wie am Computer: eine flache Ebene mit eigener Perspektive (bleibt eine einzige
+      // Grafik-Ebene, darum auf Handy/iPad ohne Mehraufwand – kein echter 3D-Raum)
+      return `translate3d(${dir * e * 55}vw, ${e * -8}vh, 0) scale(${1 - 0.62 * a}) perspective(1100px) rotateY(${a * (dir || 1) * 34}deg) rotateX(${a * -9}deg)`;
     }
     const a = Math.min(1, d);
-    return `translate3d(${-dir * a * 25}vw, ${a * 6}vh, 0) scale(${1 + 1.3 * a})`;
+    return `translate3d(${-dir * a * 25}vw, ${a * 6}vh, 0) scale(${1 + 1.3 * a}) perspective(1100px) rotateY(${a * -(dir || 1) * 26}deg) rotateX(${a * 8}deg)`;
   });
   const opacity = useTransform(f, (v) => {
     const d = v - idx;

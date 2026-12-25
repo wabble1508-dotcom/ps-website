@@ -584,23 +584,44 @@ const TouchStage = ({
         last = c;
         setCur(c);
       }
-      // Abläufe in den Stationen folgen dem Finger: Fortschritt t aus der Scrollposition (wie am Computer).
+      // Abläufe in den Stationen folgen dem Finger: Ziel-Fortschritt aus der Scrollposition (wie am Computer).
       // Station i hat den Scrollweg (i-1)…(i+1) Schritte; t läuft, während sie steht (26–70 % davon).
       const S = (unit * TOUCH_STEP) / 100;
-      for (let i = Math.max(1, c - 1); i <= Math.min(N - 1, c + 1); i++) {
+      for (let i = 1; i < N; i++) {
         const q = (y - (i - 1) * S) / (2 * S);
-        const v = Math.max(0, Math.min(1, (q - 0.26) / 0.44));
-        if (ts[i].get() !== v) ts[i].set(v);
+        target[i] = Math.max(0, Math.min(1, (q - 0.26) / 0.44));
       }
+      kick();
     };
+    // Weich nachführen statt springen: Scroll-Ereignisse kommen auf dem iPhone unregelmäßig, das iPhone selbst scrollt
+    // aber gleichmäßig – direkt gesetzt würden die Teile in den Stationen „zappeln“. So gleiten sie zeitbasiert
+    // (Halbwertszeit ~45 ms) zum Ziel; nur Stationen in der Nähe werden bewegt.
+    const target = STATIONS.map(() => 0);
     let raf = 0;
-    const onScrollRaf = () => {
-      if (!raf)
-        raf = requestAnimationFrame(() => {
-          raf = 0;
-          onScroll();
-        });
+    let prev = 0;
+    const step = (now: number) => {
+      const dt = prev ? Math.min(64, now - prev) : 16;
+      prev = now;
+      const k = 1 - Math.pow(0.5, dt / 45);
+      let moving = false;
+      for (let i = 1; i < N; i++) {
+        const v = ts[i].get();
+        const d = target[i] - v;
+        if (d === 0) continue;
+        if (Math.abs(i - last) > 1 || Math.abs(d) < 0.0015)
+          ts[i].set(target[i]);
+        else {
+          ts[i].set(v + d * k);
+          moving = true;
+        }
+      }
+      raf = moving ? requestAnimationFrame(step) : 0;
+      if (!moving) prev = 0;
     };
+    const kick = () => {
+      if (!raf) raf = requestAnimationFrame(step);
+    };
+    const onScrollRaf = onScroll;
     onScroll();
     window.addEventListener("scroll", onScrollRaf, { passive: true });
     return () => {

@@ -410,9 +410,11 @@ const SkyLayer = ({
 };
 
 // Handy/iPad: ganz normales Scrollen (macht das iPhone selbst, ohne dass die Seite mitrechnen muss – deshalb flüssig).
-// Jede Station ist ein eigener Bildschirm; kommt sie ins Bild, schwenkt sie räumlich aus der Tiefe ein (CSS-Übergang,
-// läuft in Safari auf der Grafikkarte) und ihre Abläufe (t von 0 bis 1) spielen von selbst ab.
+// Jede Station ist eine Bühne: Sie bleibt beim Scrollen kurz stehen (sticky). Erreicht sie die Bildschirmmitte, schwenkt
+// sie räumlich aus der Tiefe ein und ihre Abläufe (t von 0 bis 1) spielen von selbst ab; beim Weiterscrollen fliegt sie
+// groß nach vorne weg. Alles als CSS-Übergang, den Safari selbst abspielt – beim Scrollen wird nichts berechnet.
 // (Alle Varianten, bei denen JavaScript beim Scrollen jedes Bild berechnet, haben auf iPhone/iPad geruckelt.)
+type Pos = "ahead" | "here" | "past";
 const TouchSection = ({
   idx,
   t,
@@ -425,36 +427,38 @@ const TouchSection = ({
   children: ReactNode;
 }) => {
   const ref = useRef<HTMLElement>(null);
-  const [shown, setShown] = useState(idx === 0);
-  const [live, setLive] = useState(idx === 0);
+  const [pos, setPos] = useState<Pos>(idx === 0 ? "here" : "ahead");
   const [near, setNear] = useState(idx <= 1);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
     let anim: ReturnType<typeof animate> | undefined;
-    // im Voraus aufbauen, wenn die Station noch einen Bildschirm entfernt ist
+    // Problem-Station endet beim vollen Durcheinander (danach würden die Zettel verschwinden)
+    const end = STATIONS[idx].key === "problem" ? 0.5 : 1;
+    // im Voraus aufbauen, wenn die Station noch gut einen Bildschirm entfernt ist
     const pre = new IntersectionObserver(
       ([e]) => e.isIntersecting && setNear(true),
-      { rootMargin: "120% 0px 120% 0px" },
+      { rootMargin: "150% 0px 150% 0px" },
     );
+    // „dran“ ist die Station, solange sie die Bildschirmmitte überdeckt
     const io = new IntersectionObserver(
       ([e]) => {
-        setLive(e.isIntersecting);
-        if (e.intersectionRatio >= 0.3) {
-          setShown(true);
-          // Problem-Station endet beim vollen Durcheinander (danach würden die Zettel verschwinden)
-          const end = STATIONS[idx].key === "problem" ? 0.5 : 1;
+        if (e.isIntersecting) {
+          setNear(true);
+          setPos("here");
           if (!anim && t.get() < end)
             anim = animate(t, end, { duration: end * 3.2, ease: "linear" });
-        } else if (!e.isIntersecting && idx > 0) {
-          // ganz aus dem Bild: zurücksetzen, damit sie beim nächsten Mal wieder einschwenkt
+        } else if (e.boundingClientRect.top < 0) {
+          setPos("past");
+        } else if (idx > 0) {
+          // wieder unter der Mitte (zurückgescrollt): zurücksetzen, damit sie beim nächsten Mal erneut einschwenkt
+          setPos("ahead");
           anim?.stop();
           anim = undefined;
           t.set(0);
-          setShown(false);
         }
       },
-      { threshold: [0, 0.3] },
+      { rootMargin: "-48% 0px -48% 0px" },
     );
     pre.observe(el);
     io.observe(el);
@@ -466,35 +470,43 @@ const TouchSection = ({
   }, [idx, t]);
   const prev = STATIONS[Math.max(0, idx - 1)];
   const dir = idx === 0 ? 1 : Math.sign(STATIONS[idx].x - prev.x) || 1; // Seite, aus der die Station kommt
+  const pose =
+    pos === "here"
+      ? "translate3d(0,0,0) scale(1) perspective(1100px) rotateY(0deg) rotateX(0deg)"
+      : pos === "ahead"
+        ? `translate3d(${dir * 45}vw, 6vh, 0) scale(0.5) perspective(1100px) rotateY(${dir * 38}deg) rotateX(-10deg)`
+        : `translate3d(${-dir * 18}vw, -4vh, 0) scale(1.7) perspective(1100px) rotateY(${-dir * 24}deg) rotateX(8deg)`;
   return (
     <section
       ref={ref}
-      className="relative h-[100svh] overflow-hidden"
+      className="relative h-[165svh]"
       style={{ backgroundColor: SKY[idx] }}
     >
-      <div
-        aria-hidden
-        className={`absolute inset-0 ${DARK.has(idx) ? "bg-[radial-gradient(ellipse_at_50%_45%,rgba(22,135,139,0.45)_0%,transparent_60%)]" : "bg-[radial-gradient(ellipse_at_50%_35%,rgba(255,255,255,0.9)_0%,transparent_65%)]"}`}
-      />
-      {live && <TouchParticles count={count} />}
-      <div
-        className="absolute left-1/2 top-1/2 h-0 w-0 [will-change:transform,opacity]"
-        style={{
-          transform: shown
-            ? "translate3d(0,0,0) scale(1) perspective(1100px) rotateY(0deg) rotateX(0deg)"
-            : `translate3d(${dir * 40}vw, 5vh, 0) scale(0.55) perspective(1100px) rotateY(${dir * 34}deg) rotateX(-9deg)`,
-          opacity: shown ? 1 : 0,
-          transition: shown
-            ? "transform 1s cubic-bezier(0.16,1,0.3,1), opacity 0.5s ease-out"
-            : "none",
-        }}
-      >
-        <div className="absolute left-0 top-0">
-          {near && (
-            <LiveContext.Provider value={live}>
-              <FitBox>{children}</FitBox>
-            </LiveContext.Provider>
-          )}
+      <div className="sticky top-0 h-[100svh] overflow-hidden">
+        <div
+          aria-hidden
+          className={`absolute inset-0 ${DARK.has(idx) ? "bg-[radial-gradient(ellipse_at_50%_45%,rgba(22,135,139,0.45)_0%,transparent_60%)]" : "bg-[radial-gradient(ellipse_at_50%_35%,rgba(255,255,255,0.9)_0%,transparent_65%)]"}`}
+        />
+        {pos === "here" && <TouchParticles count={count} />}
+        <div
+          className="absolute left-1/2 top-1/2 h-0 w-0 [will-change:transform,opacity]"
+          style={{
+            transform: pose,
+            opacity: pos === "here" ? 1 : 0,
+            transition:
+              pos === "here"
+                ? "transform 1.15s cubic-bezier(0.16,1,0.3,1), opacity 0.55s ease-out"
+                : "transform 0.8s cubic-bezier(0.5,0,0.75,0.3), opacity 0.6s ease-in",
+          }}
+          aria-hidden={pos !== "here"}
+        >
+          <div className="absolute left-0 top-0">
+            {near && (
+              <LiveContext.Provider value={pos === "here"}>
+                <FitBox>{children}</FitBox>
+              </LiveContext.Provider>
+            )}
+          </div>
         </div>
       </div>
     </section>

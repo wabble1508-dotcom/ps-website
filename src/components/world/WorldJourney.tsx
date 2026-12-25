@@ -425,15 +425,15 @@ const SCRUB = (() => {
   if (q === "0") return false;
   if (q === "1") return true;
   if (!window.CSS?.supports?.("animation-timeline: view()")) return false;
+  // Achtung: Safari ab iOS 26 meldet im User-Agent eine eingefrorene alte iOS-Version („OS 18_6“). Maßgeblich ist
+  // daher die Safari-Version („Version/26.4“). Apps ohne diese Angabe (Chrome auf dem iPhone, Instagram-Browser)
+  // nutzen dieselbe WebKit-Engine – dort reicht, dass sie scrollgesteuerte Animationen überhaupt kann.
   const ua = navigator.userAgent;
-  const ios = ua.match(/(?:iPhone|iPad|iPod).* OS (\d+)_(\d+)/);
-  const macTouch = /Macintosh/.test(ua) && navigator.maxTouchPoints > 1; // iPad im Desktop-Modus
-  const v = ios
-    ? [+ios[1], +ios[2]]
-    : macTouch
-      ? (ua.match(/Version\/(\d+)\.(\d+)/) || []).slice(1).map(Number)
-      : null;
-  if (v) return v[0] > 26 || (v[0] === 26 && v[1] >= 4);
+  const apple =
+    /iPhone|iPad|iPod/.test(ua) ||
+    (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const ver = ua.match(/Version\/(\d+)\.(\d+)/);
+  if (apple && ver) return +ver[1] > 26 || (+ver[1] === 26 && +ver[2] >= 4);
   return true;
 })();
 const TouchSection = ({
@@ -514,10 +514,11 @@ const TouchSection = ({
           style={{
             transform: pose,
             opacity: pos === "here" ? 1 : 0,
+            visibility: pos === "here" ? "visible" : "hidden",
             transition:
               pos === "here"
-                ? "transform 1.15s cubic-bezier(0.16,1,0.3,1), opacity 0.55s ease-out"
-                : "transform 0.8s cubic-bezier(0.5,0,0.75,0.3), opacity 0.6s ease-in",
+                ? "transform 1.15s cubic-bezier(0.16,1,0.3,1), opacity 0.55s ease-out, visibility 0s"
+                : "transform 0.8s cubic-bezier(0.5,0,0.75,0.3), opacity 0.6s ease-in, visibility 0s linear 0.8s",
           }}
           aria-hidden={pos !== "here"}
         >

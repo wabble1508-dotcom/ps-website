@@ -120,6 +120,66 @@ All colors MUST be HSL.
    sonst muss bei jeder Bewegung die ganze Station neu gezeichnet werden (bremst Handy/iPad) */
 [data-wc] { will-change: transform; }
 
+/* Handy/iPad (wo der Browser es im eigenen Grafik-Thread kann, siehe SCRUB in WorldJourney): feste Bühne, die Stationen
+   folgen dem Finger vor und zurück. Zeitachse = Weg durch die Reise (.ps-reise), jede Station bekommt per animation-range
+   ihren Abschnitt (zwei Schritte): 0–40 % aus der Tiefe einschwenken, 40–60 % stehen, 60–100 % groß vorbeifliegen. */
+@supports (animation-timeline: view()) {
+  .ps-reise { view-timeline-name: --ps-reise; view-timeline-axis: block; }
+  .ps-reise .ps-st, .ps-reise .ps-sky { animation-timeline: --ps-reise; animation-duration: auto; animation-fill-mode: both; animation-timing-function: linear; }
+  .ps-reise .ps-sky { animation-name: ps-sky; }
+  .ps-reise .ps-st-a-r { animation-name: ps-st-a-r; }
+  .ps-reise .ps-st-f-r { animation-name: ps-st-f-r; }
+  .ps-reise .ps-st-z-r { animation-name: ps-st-z-r; }
+  .ps-reise .ps-st-a-l { animation-name: ps-st-a-l; }
+  .ps-reise .ps-st-f-l { animation-name: ps-st-f-l; }
+  .ps-reise .ps-st-z-l { animation-name: ps-st-z-l; }
+}
+@keyframes ps-sky { 0% { opacity: 0; } 40%, 100% { opacity: 1; } }
+@keyframes ps-st-a-r {
+  0% { transform: translate3d(45vw, 6vh, 0) scale(0.45) perspective(1100px) rotateY(38deg) rotateX(-10deg); opacity: 0; animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1); }
+  22% { opacity: 0; }
+  32% { opacity: 1; }
+  40%, 60% { transform: translate3d(0, 0, 0) scale(1) perspective(1100px) rotateY(0deg) rotateX(0deg); opacity: 1; }
+  60% { animation-timing-function: cubic-bezier(0.4, 0, 0.7, 0.7); }
+  63% { opacity: 1; }
+  75% { opacity: 0; }
+  82%, 100% { transform: translate3d(-20vw, 5vh, 0) scale(2.1) perspective(1100px) rotateY(-24deg) rotateX(8deg); opacity: 0; }
+}
+@keyframes ps-st-f-r {
+  0%, 20% { transform: translate3d(0, 0, 0) scale(1) perspective(1100px) rotateY(0deg) rotateX(0deg); opacity: 1; animation-timing-function: cubic-bezier(0.4, 0, 0.7, 0.7); }
+  26% { opacity: 1; }
+  50% { opacity: 0; }
+  64%, 100% { transform: translate3d(-20vw, 5vh, 0) scale(2.1) perspective(1100px) rotateY(-24deg) rotateX(8deg); opacity: 0; }
+}
+@keyframes ps-st-z-r {
+  0% { transform: translate3d(45vw, 6vh, 0) scale(0.45) perspective(1100px) rotateY(38deg) rotateX(-10deg); opacity: 0; animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1); }
+  22% { opacity: 0; }
+  32% { opacity: 1; }
+  40%, 100% { transform: translate3d(0, 0, 0) scale(1) perspective(1100px) rotateY(0deg) rotateX(0deg); opacity: 1; }
+}
+@keyframes ps-st-a-l {
+  0% { transform: translate3d(-45vw, 6vh, 0) scale(0.45) perspective(1100px) rotateY(-38deg) rotateX(-10deg); opacity: 0; animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1); }
+  22% { opacity: 0; }
+  32% { opacity: 1; }
+  40%, 60% { transform: translate3d(0, 0, 0) scale(1) perspective(1100px) rotateY(0deg) rotateX(0deg); opacity: 1; }
+  60% { animation-timing-function: cubic-bezier(0.4, 0, 0.7, 0.7); }
+  63% { opacity: 1; }
+  75% { opacity: 0; }
+  82%, 100% { transform: translate3d(20vw, 5vh, 0) scale(2.1) perspective(1100px) rotateY(24deg) rotateX(8deg); opacity: 0; }
+}
+@keyframes ps-st-f-l {
+  0%, 20% { transform: translate3d(0, 0, 0) scale(1) perspective(1100px) rotateY(0deg) rotateX(0deg); opacity: 1; animation-timing-function: cubic-bezier(0.4, 0, 0.7, 0.7); }
+  26% { opacity: 1; }
+  50% { opacity: 0; }
+  64%, 100% { transform: translate3d(20vw, 5vh, 0) scale(2.1) perspective(1100px) rotateY(24deg) rotateX(8deg); opacity: 0; }
+}
+@keyframes ps-st-z-l {
+  0% { transform: translate3d(-45vw, 6vh, 0) scale(0.45) perspective(1100px) rotateY(-38deg) rotateX(-10deg); opacity: 0; animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1); }
+  22% { opacity: 0; }
+  32% { opacity: 1; }
+  40%, 100% { transform: translate3d(0, 0, 0) scale(1) perspective(1100px) rotateY(0deg) rotateX(0deg); opacity: 1; }
+}
+
 /* Dauer-Bewegungen der Startseiten-Stationen als CSS-Animationen: Safari spielt sie selbst ab (kein JavaScript pro Bild,
    kein Neuzeichnen der Station). Pausiert, solange die Station nicht sichtbar ist (animationPlayState im Code). */
 .ps-a-bob { animation: ps-bob 1.8s ease-in-out infinite; }

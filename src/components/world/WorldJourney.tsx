@@ -415,6 +415,27 @@ const SkyLayer = ({
 // groß nach vorne weg. Alles als CSS-Übergang, den Safari selbst abspielt – beim Scrollen wird nichts berechnet.
 // (Alle Varianten, bei denen JavaScript beim Scrollen jedes Bild berechnet, haben auf iPhone/iPad geruckelt.)
 type Pos = "ahead" | "here" | "past";
+// Folgt die Bewegung direkt dem Finger (vor und zurück)? Nur wo der Browser scrollgesteuerte CSS-Animationen selbst in
+// einem eigenen Grafik-Thread abspielt: Safari ab iOS 26.4 und Chrome/Android. Sonst die Variante mit Übergängen.
+// Nur 5 Schlüsselbilder pro Station, rein in CSS (`.ps-tsec` in index.css) – kein JavaScript beim Scrollen.
+// Zum Testen: ?scrub=1 erzwingt, ?scrub=0 schaltet ab.
+const SCRUB = (() => {
+  if (typeof window === "undefined") return false;
+  const q = new URLSearchParams(location.search).get("scrub");
+  if (q === "0") return false;
+  if (q === "1") return true;
+  if (!window.CSS?.supports?.("animation-timeline: view()")) return false;
+  const ua = navigator.userAgent;
+  const ios = ua.match(/(?:iPhone|iPad|iPod).* OS (\d+)_(\d+)/);
+  const macTouch = /Macintosh/.test(ua) && navigator.maxTouchPoints > 1; // iPad im Desktop-Modus
+  const v = ios
+    ? [+ios[1], +ios[2]]
+    : macTouch
+      ? (ua.match(/Version\/(\d+)\.(\d+)/) || []).slice(1).map(Number)
+      : null;
+  if (v) return v[0] > 26 || (v[0] === 26 && v[1] >= 4);
+  return true;
+})();
 const TouchSection = ({
   idx,
   t,
@@ -510,6 +531,136 @@ const TouchSection = ({
         </div>
       </div>
     </section>
+  );
+};
+
+// Handy/iPad mit scrollgesteuerten CSS-Animationen (SCRUB): eine feste Bühne wie am Computer. Jede Station hat ihren
+// Abschnitt des Scrollwegs (TOUCH_STEP svh): sie kommt klein und gedreht aus der Tiefe, schwenkt ein, steht kurz und fliegt
+// groß nach vorne weg, während die nächste schon einschwenkt – vor und zurück, direkt am Finger. Die Bewegung selbst ist
+// reines CSS (`.ps-st-*` in index.css) und läuft im Grafik-Thread des Browsers; JavaScript merkt sich beim Scrollen nur,
+// welche Station gerade dran ist (für Abläufe, Klickbarkeit und Vorab-Aufbau).
+const TOUCH_STEP = 110;
+const TouchStage = ({
+  ts,
+  contents,
+  count,
+  stageRef,
+}: {
+  ts: MotionValue<number>[];
+  contents: ReactNode[];
+  count: number;
+  stageRef: React.RefObject<HTMLDivElement | null>;
+}) => {
+  const [cur, setCur] = useState(0);
+  const [mounted, setMounted] = useState(() => STATIONS.map((_, i) => i <= 1));
+  useEffect(() => {
+    const box = stageRef.current;
+    if (!box) return;
+    let last = -1;
+    const onScroll = () => {
+      const unit =
+        (box.firstElementChild as HTMLElement | null)?.offsetHeight ||
+        innerHeight;
+      const y = -box.getBoundingClientRect().top;
+      const c = Math.max(
+        0,
+        Math.min(N - 1, Math.round(y / ((unit * TOUCH_STEP) / 100))),
+      );
+      if (c !== last) {
+        last = c;
+        setCur(c);
+      }
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [stageRef]);
+  // aktuelle und benachbarte Stationen aufbauen (bleiben danach eingehängt), alle anderen nach dem Laden nach und nach
+  useEffect(() => {
+    setMounted((m) =>
+      m.every((v, i) => v || Math.abs(i - cur) > 2)
+        ? m
+        : m.map((v, i) => v || Math.abs(i - cur) <= 2),
+    );
+  }, [cur]);
+  useEffect(() => {
+    const ids = STATIONS.map((_, i) =>
+      window.setTimeout(
+        () => setMounted((m) => (m[i] ? m : m.map((v, k) => v || k === i))),
+        3000 + i * 450,
+      ),
+    );
+    return () => ids.forEach((id) => window.clearTimeout(id));
+  }, []);
+  // Abläufe in der aktuellen Station starten, entfernte zurücksetzen
+  useEffect(() => {
+    const end = STATIONS[cur].key === "problem" ? 0.5 : 1;
+    const a =
+      ts[cur].get() < end
+        ? animate(ts[cur], end, { duration: end * 3.2, ease: "linear" })
+        : undefined;
+    ts.forEach((t, i) => Math.abs(i - cur) > 1 && t.set(0));
+    return () => a?.stop();
+  }, [cur, ts]);
+  return (
+    <div
+      ref={stageRef}
+      className="ps-reise relative"
+      style={{ height: `calc(${(N - 1) * TOUCH_STEP}svh + 100svh)` }}
+    >
+      <div className="sticky top-0 h-[100svh] overflow-hidden">
+        {SKY.map((c, i) => (
+          <div
+            key={i}
+            aria-hidden
+            className={`absolute inset-0 ${i > 0 ? "ps-sky" : ""}`}
+            style={{
+              backgroundColor: c,
+              animationRange:
+                i > 0
+                  ? `contain ${(i - 1) * TOUCH_STEP}svh contain ${(i + 1) * TOUCH_STEP}svh`
+                  : undefined,
+              // verdeckte und noch unsichtbare Farbflächen gar nicht zeichnen
+              visibility: i < cur - 1 || i > cur + 1 ? "hidden" : "visible",
+            }}
+          >
+            <div
+              className={`absolute inset-0 ${DARK.has(i) ? "bg-[radial-gradient(ellipse_at_50%_45%,rgba(22,135,139,0.45)_0%,transparent_60%)]" : "bg-[radial-gradient(ellipse_at_50%_35%,rgba(255,255,255,0.9)_0%,transparent_65%)]"}`}
+            />
+          </div>
+        ))}
+        <TouchParticles count={count} />
+        {STATIONS.map((st, i) => {
+          const prev = STATIONS[Math.max(0, i - 1)];
+          const dir = i === 0 ? 1 : Math.sign(st.x - prev.x) || 1;
+          const kind = i === 0 ? "f" : i === N - 1 ? "z" : "a";
+          const from = i === 0 ? 0 : (i - 1) * TOUCH_STEP;
+          const to = i === 0 ? TOUCH_STEP : (i + 1) * TOUCH_STEP;
+          const active = i === cur;
+          return (
+            <div
+              key={st.key}
+              className={`ps-st ps-st-${kind}-${dir < 0 ? "l" : "r"} absolute left-1/2 top-1/2 h-0 w-0 [will-change:transform,opacity]`}
+              style={{
+                animationRange: `contain ${from}svh contain ${to}svh`,
+                zIndex: i < cur ? 60 : 50 - Math.abs(i - cur),
+                visibility: Math.abs(i - cur) > 1 ? "hidden" : "visible",
+                pointerEvents: active ? "auto" : "none",
+              }}
+              aria-hidden={!active}
+            >
+              <div className="absolute left-0 top-0">
+                {mounted[i] && (
+                  <LiveContext.Provider value={active}>
+                    <FitBox>{contents[i]}</FitBox>
+                  </LiveContext.Provider>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
   );
 };
 
@@ -819,6 +970,19 @@ export const WorldJourney = ({ title, subtitle }: Props) => {
     () => STATIONS.map((_, i) => content(i)),
     [title, subtitle],
   );
+
+  if (touch && !reduce && SCRUB) {
+    return (
+      <div id="reise">
+        <TouchStage
+          ts={touchT}
+          contents={touchContents}
+          count={mobile ? 10 : 14}
+          stageRef={ref}
+        />
+      </div>
+    );
+  }
 
   if (touch && !reduce) {
     return (

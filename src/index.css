@@ -183,6 +183,9 @@ All colors MUST be HSL.
 /* Dauer-Bewegungen der Startseiten-Stationen als CSS-Animationen: Safari spielt sie selbst ab (kein JavaScript pro Bild,
    kein Neuzeichnen der Station). Pausiert, solange die Station nicht sichtbar ist (animationPlayState im Code). */
 .ps-a-bob { animation: ps-bob 1.8s ease-in-out infinite; }
+/* Handy/iPad: Problem-Zettel kreisen langsam im Raum (am Computer dreht sie das Scrollen) */
+@keyframes ps-sway { 0% { transform: rotateY(-22deg) rotateX(4deg); } 100% { transform: rotateY(22deg) rotateX(-4deg); } }
+@media (hover: none), (pointer: coarse) { .ps-a-sway { animation: ps-sway 5s ease-in-out infinite alternate; } }
 @keyframes ps-bob { 50% { transform: translateY(6px); } }
 .ps-a-ring { animation: ps-ring 1.2s linear infinite; }
 @keyframes ps-ring { 0%, 50%, 100% { transform: rotate(0deg); } 12.5% { transform: rotate(-14deg); } 25% { transform: rotate(14deg); } 37.5% { transform: rotate(-10deg); } }
@@ -212,7 +215,7 @@ All colors MUST be HSL.
   50% { transform: perspective(1000px) rotateY(-3deg) rotateX(1deg); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ps-a-bob, .ps-a-ring, .ps-a-pulse, .ps-a-wobble, .ps-a-blink, .ps-a-float, .ps-a-swing-l, .ps-a-swing-r, .ps-a-stamp, .ps-a-hand, .ps-a-card { animation: none; }
+  .ps-a-bob, .ps-a-sway, .ps-a-ring, .ps-a-pulse, .ps-a-wobble, .ps-a-blink, .ps-a-float, .ps-a-swing-l, .ps-a-swing-r, .ps-a-stamp, .ps-a-hand, .ps-a-card { animation: none; }
 }
 
 .glass {

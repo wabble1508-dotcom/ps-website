@@ -301,7 +301,8 @@ export const ProblemStation = ({ t }: SP) => {
           </div>
         </div>
       </div>
-      <motion.div data-wc className="relative mt-4 h-44 origin-top-left scale-[0.72] lg:mt-0 sm:h-[400px] sm:scale-[0.85] lg:h-[440px] lg:scale-100" style={{ opacity: calm, perspective: 900 }}>
+      <motion.div data-wc className="relative mt-4 h-52 origin-top-left scale-[0.8] lg:mt-0 sm:h-[400px] sm:scale-[0.85] lg:h-[440px] lg:scale-100" style={{ opacity: calm, perspective: 900 }}>
+        <div data-wc className="ps-a-sway absolute inset-0 [transform-style:preserve-3d]" style={{ animationPlayState: live ? "running" : "paused" }}>
         <motion.div data-wc className="absolute inset-0 [transform-style:preserve-3d]" style={{ rotateY: spinY, rotateX: 10 }}>
           {CHAOS.map((c, i) => (
             <motion.div data-wc
@@ -320,6 +321,7 @@ export const ProblemStation = ({ t }: SP) => {
             </motion.div>
           ))}
         </motion.div>
+        </div>
       </motion.div>
     </div>
   );
@@ -340,9 +342,10 @@ export const SolutionStation = ({ t }: SP) => {
         <H>{pick({ de: "Website, App und Software – aus einer Hand", en: "Website, app and software – from one source", tr: "Web sitesi, uygulama ve yazılım – tek elden" })}</H>
       </div>
       {/* Handy: alle drei Leistungen als kompakte Karten untereinander */}
-      <div className="space-y-3 sm:hidden">
-        {cards.map((c) => (
-          <Link key={c.to} to={c.to} className={`block rounded-[22px] bg-gradient-to-br ${c.tone} p-[3px] shadow-[0_24px_50px_-30px_rgba(11,31,42,0.6)]`}>
+      <div className="space-y-3 sm:hidden [transform-style:preserve-3d]" style={{ perspective: 900 }}>
+        {cards.map((c, i) => (
+          <PhoneFanCard key={c.to} i={i} t={t}>
+          <Link to={c.to} className={`block rounded-[22px] bg-gradient-to-br ${c.tone} p-[3px] shadow-[0_24px_50px_-30px_rgba(11,31,42,0.6)]`}>
             <div className="flex items-center gap-3 rounded-[19px] bg-white p-3">
               <div className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br ${c.tone}`}>
                 <c.icon className="h-8 w-8 text-white" strokeWidth={2.2} />
@@ -356,6 +359,7 @@ export const SolutionStation = ({ t }: SP) => {
               </div>
             </div>
           </Link>
+          </PhoneFanCard>
         ))}
       </div>
       <div className="hidden gap-5 sm:grid sm:grid-cols-3 [transform-style:preserve-3d]" style={{ perspective: 1400 }}>
@@ -378,6 +382,22 @@ export const SolutionStation = ({ t }: SP) => {
         ))}
       </div>
     </div>
+  );
+};
+
+// Handy: die drei Leistungen liegen zuerst als Stapel in der Mitte und fächern dann räumlich untereinander auf
+const PhoneFanCard = ({ i, t, children }: { i: number; t: MotionValue<number>; children: ReactNode }) => {
+  const p = useTransform(t, [0.04 + i * 0.07, 0.38 + i * 0.07], [0, 1]);
+  const e = useTransform(p, (v) => 1 - Math.pow(1 - v, 3));
+  const y = useTransform(e, (v) => (1 - v) * (1 - i) * 104);
+  const rotateZ = useTransform(e, (v) => (1 - v) * (i - 1) * 9);
+  const rotateY = useTransform(e, (v) => (1 - v) * (i - 1) * -32);
+  const rotateX = useTransform(e, (v) => (1 - v) * 28);
+  const z = useTransform(e, (v) => (1 - v) * (-60 - i * 50));
+  return (
+    <motion.div data-wc className="relative" style={{ y, rotateZ, rotateY, rotateX, z, zIndex: 3 - i }}>
+      {children}
+    </motion.div>
   );
 };
 
@@ -438,8 +458,8 @@ export const AppStation = ({ t }: SP) => {
         </ol>
         <p className="mt-5 text-sm font-medium text-[#bff3f6]">{pick({ de: "Auf Wunsch auch für Android.", en: "Android too, on request.", tr: "İsterseniz Android için de." })}</p>
       </div>
-      <div className="order-1 flex h-[228px] justify-center sm:h-[330px] lg:order-2 lg:h-auto">
-      <div className="origin-top scale-[0.44] sm:scale-[0.64] lg:scale-100" style={{ perspective: 1200 }}>
+      <div className="order-1 flex h-[275px] justify-center sm:h-[330px] lg:order-2 lg:h-auto">
+      <div className="origin-top scale-[0.53] sm:scale-[0.64] lg:scale-100" style={{ perspective: 1200 }}>
         <Phone3D width={250} rotateY={rotY} rotateX={6}>
           <AnimatePresence mode="popLayout" initial={false}>
             <motion.div data-wc key={Math.min(step, 3)} initial={{ opacity: 0, scale: 1.05 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }} className="absolute inset-0">

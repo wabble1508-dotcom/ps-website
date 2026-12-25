@@ -455,7 +455,7 @@ const TouchSection = ({
     if (!el) return;
     let anim: ReturnType<typeof animate> | undefined;
     // Problem-Station endet beim vollen Durcheinander (danach würden die Zettel verschwinden)
-    const end = STATIONS[idx].key === "problem" ? 0.5 : 1;
+    const { end, dur } = touchRun(idx);
     // im Voraus aufbauen, wenn die Station noch gut einen Bildschirm entfernt ist
     const pre = new IntersectionObserver(
       ([e]) => e.isIntersecting && setNear(true),
@@ -468,7 +468,7 @@ const TouchSection = ({
           setNear(true);
           setPos("here");
           if (!anim && t.get() < end)
-            anim = animate(t, end, { duration: end * 3.2, ease: "linear" });
+            anim = animate(t, end, { duration: dur, ease: "linear" });
         } else if (e.boundingClientRect.top < 0) {
           setPos("past");
         } else if (idx > 0) {
@@ -541,6 +541,16 @@ const TouchSection = ({
 // reines CSS (`.ps-st-*` in index.css) und läuft im Grafik-Thread des Browsers; JavaScript merkt sich beim Scrollen nur,
 // welche Station gerade dran ist (für Abläufe, Klickbarkeit und Vorab-Aufbau).
 const TOUCH_STEP = 110;
+// Wie weit (end) und wie lange (Sekunden) der Ablauf einer Station auf Handy/iPad läuft – lang genug, dass man jeden
+// Schritt sieht (am Computer bestimmt das Scrollen das Tempo). Problem endet beim vollen Durcheinander.
+const touchRun = (i: number) => {
+  const k = STATIONS[i].key;
+  if (k === "problem") return { end: 0.5, dur: 3.5 };
+  if (k === "loesung") return { end: 1, dur: 3 };
+  if (k === "app") return { end: 1, dur: 10 };
+  if (k === "google") return { end: 1, dur: 7 };
+  return { end: 1, dur: 3.2 };
+};
 const TouchStage = ({
   ts,
   contents,
@@ -593,15 +603,13 @@ const TouchStage = ({
     );
     return () => ids.forEach((id) => window.clearTimeout(id));
   }, []);
-  // Abläufe in der aktuellen Station starten, entfernte zurücksetzen
+  // Ablauf der Station, die gerade dran ist, jedes Mal von vorn abspielen (vorwärts wie rückwärts gescrollt).
+  // Beim Wechsel ist die neue Station gerade erst eingeblendet bzw. die alte schon fast weg – kein sichtbarer Sprung.
   useEffect(() => {
-    const end = STATIONS[cur].key === "problem" ? 0.5 : 1;
-    const a =
-      ts[cur].get() < end
-        ? animate(ts[cur], end, { duration: end * 3.2, ease: "linear" })
-        : undefined;
-    ts.forEach((t, i) => Math.abs(i - cur) > 1 && t.set(0));
-    return () => a?.stop();
+    const { end, dur } = touchRun(cur);
+    ts[cur].set(0);
+    const a = animate(ts[cur], end, { duration: dur, ease: "linear" });
+    return () => a.stop();
   }, [cur, ts]);
   return (
     <div

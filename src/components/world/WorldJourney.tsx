@@ -540,7 +540,7 @@ const TouchSection = ({
 // groß nach vorne weg, während die nächste schon einschwenkt – vor und zurück, direkt am Finger. Die Bewegung selbst ist
 // reines CSS (`.ps-st-*` in index.css) und läuft im Grafik-Thread des Browsers; JavaScript merkt sich beim Scrollen nur,
 // welche Station gerade dran ist (für Abläufe, Klickbarkeit und Vorab-Aufbau).
-const TOUCH_STEP = 110;
+const TOUCH_STEP = 140;
 // Wie weit (end) und wie lange (Sekunden) der Ablauf einer Station auf Handy/iPad läuft – lang genug, dass man jeden
 // Schritt sieht (am Computer bestimmt das Scrollen das Tempo). Problem endet beim vollen Durcheinander.
 const touchRun = (i: number) => {
@@ -581,11 +581,30 @@ const TouchStage = ({
         last = c;
         setCur(c);
       }
+      // Abläufe in den Stationen folgen dem Finger: Fortschritt t aus der Scrollposition (wie am Computer).
+      // Station i hat den Scrollweg (i-1)…(i+1) Schritte; t läuft, während sie steht (26–70 % davon).
+      const S = (unit * TOUCH_STEP) / 100;
+      for (let i = Math.max(1, c - 1); i <= Math.min(N - 1, c + 1); i++) {
+        const q = (y - (i - 1) * S) / (2 * S);
+        const v = Math.max(0, Math.min(1, (q - 0.26) / 0.44));
+        if (ts[i].get() !== v) ts[i].set(v);
+      }
+    };
+    let raf = 0;
+    const onScrollRaf = () => {
+      if (!raf)
+        raf = requestAnimationFrame(() => {
+          raf = 0;
+          onScroll();
+        });
     };
     onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, [stageRef]);
+    window.addEventListener("scroll", onScrollRaf, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScrollRaf);
+      cancelAnimationFrame(raf);
+    };
+  }, [stageRef, ts]);
   // aktuelle und benachbarte Stationen aufbauen (bleiben danach eingehängt), alle anderen nach dem Laden nach und nach
   useEffect(() => {
     setMounted((m) =>
@@ -603,14 +622,6 @@ const TouchStage = ({
     );
     return () => ids.forEach((id) => window.clearTimeout(id));
   }, []);
-  // Ablauf der Station, die gerade dran ist, jedes Mal von vorn abspielen (vorwärts wie rückwärts gescrollt).
-  // Beim Wechsel ist die neue Station gerade erst eingeblendet bzw. die alte schon fast weg – kein sichtbarer Sprung.
-  useEffect(() => {
-    const { end, dur } = touchRun(cur);
-    ts[cur].set(0);
-    const a = animate(ts[cur], end, { duration: dur, ease: "linear" });
-    return () => a.stop();
-  }, [cur, ts]);
   return (
     <div
       ref={stageRef}

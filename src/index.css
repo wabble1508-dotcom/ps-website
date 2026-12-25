@@ -134,16 +134,16 @@ All colors MUST be HSL.
   .ps-reise .ps-st-f-l { animation-name: ps-st-f-l; }
   .ps-reise .ps-st-z-l { animation-name: ps-st-z-l; }
 }
-@keyframes ps-sky { 0% { opacity: 0; } 40%, 100% { opacity: 1; } }
+@keyframes ps-sky { 0% { opacity: 0; } 32%, 100% { opacity: 1; } }
 @keyframes ps-st-a-r {
   0% { transform: translate3d(45vw, 6vh, 0) scale(0.45) perspective(1100px) rotateY(38deg) rotateX(-10deg); opacity: 0; animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1); }
-  22% { opacity: 0; }
-  32% { opacity: 1; }
-  40%, 60% { transform: translate3d(0, 0, 0) scale(1) perspective(1100px) rotateY(0deg) rotateX(0deg); opacity: 1; }
-  60% { animation-timing-function: cubic-bezier(0.4, 0, 0.7, 0.7); }
-  63% { opacity: 1; }
-  75% { opacity: 0; }
-  82%, 100% { transform: translate3d(-20vw, 5vh, 0) scale(2.1) perspective(1100px) rotateY(-24deg) rotateX(8deg); opacity: 0; }
+  20% { opacity: 0; }
+  28% { opacity: 1; }
+  32%, 68% { transform: translate3d(0, 0, 0) scale(1) perspective(1100px) rotateY(0deg) rotateX(0deg); opacity: 1; }
+  68% { animation-timing-function: cubic-bezier(0.4, 0, 0.7, 0.7); }
+  71% { opacity: 1; }
+  82% { opacity: 0; }
+  88%, 100% { transform: translate3d(-20vw, 5vh, 0) scale(2.1) perspective(1100px) rotateY(-24deg) rotateX(8deg); opacity: 0; }
 }
 @keyframes ps-st-f-r {
   0%, 20% { transform: translate3d(0, 0, 0) scale(1) perspective(1100px) rotateY(0deg) rotateX(0deg); opacity: 1; animation-timing-function: cubic-bezier(0.4, 0, 0.7, 0.7); }
@@ -153,19 +153,19 @@ All colors MUST be HSL.
 }
 @keyframes ps-st-z-r {
   0% { transform: translate3d(45vw, 6vh, 0) scale(0.45) perspective(1100px) rotateY(38deg) rotateX(-10deg); opacity: 0; animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1); }
-  22% { opacity: 0; }
-  32% { opacity: 1; }
-  40%, 100% { transform: translate3d(0, 0, 0) scale(1) perspective(1100px) rotateY(0deg) rotateX(0deg); opacity: 1; }
+  20% { opacity: 0; }
+  28% { opacity: 1; }
+  32%, 100% { transform: translate3d(0, 0, 0) scale(1) perspective(1100px) rotateY(0deg) rotateX(0deg); opacity: 1; }
 }
 @keyframes ps-st-a-l {
   0% { transform: translate3d(-45vw, 6vh, 0) scale(0.45) perspective(1100px) rotateY(-38deg) rotateX(-10deg); opacity: 0; animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1); }
-  22% { opacity: 0; }
-  32% { opacity: 1; }
-  40%, 60% { transform: translate3d(0, 0, 0) scale(1) perspective(1100px) rotateY(0deg) rotateX(0deg); opacity: 1; }
-  60% { animation-timing-function: cubic-bezier(0.4, 0, 0.7, 0.7); }
-  63% { opacity: 1; }
-  75% { opacity: 0; }
-  82%, 100% { transform: translate3d(20vw, 5vh, 0) scale(2.1) perspective(1100px) rotateY(24deg) rotateX(8deg); opacity: 0; }
+  20% { opacity: 0; }
+  28% { opacity: 1; }
+  32%, 68% { transform: translate3d(0, 0, 0) scale(1) perspective(1100px) rotateY(0deg) rotateX(0deg); opacity: 1; }
+  68% { animation-timing-function: cubic-bezier(0.4, 0, 0.7, 0.7); }
+  71% { opacity: 1; }
+  82% { opacity: 0; }
+  88%, 100% { transform: translate3d(20vw, 5vh, 0) scale(2.1) perspective(1100px) rotateY(24deg) rotateX(8deg); opacity: 0; }
 }
 @keyframes ps-st-f-l {
   0%, 20% { transform: translate3d(0, 0, 0) scale(1) perspective(1100px) rotateY(0deg) rotateX(0deg); opacity: 1; animation-timing-function: cubic-bezier(0.4, 0, 0.7, 0.7); }
@@ -175,9 +175,9 @@ All colors MUST be HSL.
 }
 @keyframes ps-st-z-l {
   0% { transform: translate3d(-45vw, 6vh, 0) scale(0.45) perspective(1100px) rotateY(-38deg) rotateX(-10deg); opacity: 0; animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1); }
-  22% { opacity: 0; }
-  32% { opacity: 1; }
-  40%, 100% { transform: translate3d(0, 0, 0) scale(1) perspective(1100px) rotateY(0deg) rotateX(0deg); opacity: 1; }
+  20% { opacity: 0; }
+  28% { opacity: 1; }
+  32%, 100% { transform: translate3d(0, 0, 0) scale(1) perspective(1100px) rotateY(0deg) rotateX(0deg); opacity: 1; }
 }
 
 /* Dauer-Bewegungen der Startseiten-Stationen als CSS-Animationen: Safari spielt sie selbst ab (kein JavaScript pro Bild,

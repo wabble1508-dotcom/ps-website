@@ -7,15 +7,21 @@
     <meta name="author" content="PS Professional Solutions" />
     <title>PS Professional Solutions – Webdesign, Apps & Software aus Dortmund</title>
     <meta name="theme-color" content="#16878b" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <!-- Logo des Ladebildschirms sofort laden (erstes Bild, das Google auf dem Handy misst) -->
     <link
-      rel="icon"
-      type="image/png"
-      href="/media/vibe.filesafe.space/meta/1778931020193405557/favicon.png"
+      rel="preload"
+      as="image"
+      href="/media/vibe.filesafe.space/1778931020193405557/attachments/98e2f944-6284-4364-828f-058da15e3823.webp"
+      fetchpriority="high"
     />
   </head>
 
   <body>
-    <div id="root"></div>
+    <!-- Sofort sichtbarer Vor-Ladebildschirm (steht schon im HTML, bevor das Programm geladen ist);
+         React ersetzt ihn beim Start durch den animierten Ladebildschirm. -->
+    <div id="root"><div style="position:fixed;inset:0;z-index:100;background:#fff;display:flex;align-items:center;justify-content:center"><img src="/media/vibe.filesafe.space/1778931020193405557/attachments/98e2f944-6284-4364-828f-058da15e3823.webp" alt="PS Professional Solutions" width="400" height="400" fetchpriority="high" style="width:min(88vw,400px);height:auto" /></div></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

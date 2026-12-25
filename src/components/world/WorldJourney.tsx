@@ -541,6 +541,9 @@ const TouchSection = ({
 // reines CSS (`.ps-st-*` in index.css) und läuft im Grafik-Thread des Browsers; JavaScript merkt sich beim Scrollen nur,
 // welche Station gerade dran ist (für Abläufe, Klickbarkeit und Vorab-Aufbau).
 const TOUCH_STEP = 140;
+const DEBUG =
+  typeof window !== "undefined" &&
+  new URLSearchParams(location.search).has("debug");
 // Wie weit (end) und wie lange (Sekunden) der Ablauf einer Station auf Handy/iPad läuft – lang genug, dass man jeden
 // Schritt sieht (am Computer bestimmt das Scrollen das Tempo). Problem endet beim vollen Durcheinander.
 const touchRun = (i: number) => {
@@ -680,6 +683,45 @@ const TouchStage = ({
           );
         })}
       </div>
+    </div>
+  );
+};
+
+const DebugBox = () => {
+  const [txt, setTxt] = useState("");
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      const d = (
+        window as unknown as {
+          __psDbg?: {
+            touch: boolean;
+            reduce: boolean;
+            scrub: boolean;
+            ts: MotionValue<number>[];
+          };
+        }
+      ).__psDbg;
+      const ver =
+        navigator.userAgent.match(/Version\/[\d.]+/)?.[0] ?? "keine Version";
+      const sup = !!window.CSS?.supports?.("animation-timeline: view()");
+      const mode = !d
+        ? "?"
+        : d.reduce
+          ? "Bewegung reduziert (iPhone-Einstellung)"
+          : !d.touch
+            ? "Computer"
+            : d.scrub
+              ? "Bühne (Finger)"
+              : "Ersatz";
+      setTxt(
+        `${mode} | ${ver} | CSS-Scroll ${sup ? "ja" : "nein"} | App ${d?.ts[3].get().toFixed(2)} | Google ${d?.ts[4].get().toFixed(2)} | y ${Math.round(scrollY)}`,
+      );
+    }, 250);
+    return () => window.clearInterval(id);
+  }, []);
+  return (
+    <div className="pointer-events-none fixed left-2 right-2 top-24 z-[999] rounded-lg bg-black/85 p-2 font-mono text-[11px] leading-snug text-white">
+      {txt}
     </div>
   );
 };
@@ -981,6 +1023,14 @@ export const WorldJourney = ({ title, subtitle }: Props) => {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   // Handy/iPad: Abläufe in den Stationen laufen zeitgesteuert ab, sobald die Station ins Bild kommt
   const touchT = useMemo(() => STATIONS.map(() => motionValue(0)), []);
+  // Prüf-Anzeige (nur mit ?debug=1): zeigt auf dem echten Gerät, welche Variante läuft
+  if (typeof window !== "undefined")
+    (window as unknown as { __psDbg?: unknown }).__psDbg = {
+      touch,
+      reduce,
+      scrub: SCRUB,
+      ts: touchT,
+    };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const touchContents = useMemo(
     () => (touch ? STATIONS.map((_, i) => content(i, touchT)) : []),
@@ -994,6 +1044,7 @@ export const WorldJourney = ({ title, subtitle }: Props) => {
   if (touch && !reduce && SCRUB) {
     return (
       <div id="reise">
+        {DEBUG && <DebugBox />}
         <TouchStage
           ts={touchT}
           contents={touchContents}
@@ -1007,6 +1058,7 @@ export const WorldJourney = ({ title, subtitle }: Props) => {
   if (touch && !reduce) {
     return (
       <div ref={ref} id="reise" className="relative">
+        {DEBUG && <DebugBox />}
         {STATIONS.map((s, i) => (
           <TouchSection
             key={s.key}
@@ -1024,6 +1076,7 @@ export const WorldJourney = ({ title, subtitle }: Props) => {
   if (reduce) {
     return (
       <div className="bg-[#f4f9fa]">
+        {DEBUG && <DebugBox />}
         {STATIONS.map((s, i) => (
           <section
             key={s.key}

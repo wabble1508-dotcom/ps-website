@@ -13,16 +13,8 @@ import {
   Monitor,
   Phone,
 } from "lucide-react";
-import { useState, useEffect, useRef } from "react";
+import { lazy, Suspense, useState, useEffect, useRef } from "react";
 import { useContactForm } from "./ContactFormDialog";
-import {
-  CommandDialog,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-} from "./ui/command";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -30,7 +22,11 @@ import {
   DropdownMenuTrigger,
 } from "./ui/dropdown-menu";
 import { useSearchData } from "@/lib/searchData";
-import { MobileMenu } from "./MobileMenu";
+// Suche und Handy-Menü erst laden, wenn sie gebraucht werden (spart Programmcode beim Start)
+const MobileMenu = lazy(() =>
+  import("./MobileMenu").then((m) => ({ default: m.MobileMenu })),
+);
+const HeaderSearch = lazy(() => import("./HeaderSearch"));
 
 const WhatsAppIconSmall = () => (
   <svg
@@ -72,7 +68,8 @@ export const Header = () => {
       const windowHeight =
         document.documentElement.scrollHeight -
         document.documentElement.clientHeight;
-      if (progressRef.current) progressRef.current.style.transform = `scaleX(${windowHeight > 0 ? totalScroll / windowHeight : 0})`;
+      if (progressRef.current)
+        progressRef.current.style.transform = `scaleX(${windowHeight > 0 ? totalScroll / windowHeight : 0})`;
       setIsScrolled(totalScroll > 20);
     };
     window.addEventListener("scroll", handleScroll, { passive: true });
@@ -111,6 +108,12 @@ export const Header = () => {
     return () => document.removeEventListener("keydown", down);
   }, []);
 
+  // Suche wird beim ersten Öffnen geladen und bleibt danach eingehängt (Schließen-Animation)
+  const [searchUsed, setSearchUsed] = useState(false);
+  useEffect(() => {
+    if (searchOpen) setSearchUsed(true);
+  }, [searchOpen]);
+
   const handleSearchSelect = (to: string) => {
     setSearchOpen(false);
     navigate(to);
@@ -126,9 +129,7 @@ export const Header = () => {
         className="fixed top-0 left-0 z-[100] h-0.5 w-full origin-left bg-[#7ee3ee] [will-change:transform] rtl:origin-right"
         style={{ transform: "scaleX(0)" }}
       />
-      <header
-        className="sticky top-0 z-50 w-full px-2 pt-2 md:px-4 md:pt-3"
-      >
+      <header className="sticky top-0 z-50 w-full px-2 pt-2 md:px-4 md:pt-3">
         <div
           className={`glass mx-auto flex max-w-[1400px] items-center justify-between rounded-2xl px-3 transition-all duration-300 md:px-5 ${isScrolled ? "h-14 md:h-16" : "h-16 md:h-[4.5rem]"}`}
         >
@@ -552,41 +553,25 @@ export const Header = () => {
           </div>
         </div>
 
-        {isMenuOpen && <MobileMenu />}
+        {isMenuOpen && (
+          <Suspense fallback={null}>
+            <MobileMenu />
+          </Suspense>
+        )}
       </header>
 
-      <CommandDialog open={searchOpen} onOpenChange={setSearchOpen}>
-        <CommandInput
-          placeholder={
-            language === "de"
-              ? "Suchen Sie nach Seiten oder Inhalten..."
-              : "Search for pages or content..."
-          }
-        />
-        <CommandList>
-          <CommandEmpty>
-            {language === "de"
-              ? "Keine Ergebnisse gefunden."
-              : "No results found."}
-          </CommandEmpty>
-          {searchCategories.map((category) => (
-            <CommandGroup key={category} heading={category}>
-              {searchData
-                .filter((item) => item.category === category)
-                .map((item) => (
-                  <CommandItem
-                    key={item.path}
-                    value={`${item.label} ${item.keywords}`}
-                    onSelect={() => handleSearchSelect(item.path)}
-                    className="py-3 cursor-pointer"
-                  >
-                    <span className="font-medium">{item.label}</span>
-                  </CommandItem>
-                ))}
-            </CommandGroup>
-          ))}
-        </CommandList>
-      </CommandDialog>
+      {searchUsed && (
+        <Suspense fallback={null}>
+          <HeaderSearch
+            open={searchOpen}
+            onOpenChange={setSearchOpen}
+            onSelect={handleSearchSelect}
+            searchData={searchData}
+            searchCategories={searchCategories}
+            language={language}
+          />
+        </Suspense>
+      )}
     </>
   );
 };

@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
 import { applyLanguage } from "@/lib/i18n/overlay";
-import { Language, translations } from "@/lib/translations";
+import { Language, loadTranslations, translations } from "@/lib/translations";
 
 interface LanguageContextType {
   language: Language;
@@ -77,6 +77,7 @@ export const LanguageProvider = ({
   const [language, setLanguageState] = useState<Language>(() => detectLanguage());
 
   // Sprache selbst gewählt (Schalter im Kopf/Menü) → gilt ab jetzt immer, keine automatische Erkennung mehr
+  const [, setLoadedCount] = useState(0);
   const setLanguage = (lang: Language) => {
     try {
       localStorage.setItem(CHOSEN_KEY, "1");
@@ -93,6 +94,13 @@ export const LanguageProvider = ({
       /* ignorieren */
     }
     void applyLanguage(language);
+    // Sprachdatei nachladen (nur Deutsch/Englisch sind sofort da), danach neu anzeigen
+    if (!translations[language])
+      void loadTranslations(language)
+        .then(() => setLoadedCount((n) => n + 1))
+        .catch(() => {
+          /* ohne Netz: deutscher Ersatztext */
+        });
     document.documentElement.lang = language;
     document.documentElement.dir =
       language === "ar" || language === "fa" || language === "ps"
@@ -102,9 +110,10 @@ export const LanguageProvider = ({
 
   const t = (section: keyof (typeof translations)["de"], key: string) => {
     try {
-      // @ts-ignore - dynamic key access
       return (
-        translations[language][section][key] ||
+        // @ts-ignore - dynamic key access
+        translations[language]?.[section]?.[key] ||
+        // @ts-ignore - dynamic key access
         translations["de"][section][key] ||
         key
       );

@@ -9,6 +9,7 @@ import { Footer } from "./Footer";
 import { CookieBanner } from "./CookieBanner";
 import { AiChatWidget } from "./AiChatWidget";
 import { SocialFeedSection } from "./SocialFeedSection";
+import { AfterLoad } from "./AfterLoad";
 
 export const Layout = () => {
   const location = useLocation();
@@ -27,17 +28,28 @@ export const Layout = () => {
             transition={{ duration: 0.3, ease: "easeOut" }}
             className="flex-1 flex flex-col h-full"
           >
-            <Suspense fallback={<div className="min-h-[70vh]" />}>{outlet}</Suspense>
+            <Suspense fallback={<div className="min-h-[70vh]" />}>
+              {outlet}
+            </Suspense>
           </motion.div>
         </AnimatePresence>
       </main>
-      <SocialFeedSection />
-      <Footer />
-      <QuickContactWidget />
-      <MobileStickyCTA />
+      {/* auf Handy/iPad erst nach dem Ladebildschirm und nacheinander aufbauen (siehe AfterLoad) */}
+      <AfterLoad delay={250}>
+        <SocialFeedSection />
+      </AfterLoad>
+      <AfterLoad delay={450}>
+        <Footer />
+      </AfterLoad>
+      <AfterLoad>
+        <QuickContactWidget />
+        <MobileStickyCTA />
+      </AfterLoad>
       <CookieBanner />
       <ScrollToTopButton />
-      <AiChatWidget />
+      <AfterLoad delay={650}>
+        <AiChatWidget />
+      </AfterLoad>
     </div>
   );
 };

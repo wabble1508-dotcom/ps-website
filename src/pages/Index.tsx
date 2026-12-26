@@ -5,6 +5,7 @@ import { SEO } from "@/components/SEO";
 import { useLanguage } from "@/components/LanguageContext";
 import { translations } from "@/lib/translations";
 import { WorldJourney } from "@/components/world/WorldJourney";
+import { AfterLoad } from "@/components/AfterLoad";
 import { FaqAccordion } from "@/components/FaqAccordion";
 import { ScrollStage } from "@/components/ScrollStage";
 import { CursorFollower } from "@/components/CursorFollower";
@@ -30,7 +31,6 @@ const Index = () => {
     : Array.isArray(deHome.faqItems)
       ? (deHome.faqItems as { question: string; answer: string }[])
       : [];
-
 
   return (
     <div className="w-full">
@@ -61,29 +61,38 @@ const Index = () => {
       <WorldJourney title={heroTitle} subtitle={t("home", "heroSubtitle")} />
 
       {/* Kontakt direkt auf der Seite */}
-      <ScrollStage variant="zoom">
-      <ContactSection />
-      </ScrollStage>
+      <AfterLoad delay={100}>
+        <ScrollStage variant="zoom">
+          <ContactSection />
+        </ScrollStage>
+      </AfterLoad>
 
       {/* FAQ Section */}
-      <section id="faqs" className="py-20 bg-background">
-        <div className="container mx-auto max-w-6xl px-4">
-          <SectionHead index="06" kicker="FAQ" title={t("home", "faqTitle")} sub={t("home", "faqDesc")} />
-          <FaqAccordion items={faqs} />
-          <div className="mt-12 text-center">
-            <h3 className="mb-6 text-2xl font-bold">
-              {t("home", "faqFooterTitle")}
-            </h3>
-            <Button
-              size="lg"
-              className="h-auto min-h-[3.5rem] py-3 px-4 sm:px-8 text-base sm:text-lg font-semibold w-full sm:w-auto whitespace-normal"
-              onClick={() => openForm("contact", "Startseite - FAQ")}
-            >
-              {t("home", "faqBtn")}
-            </Button>
+      <AfterLoad delay={350}>
+        <section id="faqs" className="py-20 bg-background">
+          <div className="container mx-auto max-w-6xl px-4">
+            <SectionHead
+              index="06"
+              kicker="FAQ"
+              title={t("home", "faqTitle")}
+              sub={t("home", "faqDesc")}
+            />
+            <FaqAccordion items={faqs} />
+            <div className="mt-12 text-center">
+              <h3 className="mb-6 text-2xl font-bold">
+                {t("home", "faqFooterTitle")}
+              </h3>
+              <Button
+                size="lg"
+                className="h-auto min-h-[3.5rem] py-3 px-4 sm:px-8 text-base sm:text-lg font-semibold w-full sm:w-auto whitespace-normal"
+                onClick={() => openForm("contact", "Startseite - FAQ")}
+              >
+                {t("home", "faqBtn")}
+              </Button>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </AfterLoad>
     </div>
   );
 };

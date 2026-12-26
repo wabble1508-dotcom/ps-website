@@ -339,3 +339,5 @@ export const useSearchData = () => {
 
   return { featureLinks, industryLinks, searchData, searchCategories };
 };
+
+export type SearchItem = ReturnType<typeof useSearchData>["searchData"][number];

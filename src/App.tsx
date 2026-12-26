@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
-import { Toaster } from "@/components/ui/toaster";
-import { Toaster as Sonner } from "@/components/ui/sonner";
+// Benachrichtigungs-Fenster erst nach dem Start laden (werden nur nach Formularen gebraucht)
+const Toaster = lazy(() => import("@/components/ui/toaster").then((m) => ({ default: m.Toaster })));
+const Sonner = lazy(() => import("@/components/ui/sonner").then((m) => ({ default: m.Toaster })));
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, MemoryRouter, Routes, Route } from "react-router-dom";
@@ -59,8 +60,10 @@ const App = () => (
         <Router>
           <ContactFormProvider>
             <LoadingScreen />
-            <Toaster />
-            <Sonner />
+            <Suspense fallback={null}>
+              <Toaster />
+              <Sonner />
+            </Suspense>
             <Suspense fallback={<div className="min-h-screen" />}>
             <Routes>
               <Route path="/admin" element={<AdminPage />} />

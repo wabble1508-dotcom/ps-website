@@ -510,7 +510,7 @@ export const AppStory = () => {
                               <div className="text-base font-bold">{pick(T.app)}</div>
                               <div className="text-xs text-[#3d5560]">{pick(T.maker)}</div>
                               <div className="mt-2 flex items-center gap-2">
-                                <span className="rounded-full bg-[#0a84ff]/15 px-3 py-1 text-xs font-bold text-[#0a84ff]">{pick(T.get)}</span>
+                                <span className="rounded-full bg-[#0a84ff]/15 px-3 py-1 text-xs font-bold text-[#0058c4]">{pick(T.get)}</span>
                                 <svg viewBox="0 0 32 32" className="h-8 w-8 -rotate-90">
                                   <circle cx="16" cy="16" r="14" fill="none" stroke="#0a84ff33" strokeWidth="3" />
                                   <motion.circle cx="16" cy="16" r="14" fill="none" stroke="#0a84ff" strokeWidth="3" strokeLinecap="round" style={{ strokeDasharray: dash }} />

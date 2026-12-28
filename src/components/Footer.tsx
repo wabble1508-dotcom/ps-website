@@ -91,11 +91,11 @@ export const Footer = () => {
             </p>
 
             <div className="mt-8">
-              <h4 className="mb-4 text-sm font-bold text-[#0b1f2a] uppercase tracking-wider">
+              <h3 className="mb-4 text-sm font-bold text-[#0b1f2a] uppercase tracking-wider">
                 {language === "de"
                   ? "Newsletter abonnieren"
                   : "Subscribe to Newsletter"}
-              </h4>
+              </h3>
               <form
                 className="flex gap-2 max-w-sm"
                 onSubmit={handleNewsletterSubmit}
@@ -130,9 +130,9 @@ export const Footer = () => {
           </div>
 
           <div>
-            <h4 className="mb-5 text-base font-semibold text-foreground">
+            <h3 className="mb-5 text-base font-semibold text-foreground">
               {t("nav", "features")}
-            </h4>
+            </h3>
             <ul className="space-y-4 text-[#3d5560]">
               {featureLinks.map((link) => (
                 <li key={link.to}>
@@ -148,9 +148,9 @@ export const Footer = () => {
           </div>
 
           <div>
-            <h4 className="mb-5 text-base font-semibold text-foreground">
+            <h3 className="mb-5 text-base font-semibold text-foreground">
               {t("nav", "industries")}
-            </h4>
+            </h3>
             <ul className="space-y-4 text-[#3d5560]">
               <li>
                 <Link
@@ -236,9 +236,9 @@ export const Footer = () => {
           </div>
 
           <div>
-            <h4 className="mb-5 text-base font-semibold text-foreground">
+            <h3 className="mb-5 text-base font-semibold text-foreground">
               {language === "de" ? "Unternehmen" : "Company"}
-            </h4>
+            </h3>
             <ul className="space-y-4 text-[#3d5560]">
               <li>
                 <Link
@@ -326,9 +326,9 @@ export const Footer = () => {
           </div>
 
           <div>
-            <h4 className="mb-5 text-base font-semibold text-foreground">
+            <h3 className="mb-5 text-base font-semibold text-foreground">
               {t("footer", "availability")}
-            </h4>
+            </h3>
             <ul className="space-y-4 text-[#3d5560] mb-8">
               <li className="flex items-center gap-3">
                 <Clock className="h-5 w-5 text-primary" />

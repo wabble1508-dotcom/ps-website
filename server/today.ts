@@ -42,6 +42,15 @@ export const todayStatus = async (env: Env) => {
   if (stats.ready_to_call) waiting.push({ text: `${stats.ready_to_call} Betriebe bereit zum Anrufen (Anruf-Modus, ca. ${Math.ceil(Math.min(stats.ready_to_call, 10) * 2)} Min.)`, tab: "akquise" });
   const applications = await n("SELECT COUNT(*) n FROM leads WHERE form = 'bewerbung' AND created_at > ?", new Date(Date.now() - 30 * 86400_000).toISOString());
   if (applications) waiting.push({ text: `${applications} Bewerbung(en) aus den letzten 30 Tagen ansehen`, tab: "leads" });
+  // Reel-Verteilung (Make) still? Letzter verteilter Reel älter als 7 Tage → Hinweis
+  try {
+    const last = await database.prepare("SELECT MAX(created_at) AS t FROM social_log WHERE platform = 'instagram'").first<{ t: string | null }>();
+    const days = last?.t ? Math.floor((Date.now() - Date.parse(last.t)) / 86400_000) : null;
+    if (days !== null && days >= 7)
+      waiting.push({ text: `Seit ${days} Tagen wurde kein Reel verteilt – falls du gepostet hast: Make-Szenario „Social 2“ prüfen (Claude fragen: „prüf mal Social“)`, tab: "heute" });
+  } catch {
+    // Tabelle fehlt noch
+  }
   if (stats.post_errors_7d) waiting.push({ text: `${stats.post_errors_7d} Posting-Fehler diese Woche – Claude fragen: „prüf mal Social“`, tab: "heute" });
 
   // Einrichtung, die noch fehlt

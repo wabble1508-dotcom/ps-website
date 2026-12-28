@@ -337,7 +337,7 @@
     "robots": "index, follow",
     "image": "https://ps-professional-solutions.de/og-image.jpg",
     "schemas": [],
-    "content": "<h1>Kostenloses Erstgespräch buchen</h1><p>30 Minuten, kostenlos und unverbindlich. Wählen Sie einfach einen passenden Tag und eine Uhrzeit.</p><h3>Termin vereinbaren</h3><p>Wählen Sie ein passendes Datum und eine Uhrzeit für unser Gespräch.</p><p>Su</p><p>Mo</p><p>Tu</p><p>We</p><p>Th</p><p>Fr</p><p>Sa</p><p>29</p><p>30</p><p>10</p><p>11</p><p>12</p><p>13</p><p>14</p><p>15</p><p>16</p><p>17</p><p>18</p><p>19</p><p>20</p><p>21</p><p>22</p><p>23</p><p>24</p><p>25</p><p>26</p><p>27</p><p>28</p><p>31</p><h3>Verfügbare Uhrzeiten</h3><p>Keine Termine an diesem Tag verfügbar.</p>"
+    "content": "<h1>Kostenloses Erstgespräch buchen</h1><p>30 Minuten, kostenlos und unverbindlich. Wählen Sie einfach einen passenden Tag und eine Uhrzeit.</p><h3>Termin vereinbaren</h3><p>Wählen Sie ein passendes Datum und eine Uhrzeit für unser Gespräch.</p><p>Mo</p><p>Di</p><p>Mi</p><p>Do</p><p>Fr</p><p>Sa</p><p>So</p><p>30</p><p>10</p><p>11</p><p>12</p><p>13</p><p>14</p><p>15</p><p>16</p><p>17</p><p>18</p><p>19</p><p>20</p><p>21</p><p>22</p><p>23</p><p>24</p><p>25</p><p>26</p><p>27</p><p>28</p><p>29</p><p>31</p><h3>Verfügbare Uhrzeiten</h3><p>Keine Termine an diesem Tag verfügbar.</p>"
   },
   "/analyse-bestaetigungen": {
     "title": "Vielen Dank! — PS Professional Solutions",
@@ -345,6 +345,6 @@
     "robots": "noindex, nofollow",
     "image": "https://ps-professional-solutions.de/og-image.jpg",
     "schemas": [],
-    "content": "<h1>Vielen Dank für Ihre Anfrage!</h1><p>Ihre Daten wurden erfolgreich übermittelt. Bitte wählen Sie nun einen Termin für Ihr kostenloses Erstgespräch aus.</p><h3>Termin vereinbaren</h3><p>Wählen Sie ein passendes Datum und eine Uhrzeit für unser Gespräch.</p><p>Su</p><p>Mo</p><p>Tu</p><p>We</p><p>Th</p><p>Fr</p><p>Sa</p><p>29</p><p>30</p><p>10</p><p>11</p><p>12</p><p>13</p><p>14</p><p>15</p><p>16</p><p>17</p><p>18</p><p>19</p><p>20</p><p>21</p><p>22</p><p>23</p><p>24</p><p>25</p><p>26</p><p>27</p><p>28</p><p>31</p><h3>Verfügbare Uhrzeiten</h3><p>Keine Termine an diesem Tag verfügbar.</p>"
+    "content": "<h1>Vielen Dank für Ihre Anfrage!</h1><p>Ihre Daten wurden erfolgreich übermittelt. Bitte wählen Sie nun einen Termin für Ihr kostenloses Erstgespräch aus.</p><h3>Termin vereinbaren</h3><p>Wählen Sie ein passendes Datum und eine Uhrzeit für unser Gespräch.</p><p>Mo</p><p>Di</p><p>Mi</p><p>Do</p><p>Fr</p><p>Sa</p><p>So</p><p>30</p><p>10</p><p>11</p><p>12</p><p>13</p><p>14</p><p>15</p><p>16</p><p>17</p><p>18</p><p>19</p><p>20</p><p>21</p><p>22</p><p>23</p><p>24</p><p>25</p><p>26</p><p>27</p><p>28</p><p>29</p><p>31</p><h3>Verfügbare Uhrzeiten</h3><p>Keine Termine an diesem Tag verfügbar.</p>"
   }
 }

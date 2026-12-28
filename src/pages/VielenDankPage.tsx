@@ -6,6 +6,53 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Calendar } from "@/components/ui/calendar";
+import {
+  ar,
+  bg,
+  de,
+  enGB,
+  es,
+  faIR,
+  fr,
+  it,
+  ro,
+  ru,
+  tr,
+  zhCN,
+  type Locale,
+} from "date-fns/locale";
+
+// Monatsname und Wochentage im Kalender in der Sprache des Besuchers (sonst zeigt der Kalender immer Englisch).
+// Für Paschtu gibt es keine Kalendersprache: Wochentage übersetzt die Übersetzungs-Datei, Monatsnamen fest hinterlegt.
+const DATE_LOCALES: Record<string, Locale> = {
+  de,
+  en: enGB,
+  tr,
+  es,
+  fr,
+  it,
+  ro,
+  ru,
+  bg,
+  ar,
+  zh: zhCN,
+  fa: faIR,
+  ps: enGB,
+};
+const PS_MONTHS = [
+  "جنوري",
+  "فبروري",
+  "مارچ",
+  "اپریل",
+  "می",
+  "جون",
+  "جولای",
+  "اګست",
+  "سپتمبر",
+  "اکتوبر",
+  "نومبر",
+  "دسمبر",
+];
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useState, useEffect, useMemo, useCallback } from "react";
@@ -18,7 +65,15 @@ import { useLanguage } from "@/components/LanguageContext";
 const loadContact = () => {
   try {
     const stored = sessionStorage.getItem("bookingData");
-    if (stored) return { firstName: "", lastName: "", email: "", phone: "", note: "", ...JSON.parse(stored) };
+    if (stored)
+      return {
+        firstName: "",
+        lastName: "",
+        email: "",
+        phone: "",
+        note: "",
+        ...JSON.parse(stored),
+      };
   } catch {
     // ignorieren
   }
@@ -27,20 +82,29 @@ const loadContact = () => {
 
 // Link, der den Termin direkt im Google Kalender anlegt (für Android-Handys ohne .ics-Unterstützung)
 const googleCalendarLink = (slotIso: string) => {
-  const stamp = (ms: number) => new Date(ms).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  const stamp = (ms: number) =>
+    new Date(ms)
+      .toISOString()
+      .replace(/[-:]/g, "")
+      .replace(/\.\d{3}/, "");
   const start = Date.parse(slotIso);
   const params = new URLSearchParams({
     action: "TEMPLATE",
     text: "Erstgespräch mit PS Professional Solutions",
     dates: `${stamp(start)}/${stamp(start + 30 * 60_000)}`,
-    details: "Kostenloses Erstgespräch. Fragen vorab: WhatsApp +49 152 0759 5260",
+    details:
+      "Kostenloses Erstgespräch. Fragen vorab: WhatsApp +49 152 0759 5260",
   });
   return `https://calendar.google.com/calendar/render?${params}`;
 };
 
 // Kalenderdatei für den gebuchten Termin (30 Minuten) – öffnet Apple oder Outlook Kalender
 const calendarFile = (slotIso: string) => {
-  const stamp = (ms: number) => new Date(ms).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  const stamp = (ms: number) =>
+    new Date(ms)
+      .toISOString()
+      .replace(/[-:]/g, "")
+      .replace(/\.\d{3}/, "");
   const start = Date.parse(slotIso);
   const ics = [
     "BEGIN:VCALENDAR",
@@ -103,15 +167,21 @@ export const VielenDankPage = ({ neutral = false }: { neutral?: boolean }) => {
   }, [date, slots]);
 
   const formatSlot = (slot: string, withDate = false) =>
-    new Date(slot).toLocaleString(isEn ? "en-GB" : "de-DE", {
-      timeZone: "Europe/Berlin",
-      ...(withDate ? { weekday: "long", day: "2-digit", month: "long" } : {}),
-      hour: "2-digit",
-      minute: "2-digit",
-    });
+    // Datum und Uhrzeit in der Sprache des Besuchers (Zeitzone bleibt Deutschland)
+    new Date(slot).toLocaleString(
+      language === "de" ? "de-DE" : language === "en" ? "en-GB" : language,
+      {
+        timeZone: "Europe/Berlin",
+        ...(withDate ? { weekday: "long", day: "2-digit", month: "long" } : {}),
+        hour: "2-digit",
+        minute: "2-digit",
+      },
+    );
 
-  const update = (key: keyof typeof contact) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
-    setContact({ ...contact, [key]: e.target.value });
+  const update =
+    (key: keyof typeof contact) =>
+    (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+      setContact({ ...contact, [key]: e.target.value });
 
   const handleBook = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -162,7 +232,11 @@ export const VielenDankPage = ({ neutral = false }: { neutral?: boolean }) => {
       {neutral ? (
         <SEO
           canonical="/termin"
-          title={isEn ? "Book a free initial consultation" : "Kostenloses Erstgespräch buchen"}
+          title={
+            isEn
+              ? "Book a free initial consultation"
+              : "Kostenloses Erstgespräch buchen"
+          }
           description={
             isEn
               ? "Book your free 30-minute initial consultation with PS Professional Solutions online – website, SEO, apps and software from Dortmund."
@@ -172,7 +246,11 @@ export const VielenDankPage = ({ neutral = false }: { neutral?: boolean }) => {
       ) : (
         <SEO
           noIndex
-          title={isEn ? "Thank you! — PS Professional Solutions" : "Vielen Dank! — PS Professional Solutions"}
+          title={
+            isEn
+              ? "Thank you! — PS Professional Solutions"
+              : "Vielen Dank! — PS Professional Solutions"
+          }
           description={
             isEn
               ? "Thank you for your request. Now choose an appointment for your free initial consultation."
@@ -245,7 +323,9 @@ export const VielenDankPage = ({ neutral = false }: { neutral?: boolean }) => {
                   ? "Appointment successfully booked!"
                   : "Termin erfolgreich gebucht!"}
               </h3>
-              <p className="font-semibold mb-2">{formatSlot(bookedSlot, true)}</p>
+              <p className="font-semibold mb-2">
+                {formatSlot(bookedSlot, true)}
+              </p>
               <p className="text-muted-foreground max-w-md mx-auto">
                 {isEn
                   ? "Your appointment has been scheduled. You will shortly receive a confirmation by email with all further details."
@@ -253,36 +333,80 @@ export const VielenDankPage = ({ neutral = false }: { neutral?: boolean }) => {
               </p>
               <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
                 <Button asChild variant="outline" className="rounded-full">
-                  <a href={googleCalendarLink(bookedSlot)} target="_blank" rel="noopener noreferrer">
+                  <a
+                    href={googleCalendarLink(bookedSlot)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
                     Google {isEn ? "Calendar" : "Kalender"}
                   </a>
                 </Button>
                 <Button asChild variant="outline" className="rounded-full">
-                  <a href={calendarFile(bookedSlot)} download="termin-ps-professional-solutions.ics">
-                    {isEn ? "Apple / Outlook calendar" : "Apple / Outlook Kalender"}
+                  <a
+                    href={calendarFile(bookedSlot)}
+                    download="termin-ps-professional-solutions.ics"
+                  >
+                    {isEn
+                      ? "Apple / Outlook calendar"
+                      : "Apple / Outlook Kalender"}
                   </a>
                 </Button>
               </div>
             </div>
           ) : selectedSlot ? (
-            <form onSubmit={handleBook} className="max-w-md mx-auto flex flex-col gap-3">
+            <form
+              onSubmit={handleBook}
+              className="max-w-md mx-auto flex flex-col gap-3"
+            >
               <div className="grid grid-cols-2 gap-3">
-                <Input required placeholder={isEn ? "First name *" : "Vorname *"} value={contact.firstName} onChange={update("firstName")} />
-                <Input placeholder={isEn ? "Last name" : "Nachname"} value={contact.lastName} onChange={update("lastName")} />
+                <Input
+                  required
+                  placeholder={isEn ? "First name *" : "Vorname *"}
+                  value={contact.firstName}
+                  onChange={update("firstName")}
+                />
+                <Input
+                  placeholder={isEn ? "Last name" : "Nachname"}
+                  value={contact.lastName}
+                  onChange={update("lastName")}
+                />
               </div>
-              <Input required type="email" placeholder={isEn ? "Email *" : "E-Mail *"} value={contact.email} onChange={update("email")} />
-              <Input type="tel" placeholder={isEn ? "Phone" : "Telefon"} value={contact.phone} onChange={update("phone")} />
+              <Input
+                required
+                type="email"
+                placeholder={isEn ? "Email *" : "E-Mail *"}
+                value={contact.email}
+                onChange={update("email")}
+              />
+              <Input
+                type="tel"
+                placeholder={isEn ? "Phone" : "Telefon"}
+                value={contact.phone}
+                onChange={update("phone")}
+              />
               <Textarea
-                placeholder={isEn ? "What would you like to talk about? (optional)" : "Worum geht es? (optional)"}
+                placeholder={
+                  isEn
+                    ? "What would you like to talk about? (optional)"
+                    : "Worum geht es? (optional)"
+                }
                 value={contact.note}
                 onChange={update("note")}
               />
               <Button type="submit" size="lg" disabled={booking}>
                 {booking
-                  ? isEn ? "Booking …" : "Wird gebucht …"
-                  : isEn ? "Book appointment" : "Termin verbindlich buchen"}
+                  ? isEn
+                    ? "Booking …"
+                    : "Wird gebucht …"
+                  : isEn
+                    ? "Book appointment"
+                    : "Termin verbindlich buchen"}
               </Button>
-              <Button type="button" variant="ghost" onClick={() => setSelectedSlot(null)}>
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => setSelectedSlot(null)}
+              >
                 {isEn ? "Choose another time" : "Andere Uhrzeit wählen"}
               </Button>
             </form>
@@ -290,6 +414,15 @@ export const VielenDankPage = ({ neutral = false }: { neutral?: boolean }) => {
             <div className="grid md:grid-cols-2 gap-12">
               <div className="flex justify-center md:justify-end">
                 <Calendar
+                  locale={DATE_LOCALES[language] ?? de}
+                  formatters={
+                    language === "ps"
+                      ? {
+                          formatCaption: (d: Date) =>
+                            `${PS_MONTHS[d.getMonth()]} ${d.getFullYear()}`,
+                        }
+                      : undefined
+                  }
                   mode="single"
                   selected={date}
                   onSelect={setDate}
